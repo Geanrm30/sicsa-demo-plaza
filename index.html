@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SICSA — demo Plaza Tonalli (scroll)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<style>
+  :root{--ink:#f4efe6;--dim:rgba(244,239,230,.62);--line:rgba(244,239,230,.28);--bg:#14110e}
+  *{box-sizing:border-box;margin:0}
+  html,body{background:var(--bg);color:var(--ink)}
+  body{font-family:"Fraunces",Georgia,serif}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+
+
+  .between{min-height:70vh;align-content:end;padding:9vh 6vw;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4vw}
+  .between h2{font-size:clamp(26px,3.4vw,42px);font-weight:600;line-height:1.08}
+  .between p{font-size:clamp(16px,1.6vw,19px);line-height:1.5;color:var(--dim)}
+
+  /* Modo scroll */
+  .story{position:relative;height:560vh}
+  .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%);pointer-events:none}
+  .cap{position:absolute;left:6vw;bottom:9vh;max-width:min(520px,86vw)}
+  .cap .n{color:var(--dim)}
+  .cap h2{font-size:clamp(30px,4.6vw,58px);font-weight:600;line-height:1.05;margin:6px 0 10px}
+  .cap p{font-size:clamp(15px,1.5vw,18px);line-height:1.45;opacity:.9}
+  .idx{position:absolute;right:4vw;top:50%;transform:translateY(-50%);list-style:none;padding:0;display:grid;gap:10px}
+  .idx li{display:grid;grid-template-columns:22px 70px;align-items:center;gap:8px;color:var(--dim)}
+  .idx li.on{color:var(--ink)}
+  .bar{height:1px;background:var(--line);position:relative}
+  .bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--ink)}
+  .tag{position:absolute;left:6vw;top:5vh;color:var(--dim)}
+  .load{position:absolute;right:4vw;bottom:4vh;color:var(--dim)}
+  footer{padding:10vh 6vw;border-top:1px solid var(--line);color:var(--dim);line-height:1.8}
+  @media (max-width:700px){
+    .between{grid-template-columns:1fr}
+    .idx{top:11vh;right:5vw;transform:none}.idx li{grid-template-columns:20px 40px}
+    .cap{bottom:7vh}
+  }
+  @media (prefers-reduced-motion:reduce){.story{height:auto}.stage{position:relative}}
+</style>
+</head>
+<body>
+
+<header class="between">
+  <h1 style="font-size:clamp(34px,5.6vw,72px);line-height:1.02;font-weight:600">Plaza Tonalli, desde los cimientos</h1>
+  <p>El dron baja entre las nubes hasta el terreno ya trazado y se queda quieto mientras la obra crece: cimientos, columnas y vigas, losas y techo. Desliza hacia abajo ↓ · Recreación con IA.</p>
+</header>
+
+<section class="story" id="story">
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="shade"></div>
+    <span class="tag mono">Recreación con IA · Plaza Tonalli</span>
+    <ol class="idx mono" id="idx"></ol>
+    <div class="cap">
+      <span class="n mono" id="num">01 / 04</span>
+      <h2 id="ttl"></h2>
+      <p id="txt"></p>
+    </div>
+    <span class="load mono" id="load">Cargando 0%</span>
+  </div>
+</section>
+
+<footer class="mono">Demo parcial · faltan la plaza terminada y la subida a las nubes.<br>La bajada desde las nubes se va a rehacer para que se vea distinta a la de la carretera.</footer>
+
+<script>
+// Scroll: secuencia de cuadros
+const N=241, STARTS=[0,60,120,180];
+const CH=[
+ ["Desde las nubes.","El dron baja hasta el terreno nivelado, con el trazo de la obra marcado en el suelo."],
+ ["Los cimientos.","Se excavan y se cuelan las zapatas y vigas de cimentación."],
+ ["La estructura.","Suben las columnas y las vigas de concreto armado."],
+ ["Losas y techo.","Se cierran las losas, se levanta el techo y el muro del frente."]
+];
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const imgs=new Array(N); let loaded=0, cur=-1, want=0;
+const idx=document.getElementById('idx');
+CH.forEach((c,i)=>{const li=document.createElement('li');li.innerHTML=`<span>${String(i+1).padStart(2,'0')}</span><span class="bar"><i></i></span>`;idx.appendChild(li)});
+const lis=[...idx.children];
+function src(k){return `f/${String(k).padStart(3,'0')}.webp`}
+function load(k){if(imgs[k])return;const im=new Image();im.decoding='async';im.onload=()=>{loaded++;document.getElementById('load').textContent=loaded<N?`Cargando ${Math.round(loaded/N*100)}%`:'';if(k===want)draw(k)};im.src=src(k);imgs[k]=im}
+STARTS.forEach(load); for(let k=0;k<N;k++)load(k);
+function size(){const d=Math.min(window.devicePixelRatio||1,2);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;cur=-1;draw(want)}
+function draw(k){
+  let im=imgs[k];
+  if(!im||!im.complete||!im.naturalWidth){for(let j=k;j>=0;j--){if(imgs[j]&&imgs[j].complete&&imgs[j].naturalWidth){im=imgs[j];break}}}
+  if(!im||!im.naturalWidth)return;
+  const W=cv.width,H=cv.height,iw=im.naturalWidth,ih=im.naturalHeight;
+  const s=Math.max(W/iw,H/ih), dw=iw*s, dh=ih*s;
+  const fx=.42; // punto de interés: el bloque principal de la plaza
+  const x=Math.min(0,Math.max(W-dw,W*fx-dw*fx)), y=(H-dh)/2;
+  ctx.drawImage(im,x,y,dw,dh);
+}
+function onScroll(){
+  const r=document.getElementById('story').getBoundingClientRect();
+  const p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));
+  const k=Math.min(N-1,Math.round(p*(N-1)));
+  want=k; if(k!==cur){draw(k);cur=k}
+  let ch=0; for(let i=0;i<STARTS.length;i++) if(k>=STARTS[i]) ch=i;
+  const end=ch<STARTS.length-1?STARTS[ch+1]:N;
+  lis.forEach((li,i)=>{li.classList.toggle('on',i===ch);li.querySelector('i').style.width=(i<ch?100:i>ch?0:((k-STARTS[ch])/(end-STARTS[ch])*100))+'%'});
+  document.getElementById('num').textContent=`${String(ch+1).padStart(2,'0')} / ${String(CH.length).padStart(2,'0')}`;
+  document.getElementById('ttl').textContent=CH[ch][0];
+  document.getElementById('txt').textContent=CH[ch][1];
+}
+addEventListener('scroll',()=>requestAnimationFrame(onScroll),{passive:true});
+addEventListener('resize',size);
+size(); onScroll();
+</script>
+</body>
+</html>
