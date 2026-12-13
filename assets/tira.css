@@ -1,0 +1,6 @@
+.tira{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;padding:24px clamp(16px,4vw,48px);cursor:grab;scrollbar-width:none;user-select:none;-webkit-user-select:none}
+.tira::-webkit-scrollbar{display:none}
+.tira.arrastrando{cursor:grabbing}
+.tira:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+.tira img{flex:0 0 auto;width:clamp(240px,32vw,460px);aspect-ratio:4/3;object-fit:cover;pointer-events:none}
+.tira img:nth-child(3n+2){width:clamp(190px,22vw,320px);aspect-ratio:3/4;align-self:flex-end}
