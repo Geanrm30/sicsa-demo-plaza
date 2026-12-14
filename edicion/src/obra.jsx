@@ -12,37 +12,23 @@ function SiteWork({children}){
 function Arrow({rot=0}){return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" style={{transform:'rotate('+rot+'deg)'}} aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>}
 function Fleet({ready}){
  const {t,c}=useCopy(),{selected}=U.useContext(Scope)
- const list=[
- ['volquete',t('Camión volquete','Dump truck'),t('Transporte de material','Material transport')],
- ['tractor',t('Tractor de orugas','Crawler dozer'),t('Movimiento de tierra','Earthmoving')],
- ['rodillo',t('Rodillo tándem','Tandem roller'),t('Compactación','Compaction')]]
- const [idx,change]=U.useState(0),slot=U.useRef(null),drag=U.useRef(0),scene=U.useRef(null)
- U.useEffect(()=>{
- const update=()=>{const el=slot.current,b=el.getBoundingClientRect(),p=jc(-b.top/(b.height-el.firstChild.offsetHeight),0,1)
- change(Math.round(p*2))
- document.body.classList.toggle('atFleet',b.bottom>innerHeight*.8)
- el.style.setProperty('--track',p)
- }
- update();addEventListener('scroll',update);addEventListener('resize',update)
- return ()=>{removeEventListener('scroll',update);removeEventListener('resize',update)}
- },[])
- function go(n){const el=slot.current;scrollTo({top:el.offsetTop+(el.offsetHeight-el.firstChild.offsetHeight)*((3+n)%3)/2,behavior:'smooth'})}
- const [id,label,desc]=list[idx]
- return <section id="inicio" ref={slot} data-label={c.nav.items[0][1]} className={'fleet '+(ready?'fleetReady':'')}>
- <div className="yard">
- <div className="slant"/><header className="yardnav wrap"><img src="./assets/logo-claro.webp" alt="SICSA Ingenieros Constructores"/><nav>{[['#tonalli',t('En obra','On site')],...c.nav.items.slice(1,4),['#contacto',c.nav.contact]].map(([link,title])=><a key={link} href={link}>{title}</a>)}</nav></header>
+ return <section id="inicio" data-label={c.nav.items[0][1]} className={'fleet '+(ready?'fleetReady':'')}>
+ <div className="yard opening">
+ <div className="slant"/><header className="yardnav wrap"><img src="./assets/logo-claro.webp" alt="SICSA Ingenieros Constructores"/><nav>{[['#maquinaria',t('Maquinaria','Equipment')],...c.nav.items.slice(1,4),['#contacto',c.nav.contact]].map(([link,title])=><a key={link} href={link}>{title}</a>)}</nav></header>
  <div className="wrap yardmid">
  <div className="yardcopy"><div className="mini"><em/> {t('Ingenieros constructores','Engineers & builders')} &nbsp; / &nbsp; Nicaragua</div>
  <h1>{t('Ingeniería','Engineering')}<br/>{t('que construye','that builds')}<span>.</span></h1>
  <p>{c.hero.sub}</p>
  <div className="yardlinks"><a className="ybtn" href="#cotizar">{c.hero.cta1}{selected.length?' ('+selected.length+')':''}<Arrow rot={-45}/></a><a href="#servicios">{c.hero.cta2}<Arrow rot={90}/></a></div></div>
- <div className="machine" ref={scene} onPointerDown={e=>drag.current=e.clientX} onPointerUp={e=>{if(Math.abs(e.clientX-drag.current)>40)go(idx+Math.sign(drag.current-e.clientX))}} onPointerMove={e=>{if(e.pointerType==='mouse'){let b=e.currentTarget.getBoundingClientRect();scene.current.style.setProperty('--dx',(e.clientX-b.left)/b.width-.5);scene.current.style.setProperty('--dy',(e.clientY-b.top)/b.height-.5)}}} onPointerLeave={()=>{scene.current.style.setProperty('--dx',0);scene.current.style.setProperty('--dy',0)}}>
- <div className="baseShadow"/>{list.map(([key,name],i)=><div key={key} className={'vehicle '+(i===idx?'present':i<idx?'past':'future')}><img src={'./assets/'+key+'.webp'} draggable="false" alt={t('Ilustración de ','Illustration of ')+name} aria-hidden={i!==idx}/></div>)}</div>
+ <div className="machine">
+  <div className="baseShadow"/>
+  <img src="./assets/volquete.webp" alt={t('Camión volquete','Dump truck')} fetchPriority="high"/>
  </div>
- <div className="yardfoot wrap"><a href="#tonalli" className="mini down"><Arrow rot={90}/>{t('Explorar la obra','Explore the build')}</a>
- <div className="fleetname" key={id} aria-live="polite"><div className="mini">{desc}</div><strong>{label}</strong></div>
- <Viewer/><div className="fstep"><span>0{idx+1}</span><i><b/></i>03</div>
- <div className="fbuttons">{[-1,1].map(d=><button key={d} aria-label={d===1?t('Siguiente máquina','Next machine'):t('Máquina anterior','Previous machine')} onClick={()=>go(idx+d)}><Arrow rot={d===1?0:180}/></button>)}</div></div>
+ </div>
+ <div className="yardfoot wrap">
+  <a href="#maquinaria" className="mini down"><Arrow rot={90}/>{t('Ver maquinaria','See equipment')}</a>
+  <span className="mini">{t('Camión volquete','Dump truck')}</span>
+ </div>
  </div></section>
 }
 function Steps(){
@@ -67,15 +53,4 @@ function Picks(){
 function Summary(){
  const {selected,toggle}=U.useContext(Scope),{t,c}=useCopy()
  return <div className="scope" aria-live="polite"><div className="mini">{t('Servicios seleccionados','Selected services')} · {selected.length}</div>{selected.length?selected.map(i=><button key={i} type="button" onClick={()=>toggle(i)} aria-label={t('Quitar ','Remove ')+items(c)[i]}>{items(c)[i]} <span>×</span></button>):<p>{c.quote.unknown}</p>}</div>
-}
-function Viewer(){
- const {t}=useCopy(),modal=U.useRef(null),view=U.useRef(null),[active,open]=U.useState(false),[i,set]=U.useState(0),[error,fail]=U.useState(false)
- const names=[t('Volquete','Dump truck'),t('Excavadora','Excavator'),t('Motoniveladora','Grader')]
- U.useEffect(()=>{if(!active)return
- let cleanup,cancel=false
- import('./visor.js').then(m=>{if(!cancel)cleanup=m.mount(view.current,i)}).catch(()=>fail(true))
- return ()=>{cancel=true;cleanup?.()}
- },[active,i])
- return <><button className="view3" onClick={()=>{open(true);modal.current.showModal()}}><svg width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>{t('Ver equipos en 3D','Explore in 3D')}</button>
- <dialog className="models" ref={modal} onClose={()=>open(false)}><button className="dismiss" aria-label={t('Cerrar','Close')} onClick={()=>modal.current.close()}>×</button><p className="mini">{t('Modelos ilustrativos','Illustrative models')}</p><h2>{names[i]}</h2>{error?<p>{t('Este visor requiere WebGL.','This viewer requires WebGL.')}</p>:<div ref={view} className="vport"/>}<p>{t('Arrastrá para girar el modelo.','Drag to rotate the model.')}</p><div>{names.map((v,k)=><button key={v} aria-pressed={i===k} onClick={()=>set(k)}>{v}</button>)}</div></dialog></>
 }

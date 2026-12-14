@@ -1,29 +1,15 @@
-import {build,transform} from 'esbuild'
-import fs from 'node:fs'
-const read=f=>fs.readFileSync(f,'utf8'),write=(f,s)=>fs.writeFileSync(f,s)
-const {code}=await transform(read('src/obra.jsx'),{loader:'jsx',jsxFactory:'U.createElement',jsxFragment:'U.Fragment'})
-let base=(await transform(read('../assets/index-DoaL1IYT.js'),{loader:'js'})).code
-function sub(a,b){if(!base.includes(a))throw Error(a);base=base.replace(a,()=>b)}
-sub('  function DR()',code+'\n  function DR()')
-sub('_.jsx(DR, {})','_.jsx(SiteWork,{children:_.jsx(DR,{})})')
-sub('_.jsx(lR, { ready: n })','_.jsx(Fleet,{ready:n}),_.jsx(lR, { ready: n })')
-sub('_.jsx(aR, {})','_.jsx(aR, {}),_.jsx(Steps,{})')
-sub('_.jsx(hR, {})','_.jsx(Clients,{}),_.jsx(hR, {})')
-sub('id: "inicio", "data-label": n.nav.items[0][1]','id:"tonalli","data-label":n.field.label')
-sub('h === 0 && _.jsxs("div", { className: "wrap absolute','false && _.jsxs("div", { className: "wrap absolute')
-sub('${h === 0 ? "hidden" : ""}','')
-sub('${h === 0 ? "opacity-0" : "opacity-100"}','opacity-100')
-sub('L.top < window.innerHeight * 6','L.top < window.innerHeight * 1.6')
-sub('const j = setTimeout(k, 1500)','const j = setTimeout(Z, 1500)')
-sub('function wR() {','function wR() { const {selected}=U.useContext(Scope);')
-sub('const T = n.text(y, x, w, b, x === n.other);','const T = n.text(y, "", (selected.length? n.type+" — "+selected.map(k=>items(a)[k]).join(", ")+"\\n":"")+w, b, false);')
-let start=base.indexOf('_.jsxs("div", { className: "sm:col-span-2", children: [_.jsx("label", { htmlFor: "cot-tipo"')
-let end=base.indexOf('_.jsxs("div", { children: [_.jsx("label", { htmlFor: "cot-msg"',start)
-if(start<0||end<0)throw Error('quote')
-base=base.slice(0,start)+'] }), '+base.slice(end)
-sub('children: n.p })] }), _.jsxs("form", { onSubmit: h','children: n.p }),_.jsx(Picks,{})] }), _.jsxs("form", { onSubmit: h')
-sub('noValidate: false, children: [','noValidate: false, children: [_.jsx(Summary,{}),')
-sub('return /^en/i.test(navigator.language || "") ? "en" : "es";','return "es";')
-write('../assets/obra.js',(await transform(base,{minify:true})).code)
-write('../index.html',read('src/base.html').replace('index-DoaL1IYT.js','obra.js').replace('</head>','<link rel="stylesheet" href="./assets/obra.css">\n</head>'))
-await build({bundle:true,entryPoints:['src/visor.js'],format:'iife',globalName:'Sicsa3D',plugins:[{name:'glb',setup(b){b.onLoad({filter:/\.glb$/},async({path})=>({contents:(await import('node:zlib')).gzipSync(fs.readFileSync(path)),loader:'binary'}))}}],minify:true,loader:{'.glb':'binary'},outfile:'../assets/visor.js'})
+import { transform } from 'esbuild'
+import { readFileSync, writeFileSync } from 'node:fs'
+
+const read = file => readFileSync(new URL(file, import.meta.url), 'utf8')
+const base = read('src/base.js')
+const marker = '__SICSA_COMPONENTS__();'
+if (base.split(marker).length !== 2) throw new Error('Falta el punto de integración único de los componentes')
+
+const { code } = await transform(read('src/obra.jsx'), {
+  loader: 'jsx',
+  jsxFactory: 'U.createElement',
+  jsxFragment: 'U.Fragment'
+})
+const output = await transform(base.replace(marker, () => code), { minify: true })
+writeFileSync(new URL('../assets/obra.js', import.meta.url), output.code)

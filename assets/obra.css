@@ -1,9 +1,8 @@
 :root{--y:#f5c400;--slide:cubic-bezier(.18,.78,.18,1);--space:clamp(34px,4vw,68px)}
 body{background:#16171a}
-#inicio canvas,#inicio img,#proyectos img,.methodGrid img,.tira img{filter:contrast(1.045) saturate(1.035)}
-.downlink,.dir{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid #fff7;transition:.25s;color:#fff}
-.downlink{position:absolute;right:4%;bottom:14%;background:#16171a9c}
-.downlink:hover,.dir:hover{background:var(--y);color:#111;border-color:var(--y)}
+#inicio img,#proyectos img,.methodGrid img,.tira img{filter:contrast(1.045) saturate(1.035)}
+.dir{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid #fff7;transition:.25s;color:#fff}
+.dir:hover{background:var(--y);color:#111;border-color:var(--y)}
 .mini em{display:inline-block;width:20px;height:10px;transform:skew(-22deg);background:repeating-linear-gradient(90deg,var(--y) 0 4px,transparent 4px 7px);margin-right:10px}
 .showcase{height:auto;--enter:0;--finish:0;--sweep:0;--side:0;--step:0}
 .bay{position:relative;isolation:isolate;height:100svh;overflow:hidden;min-height:340px;background:#131416;color:#f4f2ed}
@@ -80,7 +79,6 @@ body{background:#16171a}
 #cobertura img[src*="deporte-5"],#cobertura img[src*="tierra-2"]{object-position:50% 64%}
 #cobertura .sticky>div:first-child>div:last-child{padding:0!important}
 #cobertura .sticky>div:first-child>div:last-child>div{width:100%;height:100%}
-img[src$="asfalto-1.webp"][class*="1.18"]{scale:1!important;object-position:50% 77%}
 footer img[src$="deporte-5.webp"]{object-position:50% 53%}
 .machine-art img{display:block;width:100%;height:100%;object-fit:contain}
 .opening .yardnav{margin:0;width:100%;display:flex;align-items:center;gap:clamp(42px,7vw,120px);padding-right:110px}
@@ -98,7 +96,6 @@ footer img[src$="deporte-5.webp"]{object-position:50% 53%}
 .opening .yardlinks .ybtn{background:var(--y);color:#151619;padding:16px 23px;border-radius:7px}
 .opening .yardlinks .ybtn:hover{background:#ffd336}
 .atOpening :is(nav,div,header).fixed:has(a[href="#inicio"]){visibility:hidden}
-img.official{border-radius:3px}
 #servicios>.sticky{padding-bottom:clamp(28px,4vh,50px)}
 #servicios+section{padding:0 0 clamp(36px,4vw,64px)}
 #servicios+section>.wrap{padding-top:clamp(23px,2.2vw,40px);row-gap:22px}
@@ -131,7 +128,7 @@ img.official{border-radius:3px}
 @media(max-width:850px){.opening{background-color:#11141b25}.opening nav a{text-shadow:0 1px 5px #111}}
 
 #perfil,a[href="#perfil"],li:has(>a[href="#perfil"]),li[hidden],a[hidden]{display:none!important}
-.opening .yardnav img,img.official{background:transparent;border-radius:0;object-fit:contain}
+.opening .yardnav img{background:transparent;border-radius:0;object-fit:contain}
 .methodGrid figure{aspect-ratio:auto}
 .methodGrid img,#proyectos li img{object-fit:contain;transform:none!important;scale:1!important}
 .methodGrid img{height:auto;animation:rise .5s var(--slide)}
@@ -202,8 +199,6 @@ img.official{border-radius:3px}
  .detail .inspect{position:static;font-size:12px;min-height:20px}
 }
 
-/* Match the window of the initial wordmark to the first aerial frame. */
-img[src$="asfalto-1.webp"][class*="1.18"]{object-position:center}
 @keyframes welcome{from{opacity:0;translate:0 18px}}
 #servicios img{scale:1.09;translate:0 var(--drift,0%);will-change:translate}
 #empresa figure{position:relative}
@@ -242,7 +237,6 @@ img[src$="asfalto-1.webp"][class*="1.18"]{object-position:center}
 .yardfoot .mini,.yardfoot .down{font-size:clamp(10px,.85vw,14px)}
 .yard :is(a,button){transition:transform 150ms var(--slide),color 150ms,background-color 150ms}
 .yard :is(a,button):active{transform:scale(.97)}
-@media(hover:hover){.yardfoot button:hover{background:#ffffff20}}
 @media(max-width:850px){
  .yard .yardnav{gap:8px;flex-direction:column;align-items:start;padding-right:5.5%}
  .yardnav nav a{display:grid;align-items:center;min-height:38px}
@@ -253,7 +247,6 @@ img[src$="asfalto-1.webp"][class*="1.18"]{object-position:center}
  .machine{position:relative;width:min(90%,49svh);right:auto;bottom:auto;align-self:end}
  .slant{inset:48% -80% -20% 78%;clip-path:polygon(0 25%,100% 0,100% 100%,0 100%)}
  .yardfoot{display:grid;grid-template-columns:1fr auto;gap:12px;padding-block:14px}
- .yardfoot .down{display:none}
 }
 @media(prefers-reduced-motion:reduce){.yard *{transition:none!important;animation:none!important}}
 .atOpening a.fixed[href^="https://wa.me/"]{visibility:hidden}
