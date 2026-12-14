@@ -353,7 +353,7 @@ img[src$="carretera.webp"][class*="1.18"]{filter:brightness(2.2);object-position
 .serviceSwitch svg{flex:none;margin-left:auto;transition:transform .28s var(--ease-ui)}
 .expanded .serviceSwitch,.expanded small,.principles small{color:var(--y)}
 .serviceList p,.specialties p,.principles p,.quoteGrid>div>p{font-size:clamp(16px,1.32vw,21px);line-height:1.45;color:#c4c7ca;text-wrap:pretty}
-.serviceActions,.specialties,.principles,.years{display:flex;gap:12px}
+.serviceActions,.specialties,.principles{display:flex;gap:12px}
 .serviceActions{flex-wrap:wrap;margin:20px 0 28px;gap:8px}
 .serviceActions a{display:flex;align-items:center;gap:8px;padding:10px 14px;border:var(--rule);border-radius:28px;min-height:44px;color:white;font-weight:550;font-size:15px;text-decoration:none}
 .serviceActions svg{width:17px;color:var(--y)}
@@ -361,16 +361,12 @@ img[src$="carretera.webp"][class*="1.18"]{filter:brightness(2.2);object-position
 .serviceDeck figure img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
 .serviceDeck figcaption{position:absolute;bottom:14px;left:14px;background:#15181be8;padding:10px 14px;border-radius:6px;font-size:11px;color:white}
 .specialties,.principles{margin-top:clamp(24px,3.5vw,58px);gap:clamp(12px,2vw,36px)}
-.specialties details,.principles>div,.years>div{flex:1;min-width:0;border-top:var(--rule)}
+.specialties details,.principles>div{flex:1;min-width:0;border-top:var(--rule)}
 .specialties summary,.draft summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 0;font-size:clamp(17px,1.45vw,24px);line-height:1.2;font-weight:600;letter-spacing:-.02em;list-style:none}
 :is(.specialties,.draft) summary::-webkit-details-marker{display:none}
 :is(.specialties,.draft) summary:after{content:'+';font-size:24px;color:var(--y);transition:transform .22s var(--ease-ui)}
 :is(.specialties,.draft) details[open] summary:after,.draft[open] summary:after{transform:rotate(45deg)}
 .ourWork{padding-top:8px}
-.years{margin-bottom:clamp(36px,6vw,90px);gap:0}
-.years>div{position:relative;padding:26px 3vw 0 0;color:#d4d6d8;font-size:clamp(15px,1.4vw,22px)}
-.years>div:before{content:'';position:absolute;top:-5px;width:10px;height:10px;border-radius:10px;background:var(--y);box-shadow:0 0 0 6px #ffc3261a}
-.years strong{display:block;font-size:clamp(36px,4.8vw,82px);letter-spacing:-.06em;color:var(--y);line-height:1;margin-bottom:12px}
 .principles>div{padding-top:20px}
 .principles h3{font-size:clamp(23px,2.1vw,34px);letter-spacing:-.04em;margin:10px 0}
 #cotizar{background:#111316}
@@ -485,7 +481,7 @@ dialog[open] a{min-height:44px}
  .serviceSwitch:hover svg{translate:2px 0}
  .serviceSwitch:active{scale:.99}
  .serviceSwitch{transition:color .2s,scale .16s}
- .years,.principles>div,.specialties details{transition:border-color .2s}
+ .principles>div,.specialties details{transition:border-color .2s}
  .principles>div:hover,.specialties details:hover{border-color:var(--y)}
 }
 @media(max-height:510px) and (orientation:landscape){
@@ -510,4 +506,30 @@ dialog[open] a{min-height:44px}
  .showcase .chooser{bottom:72px}
  .showcase .thumbs .choice{width:8.5vw}
  .showcase .thumbs{width:72vw}
+}
+
+/* Keep the navigation beside the wordmark, including portrait layouts. */
+.yard .yardnav{flex-direction:row;align-items:center;gap:clamp(24px,6vw,105px);padding-right:max(128px,10vw)}
+.yard .yardnav nav{width:auto;flex:1;max-width:700px;justify-content:space-between;gap:0}
+.yard .yardnav nav a{display:flex;align-items:center;min-height:44px;white-space:nowrap}
+.yard .yardnav img{width:clamp(90px,10vw,154px);flex:none}
+@media(max-width:850px){
+ .yard .yardnav{gap:3vw;padding-left:4vw;padding-right:114px}
+ .yard .yardnav nav a{font-size:clamp(12px,1.8vw,15px)}
+ .yard .yardnav img{width:11vw}
+}
+@media(max-width:620px){
+ .yard .yardnav{padding:12px 3.5vw 4px;gap:2.6vw}
+ .yard .yardnav img{width:19vw;max-width:90px;margin-top:18px}
+ .yard .yardnav nav{padding-top:42px}
+ .yard .yardnav nav a{font-size:clamp(11px,2.91vw,15px);letter-spacing:-.025em}
+ .yard .yardnav nav a:after{bottom:4px}
+ .yardcopy>.mini{font-size:clamp(9px,2.45vw,13px);letter-spacing:.02em}
+}
+@media(max-width:359px){
+ .yard .yardnav{gap:3vw;padding-inline:4vw}
+ .yard .yardnav img{width:22vw}
+ .yard .yardnav nav{display:grid;grid-template-columns:repeat(6,1fr);padding-top:42px}
+ .yard .yardnav nav a{grid-column:span 2;justify-content:center;min-height:36px;font-size:12px}
+ .yard .yardnav nav a:nth-child(n+4){grid-column:span 3}
 }

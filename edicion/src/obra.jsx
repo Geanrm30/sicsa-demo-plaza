@@ -19,9 +19,9 @@ function Fleet({ready}){
  const {t,c}=useCopy(),{selected}=U.useContext(Scope)
  return <section id="inicio" data-label={c.nav.items[0][1]} className={'fleet '+(ready?'fleetReady':'')}>
  <div className="yard opening">
- <div className="slant"/><header className="yardnav wrap"><img src="./assets/logo-claro.webp" alt="SICSA Ingenieros Constructores"/><nav>{[c.nav.items[1],['#maquinaria',t('Maquinaria','Equipment')],...c.nav.items.slice(2,4),['#contacto',c.nav.contact]].map(([link,title])=><a key={link} href={link}>{title}</a>)}</nav></header>
+ <div className="slant"/><header className="yardnav wrap"><img src="./assets/logo-claro.webp" alt="SICSA Ingenieros Constructores"/><nav aria-label={c.nav.main}>{[c.nav.items[1],['#maquinaria',t('Maquinaria','Equipment')],...c.nav.items.slice(2,4),['#contacto',c.nav.contact]].map(([link,title])=><a key={link} href={link}>{title}</a>)}</nav></header>
  <div className="wrap yardmid">
- <div className="yardcopy"><div className="mini"><em/> {t('Desde 1990','Since 1990')} &nbsp; / &nbsp; Nicaragua</div>
+ <div className="yardcopy"><div className="mini"><em/> {t('Ingenieros constructores','Engineers & builders')} &nbsp; / &nbsp; Nicaragua</div>
  <h1>{t('Ingeniería','Engineering')}<br/>{t('que construye','that builds')}<span>.</span></h1>
  <p>{c.hero.sub}</p>
  <div className="yardlinks"><a className="ybtn" href="#cotizar">{c.hero.cta1}{selected.length?' ('+selected.length+')':''}<Arrow rot={-45}/></a><a href="#servicios">{c.hero.cta2}<Arrow rot={90}/></a></div></div>
@@ -96,7 +96,6 @@ function OurWork(){
  [t('Calidad','Quality'),t('¿Qué materiales, acabados y controles requiere cada etapa del proyecto?','Which materials, finishes and checks does each stage require?')],
  [t('Entorno','Environment'),t('¿Cómo se manejarán el polvo, el ruido y los residuos en el sitio?','How will dust, noise and waste be managed on site?')]]
  return <section className="ourWork wrap" aria-labelledby="criteria">
- <div className="years"><div><strong>1990</strong>{t('Fundación de SICSA en Nicaragua','SICSA founded in Nicaragua')}</div><div><strong>{t('Hoy','Today')}</strong>{t('Obras horizontales y verticales en todo el país','Civil works and buildings across Nicaragua')}</div></div>
  <h2 id="criteria">{t('Antes de iniciar la obra.','Before work begins.')}</h2>
  <div className="principles">{points.map(([title,text],i)=><div key={i}><small>0{i+1}</small><h3>{title}</h3><p>{text}</p></div>)}</div>
  </section>
