@@ -289,7 +289,7 @@ function start(){
  if(viewer){
   let origin
   viewer.addEventListener('touchstart',e=>{
-   origin=e.touches.length===1&&e.target.matches('img')?e.touches[0]:null
+   origin=e.touches.length===1&&e.target.matches('img.object-contain')?e.touches[0]:null
   },{passive:true})
   viewer.addEventListener('touchend',e=>{
    if(!origin)return

@@ -136,7 +136,45 @@ function Quote(){
    <label>{t('Ubicación de la obra (opcional)','Project location (optional)')}<input id="cot-lugar" name="lugar" maxLength={120} placeholder={t('Municipio y departamento','Town and department')} {...bind('place')}/></label>
    <label>{q.msg}<textarea id="cot-msg" name="msg" required maxLength={500} rows={4} placeholder={t('¿Qué necesitás construir? Incluí medidas y fechas si las tenés.','What do you need built? Include dimensions and dates if available.')} {...bind('message')}/><small>{fields.message.length} / 500</small></label>
    <fieldset><legend>{q.sendTo}</legend>{['50587912024','50586197763'].map(n=><label key={n}><input type="radio" name="num" checked={phone===n} value={n} onChange={()=>route(n)}/>{' +505 '+n.slice(3,7)+' '+n.slice(7)}</label>)}</fieldset>
-   <details className="draft"><summary>{t('Vista previa del mensaje','Preview message')}</summary><p>{preview}</p></details>
+   <details className="draft"><summary>{t('Vista previa del mensaje','Preview message')}</summary><CopyDraft text={preview}/></details>
    <button type="submit">{t('Continuar en WhatsApp','Continue to WhatsApp')}<Arrow rot={-45}/></button>
   </form></div></section>
+}
+
+function ProjectStrip({cat,index,count,label,move}){
+ const bar=U.useRef(null)
+ U.useLayoutEffect(()=>{
+  const el=bar.current,thumb=el.children[index]
+  el.scrollTo({left:thumb.offsetLeft+(thumb.offsetWidth-el.clientWidth)/2,
+   behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  if(el.contains(document.activeElement))thumb.focus({preventScroll:true})
+ },[cat,index])
+ return <div ref={bar} className="projectStrip" role="group" aria-label={label}>
+  {Array.from({length:count},(_,i)=><button type="button" key={i}
+   aria-label={label+' '+(i+1)+' / '+count} aria-current={i===index?'true':undefined}
+   tabIndex={i===index?0:-1} onClick={()=>move(i-index)}>
+   <img alt="" src={TA(cat,i)} draggable="false"/>
+  </button>)}
+ </div>
+}
+
+function CopyDraft({text}){
+ const {t}=useCopy(),message=U.useRef(null)
+ const [status,update]=U.useState('')
+ U.useEffect(()=>{update('')},[text])
+ async function copy(){
+  try{
+   await navigator.clipboard.writeText(text)
+   update(t('Mensaje copiado','Message copied'))
+  }catch{
+   const selection=window.getSelection(),range=document.createRange()
+   range.selectNodeContents(message.current)
+   selection.removeAllRanges()
+   selection.addRange(range)
+   update(t('Usá Copiar en el menú de selección.','Choose Copy in the selection menu.'))
+  }
+ }
+ return <div><p ref={message}>{text}</p><button type="button" className="copyDraft" onClick={copy}>
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></svg>
+ {t('Copiar mensaje','Copy message')}</button><small role="status">{status}</small></div>
 }
