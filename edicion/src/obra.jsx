@@ -47,13 +47,13 @@ function Steps(){
 }
 function Clients(){
  const {t}=useCopy(),{selected,toggle}=U.useContext(Scope)
- const groups=[[t('Empresas','Businesses'),t('Accesos, estacionamientos y locales comerciales.','Access roads, parking lots and retail spaces.'),'plazas-4',3],[t('Instituciones','Institutions'),t('Instalaciones deportivas, andenes y espacios de uso común.','Sports facilities, walkways and shared spaces.'),'deporte-2',4],[t('Propietarios','Property owners'),t('Preparación de terrenos y pavimentos para viviendas.','Site preparation and paving for residential projects.'),'concreto-1',2]]
+ const groups=[[t('Empresas','Businesses'),t('Accesos, estacionamientos y locales comerciales.','Access roads, parking lots and retail spaces.'),'plazas-5',3],[t('Instituciones','Institutions'),t('Instalaciones deportivas, andenes y espacios de uso común.','Sports facilities, walkways and shared spaces.'),'deporte-2',4],[t('Propietarios','Property owners'),t('Preparación de terrenos y pavimentos para viviendas.','Site preparation and paving for residential projects.'),'concreto-1',2]]
  return <section className="wrap people"><h2>{t('Para quién construimos.','Who we build for.')}</h2><div>{groups.map(([name,txt,img,n])=><a key={name} href="#cotizar" onClick={()=>{if(!selected.includes(n))toggle(n)}}><figure><img src={'./assets/'+img+'.webp'} loading="lazy" alt=""/></figure><strong>{name}<Arrow rot={-45}/></strong><p>{txt}</p><span>{t('Solicitar presupuesto','Request an estimate')}</span></a>)}</div></section>
 }
 function items(c){return [...Object.values(c.cat).map(v=>v[0]),c.quote.building,c.quote.rental,...c.services.more.slice(0,2).map(v=>v[0]),c.quote.other]}
 function Picks(){
  const {t,c}=useCopy(),{selected,toggle}=U.useContext(Scope),names=items(c)
- return <div className="picks"><h3>{t('Servicios','Services')}</h3><div>{names.map((v,i)=><button aria-pressed={selected.includes(i)} type="button" key={i} onClick={()=>toggle(i)}><img loading="lazy" alt="" src={'./assets/t/'+['asfalto-3','concreto-2','tierra-7','plazas-4','deporte-2','plazas-3','tierra-1','plazas-6','asfalto-7','concreto-5'][i]+'.webp'}/><span>{v}</span><b>{selected.includes(i)?'✓':'+'}</b></button>)}</div></div>
+ return <div className="picks"><h3>{t('Servicios','Services')}</h3><div>{names.map((v,i)=><button aria-pressed={selected.includes(i)} type="button" key={i} onClick={()=>toggle(i)}><img loading="lazy" alt="" src={'./assets/t/'+['asfalto-3','concreto-2','tierra-7','plazas-4','deporte-2','plazas-3','tierra-1','plazas-6','asfalto-7','concreto-5'][i]+'.webp'}/><span>{v}</span><b aria-hidden="true">{selected.includes(i)?'✓':'+'}</b></button>)}</div></div>
 }
 function Summary(){
  const {selected,toggle}=U.useContext(Scope),{t,c}=useCopy()
@@ -63,7 +63,7 @@ function Summary(){
 function ServiceDeck(){
  const {t,c}=useCopy(),[active,choose]=U.useState(0)
  const {selected,toggle}=U.useContext(Scope)
- const services=c.services,photos=['asfalto-5','plazas-3','tierra-1']
+ const services=c.services,photos=['asfalto-5','plazas-3','fondo-suelo']
  const options=[[0,1],[5,3,4],[2,6]][active]
  return <section id="servicios" data-label={services.label} aria-labelledby="h-serv">
  <div className="wrap">
@@ -92,9 +92,9 @@ function Highlights(){
 function OurWork(){
  const {t}=useCopy()
  const points=[
- [t('Seguridad en obra','Site safety'),t('¿Cómo se organizarán los accesos, la señalización y el paso de personas durante la obra?','How will access, signage and pedestrian routes be managed during construction?')],
- [t('Calidad','Quality'),t('¿Qué materiales, acabados y controles requiere cada etapa del proyecto?','Which materials, finishes and checks does each stage require?')],
- [t('Entorno','Environment'),t('¿Cómo se manejarán el polvo, el ruido y los residuos en el sitio?','How will dust, noise and waste be managed on site?')]]
+ [t('Seguridad ocupacional','Site safety'),t('Definir accesos, señalizar las zonas de trabajo y separar el paso de personas del recorrido de la maquinaria.','Plan site access, mark work zones and separate pedestrians from equipment routes.')],
+ [t('Control de calidad','Quality control'),t('Revisar los planos y acordar cómo comprobar los materiales, las medidas y los acabados de cada etapa.','Review the plans and agree on checks for materials, dimensions and finishes at each stage.')],
+ [t('Compromiso ambiental','Environmental care'),t('Planificar el control del polvo y el ruido, el manejo de residuos y la protección de los drenajes.','Plan for dust and noise control, waste handling and protection of drainage systems.')]]
  return <section className="ourWork wrap" aria-labelledby="criteria">
  <h2 id="criteria">{t('Antes de iniciar la obra.','Before work begins.')}</h2>
  <div className="principles">{points.map(([title,text],i)=><div key={i}><small>0{i+1}</small><h3>{title}</h3><p>{text}</p></div>)}</div>
@@ -113,6 +113,7 @@ function Quote(){
  U.useEffect(()=>{if(machine&&!selected.includes(machine.service))pick(null)},[selected,machine])
  const machineName=machine?t(machine.es,machine.en):''
  const clean=x=>x.trim()
+ const needsDetails=!selected.some(i=>i!==9)
  const body=[
   selected.length?t('Servicios','Services')+': '+selected.map(i=>items(c)[i]).join(', '):'',
   machineName?t('Equipo','Equipment')+': '+machineName:'',
@@ -122,9 +123,10 @@ function Quote(){
  const preview=q.text(clean(fields.name)||t('[tu nombre]','[your name]'),'',body,clean(fields.company),false)
  function submit(e){
   e.preventDefault()
-  if(!clean(fields.name)||!clean(fields.message))return
+  if(!clean(fields.name)||(needsDetails&&!clean(fields.message)))return
   window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(preview),'_blank','noopener,noreferrer')
  }
+ U.useEffect(()=>{if(!needsDetails)document.getElementById("cot-msg")?.setCustomValidity("")},[needsDetails])
  const bind=k=>({value:fields[k],onChange:e=>{const el=e.target;el.setCustomValidity(el.required&&!clean(el.value)?t('Completá este campo.','Please fill out this field.'):'');set({...fields,[k]:el.value})}})
  return <section id="cotizar" data-label={q.label} aria-labelledby="h-cot"><div className="quoteGrid wrap">
   <div><div className="mini"><em/>{q.label}</div><h2 id="h-cot">{q.h2}</h2><p>{t('Elegí los servicios y revisá el mensaje antes de abrir WhatsApp.','Choose services and review your message before opening WhatsApp.')}</p><Picks/></div>
@@ -134,7 +136,7 @@ function Quote(){
    <div className="contactFields"><label>{q.name}<input id="cot-nombre" name="nombre" autoComplete="name" maxLength={60} required placeholder={q.namePh} {...bind('name')}/></label>
    <label>{t('Empresa (opcional)','Company (optional)')}<input id="cot-empresa" name="empresa" autoComplete="organization" maxLength={80} placeholder={t('Empresa','Company')} {...bind('company')}/></label></div>
    <label>{t('Ubicación de la obra (opcional)','Project location (optional)')}<input id="cot-lugar" name="lugar" maxLength={120} placeholder={t('Municipio y departamento','Town and department')} {...bind('place')}/></label>
-   <label>{q.msg}<textarea id="cot-msg" name="msg" required maxLength={500} rows={4} placeholder={t('¿Qué necesitás construir? Incluí medidas y fechas si las tenés.','What do you need built? Include dimensions and dates if available.')} {...bind('message')}/><small>{fields.message.length} / 500</small></label>
+   <label>{q.msg}{!needsDetails?t(" (opcional)"," (optional)"):""}<textarea id="cot-msg" name="msg" required={needsDetails} maxLength={500} rows={4} placeholder={t('¿Qué necesitás construir? Incluí medidas y fechas si las tenés.','What do you need built? Include dimensions and dates if available.')} {...bind('message')}/><small>{fields.message.length} / 500</small></label>
    <fieldset><legend>{q.sendTo}</legend>{['50587912024','50586197763'].map(n=><label key={n}><input type="radio" name="num" checked={phone===n} value={n} onChange={()=>route(n)}/>{' +505 '+n.slice(3,7)+' '+n.slice(7)}</label>)}</fieldset>
    <details className="draft"><summary>{t('Vista previa del mensaje','Preview message')}</summary><CopyDraft text={preview}/></details>
    <button type="submit">{t('Continuar en WhatsApp','Continue to WhatsApp')}<Arrow rot={-45}/></button>
@@ -177,4 +179,12 @@ function CopyDraft({text}){
  return <div><p ref={message}>{text}</p><button type="button" className="copyDraft" onClick={copy}>
  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></svg>
  {t('Copiar mensaje','Copy message')}</button><small role="status">{status}</small></div>
+}
+
+function ContactLinks(){
+ const {t}=useCopy()
+ return <div className="contactLinks">
+  <a href="#cotizar">{t('Solicitar presupuesto','Request an estimate')}<Arrow rot={-45}/></a>
+  <a href="#inicio">{t('Volver al inicio','Back to top')}<Arrow rot={-90}/></a>
+ </div>
 }

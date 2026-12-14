@@ -10,10 +10,21 @@ const equipment=[
  ['liso','Rodillo tándem 02','Tandem roller 02','Compactación inicial','Initial rolling','La vibración de los tambores de acero ayuda a compactar la mezcla recién colocada.','Vibrating steel drums compact the freshly placed mix.','asfalto-3',0,'#ff8464'],
  ['neumatico','Compactador neumático','Pneumatic roller','Compactación intermedia','Intermediate rolling','Los neumáticos distribuyen la presión sobre el asfalto y ayudan a cerrar los vacíos de la mezcla.','Rubber tires distribute pressure across the asphalt and help reduce air voids in the mix.','asfalto-10',0,'#ffc534']
 ]
+const uses={
+ volquete:['Acarreo de grava, arena y material de excavación','Hauling gravel, sand and excavated soil'],
+ tractor:['Desmonte y conformación de terraplenes','Site clearing and embankment grading'],
+ niveladora:['Bases de carretera, cunetas y caminos rurales','Road bases, ditches and rural roads'],
+ retro:['Zanjas para tuberías, drenajes y cimentaciones','Utility trenches, drainage and foundations'],
+ pavimentadora:['Carreteras y vías urbanas','Highways and city streets'],
+ finisher:['Recapeo de vías y pavimentación de accesos','Road resurfacing and access roads'],
+ rodillo:['Compactación de calles y estacionamientos','Street and parking lot compaction'],
+ liso:['Capas de asfalto en carreteras y accesos','Asphalt courses on highways and access roads'],
+ neumatico:['Sellado de mezclas asfálticas en vías y patios','Asphalt compaction on roads and paved yards']
+}
 const $=s=>document.querySelector(s),clamp=n=>Math.max(0,Math.min(n,1))
 const t=(a,b)=>document.documentElement.lang==='en'?b:a
 const arrow=a=>'<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate('+a+' 12 12)" d="M3 12h17m-7-7 7 7-7 7"/></svg>'
-const art=([id])=>`<span class="machine-art"><img draggable="false" alt="" width="1536" height="1024" src="./assets/${id}.webp"></span>`
+const art=([id],defer=false)=>`<span class="machine-art"><img loading="lazy" decoding="async" draggable="false" alt="" width="1536" height="1024" ${defer?"data-src":"src"}="./assets/${id}.webp"></span>`
 
 // The PDFs retain their permanent URLs. Remove all entry points from the UI,
 // including navigation rendered on demand and localized FAQ content.
@@ -41,7 +52,7 @@ function addService(index){
 function preview(){
  const parent=$('#obras .wrap')
  const groups=[
-  ['asfalto-4','Asfalto','Asphalt','Pavimentación nocturna de una vía','Road paving at night'],
+  ['asfalto-2','Asfalto','Asphalt','Obra de pavimentación asfáltica','Asphalt paving project'],
   ['concreto-4','Concreto','Concrete','Preparación del terreno junto al camión mezclador','Site preparation beside the concrete mixer'],
   ['tierra-7','Tierra','Earthworks','Tractor de orugas nivelando el terreno','Crawler tractor grading the site'],
   ['plazas-4','Plazas','Retail','Acceso en construcción frente a locales comerciales','Access road under construction in front of retail units'],
@@ -172,11 +183,21 @@ function start(){
  <div class="park"><button class="adj before" tabindex="-1"></button><button class="adj after" tabindex="-1"></button>
  <div class="turntable"><div class="plinth"></div><div class="product"></div></div></div>
  <div class="baycopy" aria-live="polite"><div><div class="mini"></div><h2></h2>
- <button class="inspect"></button><div class="moreinfo"><p></p><a href="#cotizar"></a></div>
+ <button class="inspect" aria-controls="machineInfo"></button><div id="machineInfo" class="moreinfo"><p></p><div class="applications"><strong></strong><span></span></div><a href="#cotizar"></a></div>
  </div></div><div class="chooser"><button class="dir prev">${arrow(180)}</button>
- <div class="thumbs">${equipment.map(d=>'<button class="choice">'+art(d)+'</button>').join('')}</div>
+ <div class="thumbs">${equipment.map(d=>'<button class="choice">'+art(d,true)+'</button>').join('')}</div>
  <button class="dir next">${arrow(0)}</button></div></div>`
  hero.after(slot)
+ new IntersectionObserver(([entry])=>document.body.classList.toggle("readingEquipment",entry.isIntersecting),{rootMargin:"-48px 0px -48px"}).observe(slot)
+ const loadStrip=new IntersectionObserver(([entry],observer)=>{
+  if(!entry.isIntersecting)return
+  for(const img of slot.querySelectorAll('img[data-src]')){
+   img.src=img.dataset.src
+   img.removeAttribute('data-src')
+  }
+  observer.disconnect()
+ },{rootMargin:'280px'})
+ loadStrip.observe(slot)
  new IntersectionObserver(([entry])=>document.body.classList.toggle("atOpening",entry.intersectionRatio>.3),{threshold:[0,.3]}).observe(hero)
  const n=equipment.length,choices=[...slot.querySelectorAll('.choice')]
  let idx=0,drag=null
@@ -187,9 +208,12 @@ function start(){
  $('.baytop .counter').textContent=String(idx+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')
  $('.baycopy .mini').textContent=t(d[3],d[4])
  $('.baycopy h2').textContent=title(d)
+ slot.setAttribute('aria-label',t('Catálogo de maquinaria','Equipment catalog'))
  labelDetail()
  $('.moreinfo p').textContent=t(d[5],d[6])
- $('.moreinfo a').innerHTML=t('Cotizar con este equipo','Quote with this machine')+arrow(-45)
+ $('.applications strong').textContent=t('Aplicaciones','Applications')
+ $('.applications span').textContent=t(...uses[d[0]])
+ $('.moreinfo a').innerHTML=t('Cotizar con este equipo','Request a quote')+arrow(-45)
  $('.prev.dir').setAttribute('aria-label',t('Máquina anterior','Previous machine'))
  $('.next.dir').setAttribute('aria-label',t('Siguiente máquina','Next machine'))
  choices.forEach((button,k)=>{
@@ -212,8 +236,9 @@ function start(){
  if(slot.classList.contains('detail'))loadWorkPhoto()
  $('.product').innerHTML=art(d)
  if(!reduced.matches){
-  const opts={duration:380,easing:'cubic-bezier(.18,.78,.18,1)'}
-  $('.product .machine-art').animate([{opacity:0,transform:'translateX('+direction*34+'%) scale(.93)'},{opacity:1,transform:'none'}],opts)
+  const opts={duration:235,easing:'cubic-bezier(.18,.78,.18,1)'}
+  $('.product .machine-art').animate([{opacity:0,transform:'translateX('+direction*9+'%) scale(.985)'},{opacity:1,transform:'none'}],opts)
+  $('.baycopy>div').getAnimations().forEach(a=>a.cancel())
   $('.baycopy>div').animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],opts)
  }
  labels()
@@ -245,10 +270,10 @@ function start(){
   addService(service)
   window.dispatchEvent(new CustomEvent('sicsa:equipment',{detail:{service,es,en,id:equipment[idx][0]}}))
  }
- choices.forEach((btn,k)=>btn.onclick=()=>select(k))
+ choices.forEach((btn,k)=>btn.onclick=()=>{if(k!==idx)select(k)})
  $('.adj.before').onclick=$('.prev.dir').onclick=()=>select(idx-1)
  $('.adj.after').onclick=$('.next.dir').onclick=()=>select(idx+1)
- slot.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();select(idx+(e.key==='ArrowRight'?1:-1))}}
+ slot.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();select(idx+(e.key==='ArrowRight'?1:-1));if(e.target.matches('.choice'))choices[idx].focus({preventScroll:true})}}
  const park=$('.park')
  park.onpointerdown=e=>{if(!e.target.closest('button')){drag=e.clientX;park.setPointerCapture(e.pointerId)}}
  park.onpointerup=e=>{if(drag!==null&&Math.abs(e.clientX-drag)>36)select(idx+Math.sign(drag-e.clientX));drag=null}
@@ -258,7 +283,7 @@ function start(){
  // Keep the documentary originals in galleries and use restored backgrounds in decorative placements only.
  function backgrounds(){
  for(const [selector,key] of [
- ['#servicios img[src$="tierra-1.webp"]','suelo'],
+
  ['#cobertura img[src$="deporte-5.webp"], #cobertura img[src$="tierra-2.webp"], footer img[src$="deporte-5.webp"]','campo']
  ]){
  document.querySelectorAll(selector).forEach(img=>{

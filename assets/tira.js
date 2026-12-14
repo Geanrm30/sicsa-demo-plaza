@@ -27,6 +27,14 @@
       tira.appendChild(img);
     });
 
+    const enLabels = {asfalto:'Asphalt paving',concreto:'Concrete work',deporte:'Sports facility',plazas:'Shopping center'};
+    function translate(){
+      const english=document.documentElement.lang==='en';
+      tira.setAttribute('aria-label',english?'SICSA project photos':'Fotos de obras de SICSA');
+      fotos.forEach(([id,label],i)=>{if(tira.children[i])tira.children[i].alt=english?enLabels[id.split('-')[0]]:label});
+    }
+    translate();
+    new MutationObserver(translate).observe(document.documentElement,{attributeFilter:['lang']});
     var activo = false, x0 = 0, s0 = 0, ux = 0, ut = 0, v = 0, raf = 0;
     function parar() { cancelAnimationFrame(raf); raf = 0; }
     function inercia() {
@@ -71,7 +79,7 @@
       let dt=Math.min(55,now-last);last=now
       const middle=tira.children[Math.floor(tira.children.length/2)]
       let width=middle?middle.offsetLeft-tira.children[0].offsetLeft:0
-      if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&width>0&&!activo&&!raf&&!down&&now>=resume){
+      if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&width>0&&!activo&&!raf&&!down&&!tira.matches(":focus-within,:hover")&&now>=resume){
         if(Math.abs(tira.scrollLeft-position)>1)position=tira.scrollLeft
         position=(position+dt*.043)%width
         tira.scrollLeft=position
