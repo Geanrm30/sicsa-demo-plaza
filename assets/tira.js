@@ -1,4 +1,4 @@
-/* Tira de obras: se arrastra con inercia. Avance continuo con pausa al interactuar. */
+/* Tira de obras: se arrastra con inercia. Avance continuo con ratón y pantalla táctil. */
 (function () {
   var fotos = [
     ["asfalto-1", "Pavimento asfáltico"], ["concreto-1", "Obra de concreto"], ["deporte-1", "Obra deportiva"],
@@ -13,6 +13,24 @@
     tira.tabIndex = 0;
     tira.setAttribute("role", "region");
     tira.setAttribute("aria-label", "Fotos de obras de SICSA");
+    const pista = document.createElement('div');
+    pista.className = 'tiraPista';
+    tira.appendChild(pista);
+    const curvas = [
+      'M0 0H1440V50C1440 50 1200 100 720 100C240 100 0 50 0 50V0Z',
+      'M0 100H1440V50C1440 50 1200 0 720 0C240 0 0 50 0 50V100Z'
+    ];
+    curvas.forEach(d => {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      const path = document.createElementNS(ns, 'path');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('viewBox', '0 0 1440 100');
+      svg.setAttribute('preserveAspectRatio', 'none');
+      path.setAttribute('d', d);
+      svg.appendChild(path);
+      tira.appendChild(svg);
+    });
     fotos.concat(fotos).forEach(function (f,i) {
 
       var img = document.createElement("img");
@@ -23,73 +41,94 @@
       img.width=[1600,1696,1600,1500,1600,1696,1696,1500,1600,1440,1280,1500][i%fotos.length]; img.height=[1200,956,1066,1125,1200,956,956,843,1200,960,720,1125][i%fotos.length];
       img.decoding = "async";
       img.draggable = false;
-      img.addEventListener("error", function () { img.remove(); });
-      tira.appendChild(img);
+      img.addEventListener("error", () => {
+        img.src = "./assets/" + f[0] + ".webp";
+      }, {once:true});
+      pista.appendChild(img);
     });
 
     const enLabels = {asfalto:'Asphalt paving',concreto:'Concrete work',deporte:'Sports facility',plazas:'Shopping center'};
     function translate(){
       const english=document.documentElement.lang==='en';
       tira.setAttribute('aria-label',english?'SICSA project photos':'Fotos de obras de SICSA');
-      fotos.forEach(([id,label],i)=>{if(tira.children[i])tira.children[i].alt=english?enLabels[id.split('-')[0]]:label});
+      fotos.forEach(([id,label],i)=>{if(pista.children[i])pista.children[i].alt=english?enLabels[id.split('-')[0]]:label});
     }
     translate();
     new MutationObserver(translate).observe(document.documentElement,{attributeFilter:['lang']});
-    var activo = false, x0 = 0, s0 = 0, ux = 0, ut = 0, v = 0, raf = 0;
-    function parar() { cancelAnimationFrame(raf); raf = 0; }
-    function inercia() {
-      var antes = tira.scrollLeft;
-      tira.scrollLeft -= v;
-      v *= 0.95;
-      if (Math.abs(v) > 0.5 && tira.scrollLeft !== antes) raf = requestAnimationFrame(inercia);
-      else raf = 0;
+
+    const reduced = matchMedia(window.sicsaMotion.reduce);
+    let offset = 0, velocity = 0, half = 0, frame = 0;
+    let drag = null, visible = false, resume = 0;
+
+    function draw() {
+      if (!half) return;
+      offset %= half;
+      if (offset > 0) offset -= half;
+      pista.style.transform = 'translate3d(' + offset + 'px,0,0)';
     }
-    /* En pantallas táctiles el navegador ya desliza con inercia; esto es solo para ratón. */
-    tira.addEventListener("pointerdown", function (e) {
-      parar();
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
-      activo = true; v = 0; x0 = ux = e.clientX; s0 = tira.scrollLeft; ut = e.timeStamp;
+    function advance(now) {
+      if (!drag && !reduced.matches && now >= resume) {
+        if (Math.abs(velocity) > 0.1) {
+          offset += velocity;
+          velocity *= 0.95;
+        } else {
+          velocity = 0;
+          offset -= 0.8;
+        }
+        draw();
+      }
+      frame = requestAnimationFrame(advance);
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      if (visible && !reduced.matches) frame = requestAnimationFrame(advance);
+    }
+    new ResizeObserver(() => {
+      // El espacio final equivale al hueco entre las dos copias.
+      const width = pista.scrollWidth / 2;
+      if (half) offset *= width / half;
+      half = width;
+      draw();
+    }).observe(pista);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(tira);
+    reduced.addEventListener('change', sync);
+
+    tira.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      drag = {id:e.pointerId, start:e.clientX, origin:offset, x:e.clientX, time:e.timeStamp};
+      velocity = resume = 0;
       tira.setPointerCapture(e.pointerId);
-      tira.classList.add("arrastrando");
+      tira.classList.add('arrastrando');
     });
-    tira.addEventListener("pointermove", function (e) {
-      if (!activo) return;
-      var dt = e.timeStamp - ut;
-      if (dt > 0) v = (e.clientX - ux) / dt * 16;
-      ux = e.clientX; ut = e.timeStamp;
-      tira.scrollLeft = s0 - (e.clientX - x0);
+    tira.addEventListener('pointermove', e => {
+      if (drag?.id !== e.pointerId) return;
+      const dt = e.timeStamp - drag.time;
+      if (dt > 0) velocity = (e.clientX - drag.x) / dt * 16;
+      drag.x = e.clientX;
+      drag.time = e.timeStamp;
+      offset = drag.origin + e.clientX - drag.start;
+      draw();
     });
-    function soltar(e) {
-      if (!activo) return;
-      activo = false;
-      tira.classList.remove("arrastrando");
-      if (e.timeStamp - ut < 80 && Math.abs(v) > 0.5) raf = requestAnimationFrame(inercia);
+    function release(e) {
+      if (drag?.id !== e.pointerId) return;
+      if (e.timeStamp - drag.time > 100 || reduced.matches) velocity = 0;
+      drag = null;
+      tira.classList.remove('arrastrando');
     }
-    tira.addEventListener("pointerup", soltar);
-    tira.addEventListener("pointercancel", soltar);
-    tira.addEventListener("wheel", parar, { passive: true });
-    let resume=0,visible=false,down=false,last=0,frame=0,position=0
-    function pause(){resume=performance.now()+1900}
-    tira.addEventListener("pointerdown",()=>{down=true;pause()})
-    for(const name of ["pointerup","pointercancel","lostpointercapture"]) window.addEventListener(name,()=>{if(down){down=false;pause()}})
-    tira.addEventListener("wheel",pause,{passive:true})
-    tira.addEventListener("keydown",pause)
-    function advance(now){
-      if(!visible)return
-      let dt=Math.min(55,now-last);last=now
-      const middle=tira.children[Math.floor(tira.children.length/2)]
-      let width=middle?middle.offsetLeft-tira.children[0].offsetLeft:0
-      if(!matchMedia(window.sicsaMotion.reduce).matches&&width>0&&!activo&&!raf&&!down&&!tira.matches(":focus-within,:hover")&&now>=resume){
-        if(Math.abs(tira.scrollLeft-position)>1)position=tira.scrollLeft
-        position=(position+dt*.043)%width
-        tira.scrollLeft=position
-      }else position=tira.scrollLeft
-      frame=requestAnimationFrame(advance)
+    for (const event of ['pointerup','pointercancel','lostpointercapture']) {
+      tira.addEventListener(event, release);
     }
-    new IntersectionObserver(([entry])=>{
-      visible=entry.isIntersecting;cancelAnimationFrame(frame)
-      if(visible)frame=requestAnimationFrame(advance)
-    }).observe(tira)
+    tira.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      velocity = 0;
+      resume = performance.now() + 1900;
+      offset += (e.key === 'ArrowLeft' ? 1 : -1) * half / fotos.length;
+      draw();
+    });
     return tira;
   }
 
