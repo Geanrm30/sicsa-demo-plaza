@@ -176,74 +176,210 @@ function start(){
  crossings()
  depth()
  const slot=document.createElement('section')
- slot.id='maquinaria';slot.className='showcase'
- slot.innerHTML=`<div class="bay">
- <img class="workimage" alt="">
- <div class="wrap baytop"><div class="mini"><em></em><span></span> &nbsp; / &nbsp; SICSA</div><div class="mini counter"></div></div>
- <div class="park"><button class="adj before" tabindex="-1"></button><button class="adj after" tabindex="-1"></button>
- <div class="turntable"><div class="plinth"></div><div class="product"></div></div></div>
- <div class="baycopy" aria-live="polite"><div><div class="mini"></div><h2></h2>
- <button class="inspect" aria-controls="machineInfo"></button><div id="machineInfo" class="moreinfo"><p></p><div class="applications"><strong></strong><span></span></div><a href="#cotizar"></a></div>
- </div></div><div class="chooser"><button class="dir prev">${arrow(180)}</button>
- <div class="thumbs">${equipment.map(d=>'<button class="choice">'+art(d,true)+'</button>').join('')}</div>
- <button class="dir next">${arrow(0)}</button></div></div>`
- hero.after(slot)
- new IntersectionObserver(([entry])=>document.body.classList.toggle("readingEquipment",entry.isIntersecting),{rootMargin:"-48px 0px -48px"}).observe(slot)
- const loadStrip=new IntersectionObserver(([entry],observer)=>{
-  if(!entry.isIntersecting)return
-  for(const img of slot.querySelectorAll('img[data-src]')){
-   img.src=img.dataset.src
-   img.removeAttribute('data-src')
-  }
-  observer.disconnect()
- },{rootMargin:'280px'})
- loadStrip.observe(slot)
- new IntersectionObserver(([entry])=>document.body.classList.toggle("atOpening",entry.intersectionRatio>.3),{threshold:[0,.3]}).observe(hero)
- const n=equipment.length,choices=[...slot.querySelectorAll('.choice')]
- let idx=0,drag=null
- const refreshQuote=quotePreview(()=>idx)
- function labels(){
- const d=equipment[idx],title=item=>t(item[1],item[2])
- slot.dataset.label=$('.baytop span').textContent=t('Maquinaria','Machinery')
- $('.baytop .counter').textContent=String(idx+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')
- $('.baycopy .mini').textContent=t(d[3],d[4])
- $('.baycopy h2').textContent=title(d)
- slot.setAttribute('aria-label',t('Catálogo de maquinaria','Equipment catalog'))
- labelDetail()
- $('.moreinfo p').textContent=t(d[5],d[6])
- $('.applications strong').textContent=t('Aplicaciones','Applications')
- $('.applications span').textContent=t(...uses[d[0]])
- $('.moreinfo a').innerHTML=t('Cotizar con este equipo','Request a quote')+arrow(-45)
- $('.prev.dir').setAttribute('aria-label',t('Máquina anterior','Previous machine'))
- $('.next.dir').setAttribute('aria-label',t('Siguiente máquina','Next machine'))
- choices.forEach((button,k)=>{
- button.setAttribute('aria-pressed',String(k===idx))
- button.setAttribute('aria-label',t('Elegir ','Choose ')+title(equipment[k]))
- })
- const strip=$('.thumbs'),button=choices[idx]
- strip.scrollLeft=button.offsetLeft+(button.offsetWidth-strip.clientWidth)/2
- for(const sign of [-1,1]){
- const btn=$(sign<0?'.adj.before':'.adj.after'),data=equipment[(idx+n+sign)%n]
- btn.setAttribute('aria-label',title(data));btn.innerHTML=art(data)
- }
- }
- function select(value){
- const direction=value<idx?-1:1
- idx=(value+n)%n
- refreshQuote()
- const d=equipment[idx]
- slot.style.setProperty('--gold',d[9])
- if(slot.classList.contains('detail'))loadWorkPhoto()
- $('.product').innerHTML=art(d)
- if(!reduced.matches){
-  const opts={duration:235,easing:'cubic-bezier(.18,.78,.18,1)'}
-  $('.product .machine-art').animate([{opacity:0,transform:'translateX('+direction*9+'%) scale(.985)'},{opacity:1,transform:'none'}],opts)
-  $('.baycopy>div').getAnimations().forEach(a=>a.cancel())
-  $('.baycopy>div').animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],opts)
- }
- labels()
- }
+ slot.id='maquinaria'
+ slot.className='rigTour'
  const reduced=matchMedia(window.sicsaMotion.reduce)
+ const backdrop=i=>'radial-gradient(ellipse at 50% 40%,color-mix(in srgb,'+equipment[i][9]+' 20%,#27282a),#191a1d 58%,#16171a 94%)'
+ const n=equipment.length,wrap=i=>(i%n+n)%n
+ slot.innerHTML=`<div class="fleetPin">
+  <div class="fleetWash"></div><img class="fleetPhoto" alt=""><div class="fleetRings"></div>
+  <div class="fleetTop"><div class="mini"><em></em><span></span></div></div>
+  <div class="fleetArc">${equipment.map(d=>'<button type="button" class="fleetRig">'+art(d,true)+'<span class="fleetBack"></span></button>').join('')}</div>
+  <span class="fleetNumber" aria-hidden="true"></span>
+  <div class="fleetTitle" aria-live="polite"><small></small><h2></h2></div>
+  <div class="fleetNotes"><h3></h3><p></p></div>
+  <div class="fleetActions"><button type="button" class="fleetPrev">${arrow(180)}</button>
+   <button type="button" class="fleetExplore"></button>
+   <button type="button" class="fleetNext">${arrow(0)}</button>
+  </div>
+  <div class="fleetSteps">${[0,1,2,3].map(i=>'<button type="button">0'+(i+1)+'</button>').join('')}</div>
+  <a class="fleetQuote" href="#cotizar"></a>
+ </div>`
+ hero.after(slot)
+ const pin=slot.firstElementChild,find=s=>slot.querySelector(s)
+ const rigs=Array.from(slot.querySelectorAll('.fleetRig'))
+ const steps=Array.from(slot.querySelectorAll('.fleetSteps button'))
+ const arc=find('.fleetArc'),wash=find('.fleetWash')
+ const name=d=>t(d[1],d[2])
+ let idx=3,position=idx,target=idx,step=0,visible=false
+ let inView=false,raf=0,tween=null,drag=null,timer,paint
+ const refreshQuote=quotePreview(()=>idx)
+ function schedule(){
+  if(!raf)raf=requestAnimationFrame(renderFleet)
+ }
+ function restart(){
+  clearTimeout(timer)
+  if(visible&&inView&&!step&&!drag&&!document.hidden){
+   timer=setTimeout(()=>choose(target+1),3200)
+  }
+ }
+ function labels(){
+  const d=equipment[idx]
+  if(step){
+   const photo=find('.fleetPhoto')
+   const file='./assets/'+(d[7]==='tierra-1'?'fondo-suelo':d[7])+'.webp'
+   if(photo.getAttribute('src')!==file)photo.src=file
+  }
+  const titles=[t('Maquinaria','Machinery'),t('Función','Function'),t('Ficha','Details'),t('Aplicaciones','Applications')]
+  slot.dataset.label=titles[0]
+  slot.style.setProperty('--gold',d[9])
+  slot.setAttribute('aria-label',titles[0])
+  find('.fleetTop span').textContent='SICSA  /  '+titles[0]
+  find('.fleetTitle small').textContent=t(d[3],d[4])
+  find('.fleetTitle h2').textContent=name(d)
+  find('.fleetNumber').textContent=String(idx+1).padStart(2,'0')
+  find('.fleetNotes h3').textContent=step===1?t(d[3],d[4]):titles[step]
+  find('.fleetNotes p').textContent=step===1?t(d[5],d[6]):step===2?name(d):t(...uses[d[0]])
+  find('.fleetPrev').setAttribute('aria-label',t('Máquina anterior','Previous machine'))
+  find('.fleetNext').setAttribute('aria-label',t('Siguiente máquina','Next machine'))
+  find('.fleetExplore').textContent=step?t('Volver a la flota ↑','Back to fleet ↑'):t('Explorar equipo ↓','Explore equipment ↓')
+  find('.fleetQuote').textContent=t('Cotizar este equipo ↗','Request a quote ↗')
+  steps.forEach((b,i)=>{
+   b.setAttribute('aria-label',titles[i])
+   b.setAttribute('aria-pressed',step===i)
+  })
+  rigs.forEach((b,i)=>{
+   b.setAttribute('aria-label',name(equipment[i]))
+   b.setAttribute('aria-pressed',i===idx)
+   b.tabIndex=i===idx&&!step?0:-1
+   b.querySelector('.fleetBack').textContent='SICSA   /   '+titles[2]+'  0'+(i+1)+'\n\n'+t(equipment[i][3],equipment[i][4])+'\n'+t(...uses[equipment[i][0]])
+  })
+ }
+ function choose(value){
+  const previous=idx
+  target=value
+  idx=wrap(target)
+  if(previous!==idx){
+   refreshQuote()
+   labels()
+   paint?.cancel()
+   wash.style.background=backdrop(idx)
+   if(!reduced.matches){
+    paint=wash.animate([{clipPath:'circle(0% at 50% 40%)'},{clipPath:'circle(110% at 50% 40%)'}],{duration:520,easing:'cubic-bezier(.22,.8,.24,1)'})
+    const active=paint
+    active.onfinish=()=>{if(active===paint)pin.style.background=backdrop(idx)}
+    find('.fleetTitle').animate([{translate:'0 32px',opacity:0},{translate:'0 0',opacity:1}],{duration:460,easing:'ease-out'})
+   }else pin.style.background=backdrop(idx)
+  }
+  if(reduced.matches){position=target;tween=null}
+  else tween={start:performance.now(),from:position}
+  restart()
+  schedule()
+ }
+ function jump(i){
+  const y=slot.getBoundingClientRect().top+scrollY+(slot.offsetHeight-pin.offsetHeight)*[0,.36,.64,.95][i]
+  window.scrollTo({top:y,behavior:reduced.matches?'instant':'smooth'})
+ }
+ function renderFleet(now){
+  raf=0
+  const rect=slot.getBoundingClientRect(),h=pin.offsetHeight,w=pin.clientWidth
+  const inFrame=rect.top<h*.32&&rect.bottom>h*.68
+  if(inFrame!==inView){inView=inFrame;restart()}
+  const progress=clamp(-rect.top/Math.max(1,rect.height-h))
+  const next=progress<.18?0:progress<.5?1:progress<.78?2:3
+  if(next!==step){
+   step=next
+   slot.dataset.step=step
+   labels()
+   restart()
+   if(!reduced.matches)find('.fleetNotes').animate([{opacity:0,translate:'0 15px'},{opacity:1,translate:'0 0'}],450)
+  }
+  if(tween){
+   const p=clamp((now-tween.start)/650)
+   position=target+(tween.from-target)*(1-p)**4
+   if(p===1)tween=null
+   else schedule()
+  }
+  const mobile=w<760&&h>w
+  const travel=reduced.matches?Number(step>0):.5-.5*Math.cos(Math.PI*clamp((progress-.08)/.22))
+  const size=Math.min(w*(mobile?.82:.405),h*(mobile?.55:.64))
+  const gap=mobile?w*.68:size*.78
+  const flip=reduced.matches?(step===2?180:0):180*clamp((progress-.435)/.13)+180*clamp((progress-.715)/.13)
+  rigs.forEach((b,i)=>{
+   const k=wrap(i-position+4.5)-4.5,m=Math.abs(k)
+   const primary=i===idx
+   const scale=1-.43*clamp(m)-.13*clamp(m-1)
+   const x=Math.sign(k)*gap*(Math.min(m,1)+Math.max(0,m-1)*.69)+(primary&&!mobile?w*.18*travel:0)
+   const y=h*((mobile?.36:.39)+.04*m+travel*(mobile?-.04:.09))
+   const opacity=clamp(3.6-m)*(primary?1:1-travel)
+   b.style.visibility=opacity<.01?'hidden':'visible'
+   b.style.opacity=opacity
+   b.style.zIndex=String(100-Math.round(m*20))
+   b.style.width=size+'px'
+   b.style.transform='translate(-50%,-50%) translate3d('+x+'px,'+y+'px,'+(-m*38)+'px) rotateZ('+(k*4)+'deg) scale('+(scale*(primary?1+.22*travel:1))+')'
+   b.querySelector('.machine-art').style.transform='rotateY('+(-k*12+(primary?flip:0))+'deg)'
+   b.querySelector('.fleetBack').style.transform='rotateY('+(180-k*12+(primary?flip:0))+'deg)'
+  })
+ }
+ function read(){
+  if(visible)schedule()
+ }
+ new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting
+  document.body.classList.toggle('readingEquipment',visible)
+  if(visible){
+   for(const img of slot.querySelectorAll('img[data-src]')){
+    img.loading="eager"
+    img.src=img.dataset.src
+    img.removeAttribute('data-src')
+   }
+   schedule()
+  }
+  restart()
+ },{rootMargin:'-48px 0px -48px'}).observe(slot)
+ new IntersectionObserver(([entry])=>document.body.classList.toggle('atOpening',entry.intersectionRatio>.3),{threshold:[0,.3]}).observe(hero)
+ addEventListener('scroll',read,{passive:true})
+ addEventListener('resize',read)
+ document.addEventListener('visibilitychange',restart)
+ reduced.addEventListener('change',()=>{labels();restart();read()})
+ find('.fleetPrev').onclick=()=>choose(target-1)
+ find('.fleetNext').onclick=()=>choose(target+1)
+ find('.fleetExplore').onclick=()=>jump(step?0:1)
+ steps.forEach((b,i)=>b.onclick=()=>jump(i))
+ find('.fleetQuote').onclick=()=>{
+  const [id,es,en,,,,,,service]=equipment[idx]
+  addService(service)
+  window.dispatchEvent(new CustomEvent('sicsa:equipment',{detail:{service,es,en,id}}))
+ }
+ slot.onkeydown=e=>{
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return
+  e.preventDefault()
+  choose(target+(e.key==='ArrowRight'?1:-1))
+  if(e.target.closest('.fleetRig'))rigs[idx].focus({preventScroll:true})
+ }
+ let dragged=false
+ arc.onpointerdown=e=>{
+  if(step||!e.isPrimary||e.button)return
+  dragged=false
+  drag={x:e.clientX,from:position,id:e.pointerId}
+  restart()
+ }
+ arc.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const dx=e.clientX-drag.x
+  if(!dragged&&Math.abs(dx)<6)return
+  dragged=true
+  arc.setPointerCapture(e.pointerId)
+  tween=null
+  position=drag.from-dx/(rigs[idx].offsetWidth*.78)
+  schedule()
+ }
+ arc.onpointerup=arc.onpointercancel=e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  drag=null
+  if(dragged)choose(Math.round(position))
+  restart()
+ }
+ rigs.forEach((b,i)=>b.onclick=e=>{
+  if(dragged&&e.detail)return
+  if(idx===i)jump(step?0:1)
+  else choose(target+wrap(i-idx+4)-4)
+ })
+ new MutationObserver(()=>{labels();refreshQuote()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ slot.dataset.step='0'
+ pin.style.background=backdrop(idx)
+ labels()
+ schedule()
  const reveals=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){
    reveals.unobserve(entry.target)
@@ -251,35 +387,6 @@ function start(){
   }
  })
  document.querySelectorAll('.method h2,.methodGrid,.inlineWorks,.picks,#h-cont,#h-about,.serviceDeck, .specialties details, .people a, .principles>div, .quoteGrid form, #h-proy, #h-cot, #h-serv, #criteria').forEach(el=>reveals.observe(el))
- function loadWorkPhoto(){
- const key=equipment[idx][7]
- $('.workimage').src='./assets/'+(key==='tierra-1'?'fondo-suelo':key)+'.webp'
- }
- function labelDetail(){
- const open=slot.classList.contains('detail')
- const btn=$('.inspect')
- btn.setAttribute('aria-expanded',open)
- btn.innerHTML=open?arrow(180)+t('Volver','Back'):t('Ver ficha y cotizar','Details and quote')+arrow(0)
- }
- $('.inspect').onclick=()=>{
- if(slot.classList.toggle('detail'))loadWorkPhoto()
- labelDetail()
- }
- $('.moreinfo a').onclick=()=>{
-  const [,es,en,,,,,,service]=equipment[idx]
-  addService(service)
-  window.dispatchEvent(new CustomEvent('sicsa:equipment',{detail:{service,es,en,id:equipment[idx][0]}}))
- }
- choices.forEach((btn,k)=>btn.onclick=()=>{if(k!==idx)select(k)})
- $('.adj.before').onclick=$('.prev.dir').onclick=()=>select(idx-1)
- $('.adj.after').onclick=$('.next.dir').onclick=()=>select(idx+1)
- slot.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();select(idx+(e.key==='ArrowRight'?1:-1));if(e.target.matches('.choice'))choices[idx].focus({preventScroll:true})}}
- const park=$('.park')
- park.onpointerdown=e=>{if(!e.target.closest('button')){drag=e.clientX;park.setPointerCapture(e.pointerId)}}
- park.onpointerup=e=>{if(drag!==null&&Math.abs(e.clientX-drag)>36)select(idx+Math.sign(drag-e.clientX));drag=null}
- park.onpointercancel=()=>drag=null
- addEventListener('resize',labels)
- new MutationObserver(()=>requestAnimationFrame(()=>{labels();refreshQuote()})).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  // Keep the documentary originals in galleries and use restored backgrounds in decorative placements only.
  function backgrounds(){
  for(const [selector,key] of [
@@ -294,7 +401,6 @@ function start(){
  }
  backgrounds()
  new MutationObserver(backgrounds).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
- select(0)
  const meter=document.createElement('div')
  meter.className='pageMeter'
  meter.setAttribute('aria-hidden','true')

@@ -655,3 +655,79 @@ div.fixed:has(>a[href="#inicio"])>span:before{content:"";flex:none;width:6px;hei
 @keyframes projectEnter{from{opacity:0;transform:translateY(7px) scale(.99)}}
 html[data-motion="full"]{scroll-behavior:smooth}
 html[data-motion="reduced"]{scroll-behavior:auto}
+
+/* Catálogo integrado en el recorrido de la portada. */
+#maquinaria.rigTour{position:relative;height:330svh;overflow-anchor:none;color:#f4f2ed}
+.fleetPin{position:sticky;top:0;height:100svh;isolation:isolate;overflow:clip}
+.fleetWash,.fleetRings,.fleetArc{position:absolute;inset:0}
+.fleetRings{background:repeating-radial-gradient(ellipse at 50% 40%,transparent 0 9%,#fff1 9.1%,transparent 9.25%);mask-image:radial-gradient(ellipse,#000,transparent 75%)}
+.fleetTop,.fleetSteps,.fleetActions{position:absolute;display:flex;align-items:center;z-index:3}
+.fleetTop{top:10%;left:4%;right:4%;justify-content:space-between}
+.fleetTop,.fleetTitle small,.fleetSteps,.fleetBack{font-size:clamp(11px,1vw,15px);font-weight:600;line-height:1.45;letter-spacing:.09em;text-transform:uppercase}
+.rigTour button,.rigTour a{cursor:pointer;color:inherit}
+.rigTour button:focus-visible,.rigTour a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.fleetTop button{padding:10px 12px}
+.fleetArc{perspective:1500px;user-select:none;touch-action:pan-y;cursor:grab}
+.fleetArc:active{cursor:grabbing}
+.fleetRig{position:absolute;left:50%;top:0;aspect-ratio:3/2;transform-style:preserve-3d}
+.fleetRig .machine-art,.fleetBack{position:absolute;inset:0;backface-visibility:hidden;pointer-events:none}
+.fleetRig .machine-art{filter:drop-shadow(0 16px 10px #0007)}
+.fleetRig img{animation:fleetBob 4.6s ease-in-out infinite alternate}
+@keyframes fleetBob{to{translate:0 -9px}}
+.fleetBack{display:flex;align-items:center;white-space:pre-line;text-align:left;padding:9%;border:var(--rule);border-top:5px solid var(--y);background:var(--panel-sicsa);color:#f4f2ed;border-radius:6%;font-size:clamp(11px,min(1.35vw,2.4svh),24px);letter-spacing:.04em}
+.fleetNumber{position:absolute;bottom:12%;right:3%;font-size:min(13vw,17svh);line-height:1;font-weight:900;color:transparent;-webkit-text-stroke:1.5px #ffffff66;pointer-events:none}
+.fleetTitle,.fleetNotes{position:absolute;pointer-events:none}
+.fleetTitle{width:64%;left:18%;top:62%;text-align:center}
+.fleetTitle h2,.fleetNotes h3{font-size:min(4.3vw,5.2svh);letter-spacing:-.045em;font-weight:850;line-height:1.01;text-transform:uppercase;text-wrap:balance;margin-top:6px}
+.fleetNotes{left:5%;top:34%;width:32%;visibility:hidden}
+.fleetNotes h3{font-size:min(3.7vw,6svh)}
+.fleetNotes p{font-size:clamp(15px,1.4vw,23px);line-height:1.4;margin-top:20px;max-width:34ch}
+.fleetActions,.fleetSteps{gap:8px;left:50%;transform:translateX(-50%);bottom:15%}
+.fleetSteps{bottom:8%}
+.fleetActions button,.fleetQuote,.fleetSteps button{display:flex;align-items:center;justify-content:center;border-radius:50px;height:44px;min-width:44px;background:transparent;border:1px solid #fff7;font-weight:650}
+.fleetActions .fleetExplore,.rigTour .fleetQuote{padding:0 20px;background:var(--y);color:#131416;border:none;white-space:nowrap}
+.rigTour .fleetQuote{position:absolute;right:4%;bottom:8%;z-index:4;font-size:14px}
+.fleetSteps button{border:1px solid #fff7;background:transparent;height:32px;min-width:38px}
+.fleetSteps button[aria-pressed=true],.fleetSteps button:hover,.fleetActions button:hover{background:var(--y);border-color:var(--y);color:#131416}
+.rigTour:not([data-step="0"]) .fleetTitle,.rigTour:not([data-step="0"]) .fleetNumber{visibility:hidden}
+.rigTour:not([data-step="0"]) .fleetNotes{visibility:visible}
+.rigTour:not([data-step="0"]) .fleetArc{cursor:default}
+@media(max-width:759px) and (orientation:portrait){
+ .fleetTop{top:9%}
+ .fleetTitle{top:53%;width:94%;left:3%}
+ .fleetTitle h2{font-size:min(6.7vw,3.4svh)}
+ .fleetNumber{top:16%;bottom:auto;font-size:14vw}
+ .fleetNotes{top:51%;left:6%;text-align:center;width:88%}
+ .fleetNotes h3{font-size:min(6.4vw,3.6svh)}
+ .fleetNotes p{margin:8px auto 0;font-size:clamp(13px,1.9svh,17px)}
+ .fleetBack{font-size:3.5vw}
+ .fleetActions{bottom:24%;font-size:13px}
+ .fleetSteps{bottom:18%}
+ .rigTour .fleetQuote{right:50%;transform:translateX(50%);bottom:10%;height:39px;font-size:13px}
+ .fleetActions button{height:39px;min-width:39px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .fleetTop{top:6%}.fleetTitle{top:58%}.fleetTitle h2{font-size:5svh}
+ .fleetSteps{left:3%;transform:none}.fleetActions,.fleetSteps,.rigTour .fleetQuote{bottom:13%;font-size:12px}
+ .fleetActions button,.rigTour .fleetQuote,.fleetSteps button{min-width:30px;height:32px}
+ .fleetNotes{top:28%}.fleetNotes p{font-size:13px;margin-top:6px}
+}
+html[data-motion="reduced"] .fleetRig img{animation:none}
+@media(min-width:760px),(orientation:landscape){
+ .fleetSteps{left:4%;transform:none;bottom:15%}
+ .rigTour .fleetQuote{bottom:15%}
+ .fleetTitle{top:60%}
+}
+@media(max-width:900px) and (orientation:landscape){
+ .fleetSteps{gap:3px;left:2%}
+ .rigTour .fleetQuote{right:2%;padding:0 10px}
+}
+
+.fleetPhoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.42);opacity:0;transition:opacity .6s var(--ease-ui)}
+.rigTour:not([data-step="0"]) .fleetPhoto{opacity:.55}
+.fleetTitle small,.fleetNotes h3{color:var(--y)}
+.fleetTop button:hover{color:var(--y)}
+.rigTour .fleetQuote:hover,.fleetActions .fleetExplore:hover{background:#ffda6a}
+.fleetRig img{filter:contrast(1.045) saturate(1.035)}
+.rigTour[data-step="0"] .fleetPhoto{visibility:hidden}
+html[data-motion="reduced"] .fleetPhoto{transition:none}
