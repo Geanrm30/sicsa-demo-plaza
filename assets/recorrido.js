@@ -91,64 +91,68 @@ function unlist(){
 }
 function preview(){
  const parent=$('#obras .wrap')
- const groups=[['asfalto',12,'Asfalto','Asphalt'],['concreto',7,'Concreto','Concrete'],['plazas',7,'Plazas','Retail'],['deporte',9,'Deporte','Sports'],['tierra',9,'Tierra','Earthworks']]
+ const groups=[
+  ['asfalto-4','Asfalto','Asphalt'],
+  ['concreto-4','Concreto','Concrete'],
+  ['plazas-4','Plazas','Retail'],
+  ['deporte-4','Deporte','Sports'],
+  ['tierra-7','Tierra','Earthworks']
+ ]
  const view=document.createElement('div')
  view.className='inlineWorks'
- view.innerHTML='<div class="categories"></div><div class="viewer"><img loading="lazy" alt=""><div class="tools"><button>'+arrow(180)+'</button><span aria-live="polite"></span><button>'+arrow(0)+'</button><button class="expand"></button></div></div><dialog></dialog>'
+ view.innerHTML='<div class="categories"></div><div class="viewer"><img loading="lazy" alt=""></div>'
  parent.insertBefore(view,parent.lastElementChild)
- const cats=view.firstChild,panel=view.querySelector('.viewer'),photo=panel.firstChild,dialog=view.lastChild
- const [back,next,zoom]=panel.querySelectorAll('button')
- let group=0,index=0,touch
- function show(i){
-  const [key,count,es,en]=groups[group]
-  index=(i+count)%count
-  photo.src='./assets/'+key+'-'+(index+1)+'.webp'
-  photo.alt=t(es,en)+' · '+(index+1)
-  panel.querySelector('span').textContent=(index+1)+' / '+count
-  Array.from(cats.children).forEach((b,k)=>b.setAttribute('aria-pressed',k===group))
+ const cats=view.firstChild,photo=view.querySelector('img')
+ let group=0
+ function show(k){
+  group=k
+  const [key,es,en]=groups[k]
+  photo.src='./assets/'+key+'.webp'
+  photo.alt=t(es,en)
+  Array.from(cats.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
  }
  function translate(){
   cats.replaceChildren()
-  groups.forEach(([,n,es,en],k)=>{
+  groups.forEach(([,es,en],k)=>{
    const b=document.createElement('button')
    b.textContent=t(es,en)
-   b.onclick=()=>{group=k;show(0)}
+   b.onclick=()=>show(k)
    cats.append(b)
   })
-  back.setAttribute('aria-label',t('Foto anterior','Previous photo'))
-  next.setAttribute('aria-label',t('Siguiente foto','Next photo'))
-  zoom.innerHTML=t('Ampliar','Enlarge')+arrow(-45)
-  dialog.setAttribute('aria-label',t('Galería','Gallery'))
-  show(index)
- }
- back.onclick=()=>show(index-1)
- next.onclick=()=>show(index+1)
- photo.ontouchstart=e=>{touch=e.touches[0]}
- photo.ontouchend=e=>{
-  if(!touch)return
-  const dx=touch.clientX-e.changedTouches[0].clientX
-  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(touch.clientY-e.changedTouches[0].clientY))show(index+Math.sign(dx))
-  touch=null
- }
- view.onkeydown=e=>{if(e.key==='ArrowLeft')back.click();if(e.key==='ArrowRight')next.click()}
- zoom.onclick=()=>{
-  if(dialog.open)return dialog.close()
-  view.style.minHeight=view.offsetHeight+'px'
-  dialog.append(panel)
-  zoom.textContent=t('Cerrar ×','Close ×')
-  dialog.showModal()
-  zoom.focus()
- }
- dialog.onclose=()=>{
-  view.insertBefore(panel,dialog)
-  view.style.minHeight=''
-  zoom.innerHTML=t('Ampliar','Enlarge')+arrow(-45)
-  zoom.focus({preventScroll:true})
+  show(group)
  }
  translate()
  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
 }
 
+// Reveal equipment in the flow of the page, independently of the selector.
+function crossings(){
+ const scenes=[['.method h2','niveladora'],['#empresa figure','volquete']].map(([selector,id])=>{
+  const anchor=$(selector)
+  const rig=document.createElement('span')
+  rig.className='crossing'
+  rig.setAttribute('aria-hidden','true')
+  rig.innerHTML=art([id])
+  anchor.after(rig)
+  return rig
+ })
+ let frame=0
+ function render(){
+  frame=0
+  for(const rig of scenes){
+   const box=rig.getBoundingClientRect()
+   const p=clamp((innerHeight-box.top)/(innerHeight*.34+box.height*.4))
+   const art=rig.firstChild
+   art.style.transform='translateX('+(112*(1-p)**2)+'%)'
+   art.style.opacity=clamp(p*3)
+  }
+ }
+ function request(){if(!frame)frame=requestAnimationFrame(render)}
+ addEventListener('scroll',request,{passive:true})
+ addEventListener('resize',request)
+ new ResizeObserver(request).observe(document.body)
+ render()
+}
 function start(){
  const plaza=$('#tonalli')
  if(!plaza)return
@@ -156,6 +160,7 @@ function start(){
  unlist()
  new MutationObserver(unlist).observe(document.body,{subtree:true,childList:true,characterData:true})
  preview()
+ crossings()
  plazaView(plaza)
  const slot=document.createElement('section')
  slot.id='maquinaria';slot.className='showcase'
@@ -168,14 +173,14 @@ function start(){
  <button class="inspect"></button><div class="moreinfo"><p></p><a href="#cotizar"></a></div>
  </div></div><div class="chooser"><button class="dir prev">${arrow(180)}</button>
  <div class="thumbs">${equipment.map(d=>'<button class="choice">'+art(d)+'</button>').join('')}</div>
- <button class="dir next">${arrow(0)}</button></div><div class="meter"></div></div>`
+ <button class="dir next">${arrow(0)}</button></div></div>`
  plaza.after(slot)
  const skip=document.createElement('button')
  skip.type='button';skip.className='downlink';skip.innerHTML=arrow(90)
  plaza.firstElementChild.append(skip)
  skip.onclick=()=>scrollTo({top:scrollY+slot.getBoundingClientRect().top,behavior:'instant'})
- const n=equipment.length,bay=slot.firstElementChild,choices=[...slot.querySelectorAll('.choice')]
- let idx=0,drag=null,raf=0
+ const n=equipment.length,choices=[...slot.querySelectorAll('.choice')]
+ let idx=0,drag=null
  function about(){
  const history=$('#h-about + p')
  if(history)history.textContent=t('SICSA se fundó en Nicaragua en 1990. Desde entonces, diseñamos, construimos y supervisamos obras como carreteras, plazas comerciales e instalaciones deportivas.','SICSA was founded in Nicaragua in 1990. Since then, we have designed, built and supervised projects including roads, shopping centers and sports facilities.')
@@ -187,7 +192,7 @@ function start(){
  $('.baytop .counter').textContent=String(idx+1).padStart(2,'0')+' — '+n
  $('.baycopy .mini').textContent=t(d[3],d[4])
  $('.baycopy h1').textContent=title(d)
- $('.inspect').innerHTML=t('Ver en obra','See in action')+arrow(90)
+ labelDetail()
  $('.moreinfo p').textContent=t(d[5],d[6])
  $('.moreinfo a').innerHTML=t('Cotizar este servicio','Request an estimate')+arrow(-45)
  $('.prev.dir').setAttribute('aria-label',t('Máquina anterior','Previous machine'))
@@ -203,9 +208,7 @@ function start(){
  btn.setAttribute('aria-label',title(data));btn.innerHTML=art(data)
  }
  }
- let manual=false
- function select(value,automatic=false){
- if(!automatic)manual=true
+ function select(value){
  idx=(value+n)%n
  const d=equipment[idx]
  slot.style.setProperty('--gold',d[9])
@@ -216,24 +219,16 @@ function start(){
  $('.product .machine-art').animate([{opacity:0,transform:'translateX(12%) scale(.88)'},{opacity:1,transform:'none'}],{duration:570,easing:'cubic-bezier(.2,.8,.2,1)'})
  labels()
  }
- function update(){
- raf=0
- const r=slot.getBoundingClientRect(),p=clamp(-r.top/(r.height-bay.offsetHeight))
-
- if(!manual){
- const auto=p<.29?0:p<.53?7:p<.76?8:9
- if(auto!==idx)select(auto,true)
+ function labelDetail(){
+ const open=slot.classList.contains('detail')
+ const btn=$('.inspect')
+ btn.setAttribute('aria-expanded',open)
+ btn.innerHTML=open?arrow(180)+t('Volver','Back'):t('Ver en obra','See in action')+arrow(0)
  }
- const approach=clamp(r.top/innerHeight)
- $('.turntable').style.translate=(approach*85)+'% 0'
- const ease=(a,b)=>{let v=clamp((p-a)/(b-a));return v*v*(3-2*v)}
- const enter=ease(.055,.32),finish=ease(.63,.99)
- const sweep=Math.sin(Math.PI*ease(.12,.95))
- for(const [key,value] of Object.entries({enter,finish,side:ease(0,.17),step:p,sweep}))slot.style.setProperty('--'+key,value)
- slot.classList.toggle('detail',p>.19);slot.classList.toggle('arrived',p>.82)
+ $('.inspect').onclick=()=>{
+ slot.classList.toggle('detail')
+ labelDetail()
  }
- function request(){if(!raf)raf=requestAnimationFrame(update)}
- $('.inspect').onclick=()=>{manual=true;scrollTo({top:scrollY+slot.getBoundingClientRect().top+(slot.offsetHeight-bay.offsetHeight)*.52,behavior:'smooth'})}
  $('.moreinfo a').onclick=()=>{
  const btn=document.querySelectorAll('.picks button')[equipment[idx][8]]
  if(btn?.getAttribute('aria-pressed')==='false')btn.click()
@@ -246,7 +241,7 @@ function start(){
  park.onpointerdown=e=>{if(!e.target.closest('button')){drag=e.clientX;park.setPointerCapture(e.pointerId)}}
  park.onpointerup=e=>{if(drag!==null&&Math.abs(e.clientX-drag)>36)select(idx+Math.sign(drag-e.clientX));drag=null}
  park.onpointercancel=()=>drag=null
- addEventListener('scroll',request,{passive:true});addEventListener('resize',request)
+ addEventListener('resize',labels)
  new MutationObserver(()=>requestAnimationFrame(()=>{labels();about()})).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  // Keep the documentary originals in galleries and use restored backgrounds in decorative placements only.
  function backgrounds(){
@@ -266,7 +261,7 @@ function start(){
  const gallery=$('#proyectos')
  function originals(){gallery.querySelectorAll('img[src*="/t/"]').forEach(img=>img.src=img.getAttribute('src').replace('/t/','/'))}
  new MutationObserver(originals).observe(gallery,{childList:true,subtree:true})
- about();originals();select(0,true);update()
+ about();originals();select(0)
  dispatchEvent(new Event("scroll"))
 }
 const observe=new MutationObserver(start)
