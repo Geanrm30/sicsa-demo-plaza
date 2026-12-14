@@ -210,3 +210,23 @@ img.official{border-radius:3px}
 @media(max-height:550px) and (orientation:landscape){
  .detail .inspect{position:static;font-size:12px;min-height:20px}
 }
+
+/* Match the window of the initial wordmark to the first aerial frame. */
+img[src$="asfalto-1.webp"][class*="1.18"]{object-position:center}
+.opening .yardcopy{animation:welcome .8s 2.45s var(--slide) backwards}
+@keyframes welcome{from{opacity:0;translate:0 18px}}
+#servicios img{scale:1.09;translate:0 var(--drift,0%);will-change:translate}
+#empresa figure{position:relative}
+.founded{position:absolute;inset:0 0 auto;display:block;font-weight:800;letter-spacing:-.073em;line-height:1;font-size:min(15vw,191px);text-align:center;color:#ffffff19;-webkit-text-stroke:1.5px #fff9;pointer-events:none}
+#contacto .crossing{width:min(24%,360px);right:3%;top:0}
+#contacto #h-cont{max-width:62%;min-height:min(15vw,235px)}
+.quoteVisual{display:flex;align-items:center;gap:16px;border-top:1px solid #fff2;padding-top:14px;margin-top:16px}
+.quoteVisual .machine-art{width:35%;flex:none;animation:arrive .5s var(--slide);filter:drop-shadow(0 6px 5px #0005)}
+.quoteVisual small{color:var(--y);font-size:10px}
+.quoteVisual strong{display:block;font-size:clamp(18px,1.7vw,28px);line-height:1.05;letter-spacing:-.035em;margin-top:5px}
+@media(max-width:1023px){
+ .founded{font-size:min(30vw,185px)}
+ #contacto .crossing{width:35%;right:0}
+ #contacto #h-cont{min-height:22vw}
+}
+.quoteVisual[hidden]{display:none}

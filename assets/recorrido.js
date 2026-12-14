@@ -127,7 +127,7 @@ function preview(){
 
 // Reveal equipment in the flow of the page, independently of the selector.
 function crossings(){
- const scenes=[['.method h2','niveladora'],['#empresa figure','volquete']].map(([selector,id])=>{
+ const scenes=[['.method h2','niveladora'],['#empresa figure','volquete'],['#h-cont','neumatico']].map(([selector,id])=>{
   const anchor=$(selector)
   const rig=document.createElement('span')
   rig.className='crossing'
@@ -153,6 +153,55 @@ function crossings(){
  new ResizeObserver(request).observe(document.body)
  render()
 }
+// Visual examples stay separate from the quote data sent by the form.
+function quotePreview(getSelection){
+ const picks=$('.picks')
+ const box=document.createElement('aside')
+ box.className='quoteVisual'
+ box.hidden=true
+ $('.scope').after(box)
+ const examples=[5,3,1,0,2,3,0,null,null,null]
+ let order=[]
+ function refresh(){
+  const buttons=Array.from(picks.querySelectorAll('button'))
+  const active=buttons.map((b,i)=>b.getAttribute('aria-pressed')==='true'?i:-1).filter(i=>i>=0)
+  order=order.filter(i=>active.includes(i)).concat(active.filter(i=>!order.includes(i)))
+  const service=order.at(-1)
+  const choice=getSelection()
+  const id=service===6||equipment[choice][8]===service?choice:examples[service]
+  box.hidden=id==null
+  if(box.hidden){box.replaceChildren();return}
+  const data=equipment[id]
+  box.innerHTML=art(data)+'<div><small class="mini">'+t('Equipo de referencia','Example equipment')+'</small><strong>'+t(data[1],data[2])+'</strong></div>'
+ }
+ new MutationObserver(refresh).observe(picks,{subtree:true,attributeFilter:['aria-pressed'],childList:true,characterData:true})
+ refresh()
+ return refresh
+}
+
+function depth(){
+ const services=$('#servicios'),year=document.createElement('span')
+ year.className='founded'
+ year.setAttribute('aria-hidden','true')
+ year.textContent='1990'
+ $('#empresa figure').append(year)
+ let frame=0
+ function draw(){
+  frame=0
+  const r=services.getBoundingClientRect()
+  if(r.top<innerHeight&&r.bottom>0){
+   const f=clamp((innerHeight-r.top)/(innerHeight+r.height))
+   services.style.setProperty('--drift',((f-.5)*8)+'%')
+  }
+  const y=year.getBoundingClientRect()
+  year.style.translate='0 '+((clamp(y.top/innerHeight)-.5)*24)+'%'
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
+ addEventListener('scroll',schedule,{passive:true})
+ addEventListener('resize',schedule)
+ draw()
+}
+
 function start(){
  const plaza=$('#tonalli')
  if(!plaza)return
@@ -161,6 +210,7 @@ function start(){
  new MutationObserver(unlist).observe(document.body,{subtree:true,childList:true,characterData:true})
  preview()
  crossings()
+ depth()
  plazaView(plaza)
  const slot=document.createElement('section')
  slot.id='maquinaria';slot.className='showcase'
@@ -181,6 +231,7 @@ function start(){
  skip.onclick=()=>scrollTo({top:scrollY+slot.getBoundingClientRect().top,behavior:'instant'})
  const n=equipment.length,choices=[...slot.querySelectorAll('.choice')]
  let idx=0,drag=null
+ const refreshQuote=quotePreview(()=>idx)
  function about(){
  const history=$('#h-about + p')
  if(history)history.textContent=t('SICSA se fundó en Nicaragua en 1990. Desde entonces, diseñamos, construimos y supervisamos obras como carreteras, plazas comerciales e instalaciones deportivas.','SICSA was founded in Nicaragua in 1990. Since then, we have designed, built and supervised projects including roads, shopping centers and sports facilities.')
@@ -210,6 +261,7 @@ function start(){
  }
  function select(value){
  idx=(value+n)%n
+ refreshQuote()
  const d=equipment[idx]
  slot.style.setProperty('--gold',d[9])
  const photo=$('.workimage')
@@ -242,11 +294,10 @@ function start(){
  park.onpointerup=e=>{if(drag!==null&&Math.abs(e.clientX-drag)>36)select(idx+Math.sign(drag-e.clientX));drag=null}
  park.onpointercancel=()=>drag=null
  addEventListener('resize',labels)
- new MutationObserver(()=>requestAnimationFrame(()=>{labels();about()})).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ new MutationObserver(()=>requestAnimationFrame(()=>{labels();about();refreshQuote()})).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  // Keep the documentary originals in galleries and use restored backgrounds in decorative placements only.
  function backgrounds(){
  for(const [selector,key] of [
- ['img[src$="asfalto-1.webp"][class*="1.18"]','noche'],
  ['#servicios img[src$="tierra-1.webp"]','suelo'],
  ['#cobertura img[src$="deporte-5.webp"], #cobertura img[src$="tierra-2.webp"], footer img[src$="deporte-5.webp"]','campo']
  ]){
