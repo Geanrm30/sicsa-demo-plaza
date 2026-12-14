@@ -11,3 +11,5 @@ El sitio está listo para servir desde la raíz con HTTP. Para editar, instala N
 En esta rama los archivos publicados están en la raíz. Para recompilar, ejecuta npm install y npm run build desde edicion. Para probar usa python -m http.server 8080 desde la raíz.
 
 El recorrido activo está en assets/recorrido.js. Se monta después de Tonalli mediante assets/tira.js y sustituye visualmente la portada anterior. Edita sus seis registros para ajustar referencias de imagen, textos y posiciones de las calcomanías. Los cuatro modelos complementarios se generan en edicion/src/equipos.js. Para reconstruir el visor ejecuta npm run build desde edicion. Las tres nuevas ilustraciones se basan en tierra-1, tierra-9 y asfalto-9. Las fotos documentales se conservan sin alteración.
+
+La vista pública usa recortes fotográficos en perspectiva durante todo el recorrido. El visor 3D se conserva como prototipo inactivo. Los fondos decorativos fondo-noche, fondo-suelo y fondo-campo se restauraron con IA desde asfalto-1, tierra-1 y deporte-5 respectivamente. Pueden variar detalles. La galería mantiene los originales.
