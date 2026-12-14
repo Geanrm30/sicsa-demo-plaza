@@ -198,16 +198,8 @@ function start(){
  btn.setAttribute('aria-label',title(data));btn.innerHTML=art(data)
  }
  }
- function select(value,scrolling=false){
+ function select(value){
  const direction=value<idx?-1:1
- if(!scrolling&&lastStep>=0&&!reduced.matches){
-  const rect=slot.getBoundingClientRect()
-  const travel=rect.height-stage.offsetHeight
-  if(travel>0&&rect.top<=1&&rect.bottom>=stage.offsetHeight-1){
-   lastStep=(value+n)%n
-   scrollTo({top:scrollY+rect.top+travel*lastStep/(n-1),behavior:'instant'})
-  }
- }
  idx=(value+n)%n
  refreshQuote()
  const d=equipment[idx]
@@ -222,35 +214,59 @@ function start(){
   $('.baycopy>div').animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],opts)
  }
  labels()
+  scheduleTour()
  }
- // Keep manual selection until the next scroll step.
+ // Only explicit input chooses the machine. Scrolling scrubs its own shot.
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- const stage=$('.bay')
+ const stage=$('.bay'),rig=$('.turntable'),photo=$('.workimage')
  const bar=document.createElement('div')
  bar.className='tourProgress'
  stage.append(bar)
- let lastStep=-1,pending=0
+ // Normalized time, horizontal travel (%), vertical travel (%), camera scale.
+ const paths={
+  volquete:[[0,14,0,.88],[.36,-6,0,1.03],[.72,-9,-3,1.16],[1,0,0,1]],
+  tractor:[[0,11,1,.94],[.48,-10,0,1.09],[.78,-4,0,1.15],[1,0,0,1]],
+  niveladora:[[0,15,0,.86],[.38,4,0,1.08],[.7,-10,0,1.12],[1,0,0,1]],
+  retro:[[0,-9,0,.92],[.3,4,1,1],[.68,6,-5,1.14],[1,0,0,1]],
+  pavimentadora:[[0,12,0,.92],[.4,1,0,1.04],[.76,-9,-2,1.17],[1,0,0,1]],
+  finisher:[[0,-12,0,.89],[.32,-4,-2,1.06],[.65,8,-3,1.16],[1,0,0,1]],
+  rodillo:[[0,12,0,.91],[.42,-9,0,1.11],[.76,6,0,1.05],[1,0,0,1]],
+  liso:[[0,-12,0,.92],[.47,8,0,1.1],[.79,-6,0,1.12],[1,0,0,1]],
+  neumatico:[[0,2,-3,.84],[.38,0,0,1],[.74,-3,-1,1.17],[1,0,0,1]]
+ }
+ const ease=x=>x*x*(3-2*x)
+ let pending=0
  function tour(){
   pending=0
   const rect=slot.getBoundingClientRect()
   const travel=rect.height-stage.offsetHeight
-  if(reduced.matches||travel<=0||rect.top>innerHeight||rect.bottom<0)return
-  const progress=clamp(-rect.top/travel)
-  const step=Math.round(progress*(n-1))
-  if(step!==lastStep){
-   if(step!==idx)select(step,true)
-   lastStep=step
+  if(reduced.matches||travel<=0){
+   rig.style.transform=photo.style.transform=photo.style.clipPath=''
+   stage.style.removeProperty('--side')
+   stage.style.removeProperty('--reveal')
+   return
   }
-  bar.style.transform='scaleX('+progress+')'
-  stage.style.setProperty('--sweep',Math.sin(progress*(n-1)*Math.PI)**2)
-  const entry=clamp(rect.top/innerHeight)
-  $('.park').style.translate=(entry*entry*32)+'% 0'
+  if(rect.top>innerHeight||rect.bottom<0)return
+  const p=clamp(-rect.top/travel),entry=clamp(rect.top/innerHeight)
+  const frames=paths[equipment[idx][0]]
+  const end=frames.findIndex((f,i)=>i>0&&p<=f[0])
+  const a=frames[end-1],b=frames[end],t=ease((p-a[0])/(b[0]-a[0]))
+  const mix=k=>a[k]+(b[k]-a[k])*t
+  const reveal=ease(clamp(p/.68)),detail=slot.classList.contains('detail')
+  const range=detail ? .35 : innerWidth<850 ? .48 : 1
+  const x=mix(1)*range+Math.sign(frames[0][1])*ease(entry)*66
+  const zoom=1+(mix(3)-1)*range
+  rig.style.transform='translate(-50%,-50%) translate('+x+'%,'+mix(2)*range+'%) scale('+zoom+')'
+  bar.style.transform='scaleX('+p+')'
+  stage.style.setProperty('--side',detail?1:ease(clamp(p*4)))
+  stage.style.setProperty('--reveal',detail?1:reveal)
+  photo.style.clipPath='inset(0 0 0 '+(detail?0:100*(1-reveal))+'%)'
+  photo.style.transform='scale('+(1.16-.16*p)+')'
  }
  function scheduleTour(){if(!pending)pending=requestAnimationFrame(tour)}
  addEventListener('scroll',scheduleTour,{passive:true})
  addEventListener('resize',scheduleTour)
- reduced.addEventListener('change',()=>{$('.park').style.translate='none';scheduleTour()})
- scheduleTour()
+ reduced.addEventListener('change',scheduleTour)
  const reveals=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){
    reveals.unobserve(entry.target)
@@ -266,6 +282,7 @@ function start(){
  }
  $('.inspect').onclick=()=>{
  slot.classList.toggle('detail')
+ scheduleTour()
  labelDetail()
  }
  $('.moreinfo a').onclick=()=>{
