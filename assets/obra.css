@@ -242,7 +242,7 @@ footer img[src$="deporte-5.webp"]{object-position:50% 53%}
  .slant{inset:48% -80% -20% 78%;clip-path:polygon(0 25%,100% 0,100% 100%,0 100%)}
  .yardfoot{display:grid;grid-template-columns:1fr auto;gap:12px;padding-block:14px}
 }
-@media(prefers-reduced-motion:reduce){.yard *{transition:none!important;animation:none!important}}
+:where(html[data-motion="reduced"]){.yard *{transition:none!important;animation:none!important}}
 .atOpening a.fixed[href^="https://wa.me/"]{visibility:hidden}
 @media(min-width:851px){.machine{max-width:90svh}}
 @media(max-width:370px){.yard .yardlinks{gap:9px}.yard .yardlinks .ybtn{padding-inline:8px}.yard .yardlinks svg{width:15px}}
@@ -276,7 +276,7 @@ footer img[src$="deporte-5.webp"]{object-position:50% 53%}
  #contacto #h-cont{min-height:16vw}
  #contacto .crossing{width:32%;top:-2vw}
 }
-@media(prefers-reduced-motion:reduce){
+:where(html[data-motion="reduced"]){
  .showcase{height:auto}
  .crossing .machine-art{transform:none!important;opacity:1!important}
  .bay *{transition:none!important;animation:none!important}
@@ -429,7 +429,7 @@ dialog[open] a{min-height:44px}
 @keyframes navIn{from{opacity:0;translate:0 -12px}}
 @keyframes truckIn{from{opacity:0;translate:30% 0}70%{opacity:1;translate:-1% 0}to{translate:0 0}}
 @keyframes callOut{from{opacity:0;scale:.96}}
-@media(prefers-reduced-motion:no-preference){
+:where(html[data-motion="full"]){
  .fleetReady .machine{animation:truckIn .92s var(--ease-ui) both}
  .fleetReady .yardnav a,.fleetReady .yardnav img{animation:navIn .44s var(--ease-ui) backwards}
  .fleetReady .yardnav a:nth-child(2){animation-delay:50ms}
@@ -455,7 +455,7 @@ dialog[open] a{min-height:44px}
  .yardnav nav a:after{content:'';position:absolute;bottom:-5px;left:0;width:100%;height:2px;background:var(--y);transform:scaleX(0);transform-origin:left;transition:transform .24s var(--ease-ui)}
  .yardnav nav a:hover:after{transform:scaleX(1)}
 }
-@media(prefers-reduced-motion:reduce){
+:where(html[data-motion="reduced"]){
  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 .quoteVisual:has(+.machineTag){display:none}
@@ -476,7 +476,7 @@ dialog[open] a{min-height:44px}
  .detail .moreinfo p{font-size:13px}
  .detail .moreinfo a,.detail .inspect{min-height:30px}
 }
-@media(prefers-reduced-motion:no-preference){
+:where(html[data-motion="full"]){
  .serviceSwitch:hover svg{translate:2px 0}
  .serviceSwitch:active{scale:.99}
  .serviceSwitch{transition:color .2s,scale .16s}
@@ -535,7 +535,7 @@ dialog[open] a{min-height:44px}
 .draft .copyDraft{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:var(--rule);border-radius:7px;color:var(--y);margin:0 12px 14px 0;font-size:14px}
 .draft .copyDraft:hover{border-color:currentColor}
 .draft small{display:inline-block;margin-bottom:12px}
-@media(prefers-reduced-motion:no-preference){
+:where(html[data-motion="full"]){
  .projectStrip button{transition:opacity .2s,border-color .2s,transform .2s var(--ease-ui)}
  .projectStrip button[aria-current]{transform:translateY(-3px)}
  .draft[open] .copyDraft,.draft small:not(:empty){animation:projectEnter .28s var(--ease-ui)}
@@ -543,7 +543,7 @@ dialog[open] a{min-height:44px}
  #proyectos li:nth-child(2){animation-delay:45ms}
  #proyectos li:nth-child(3){animation-delay:90ms}
  #proyectos li:nth-child(n+4){animation-delay:135ms}
- @keyframes projectEnter{from{opacity:0;transform:translateY(7px) scale(.99)}}
+
 }
 
 /* Escala común para las secciones de contenido */
@@ -629,7 +629,7 @@ div.fixed:has(>a[href="#inicio"])>span:before{content:"";flex:none;width:6px;hei
  #maquinaria .choice{width:clamp(52px,14vw,94px)}
  #maquinaria .chooser{margin-top:10px}
 }
-@media(prefers-reduced-motion:no-preference){
+:where(html[data-motion="full"]){
  .contactLinks svg{transition:transform .18s var(--ease-ui)}
  .contactLinks a:hover svg{transform:translateY(-3px)}
  .applications{animation:panelIn .24s var(--ease-ui)}
@@ -651,3 +651,7 @@ div.fixed:has(>a[href="#inicio"])>span:before{content:"";flex:none;width:6px;hei
 @media(max-height:510px) and (orientation:landscape){
  .readingEquipment div.fixed:has(>a[href="#inicio"]){visibility:hidden}
 }
+
+@keyframes projectEnter{from{opacity:0;transform:translateY(7px) scale(.99)}}
+html[data-motion="full"]{scroll-behavior:smooth}
+html[data-motion="reduced"]{scroll-behavior:auto}

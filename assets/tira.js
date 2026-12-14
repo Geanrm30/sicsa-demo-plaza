@@ -79,7 +79,7 @@
       let dt=Math.min(55,now-last);last=now
       const middle=tira.children[Math.floor(tira.children.length/2)]
       let width=middle?middle.offsetLeft-tira.children[0].offsetLeft:0
-      if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&width>0&&!activo&&!raf&&!down&&!tira.matches(":focus-within,:hover")&&now>=resume){
+      if(!matchMedia(window.sicsaMotion.reduce).matches&&width>0&&!activo&&!raf&&!down&&!tira.matches(":focus-within,:hover")&&now>=resume){
         if(Math.abs(tira.scrollLeft-position)>1)position=tira.scrollLeft
         position=(position+dt*.043)%width
         tira.scrollLeft=position

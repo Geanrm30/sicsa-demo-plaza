@@ -148,7 +148,7 @@ function ProjectStrip({cat,index,count,label,move}){
  U.useLayoutEffect(()=>{
   const el=bar.current,thumb=el.children[index]
   el.scrollTo({left:thumb.offsetLeft+(thumb.offsetWidth-el.clientWidth)/2,
-   behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+   behavior:matchMedia(window.sicsaMotion.reduce).matches?'instant':'smooth'})
   if(el.contains(document.activeElement))thumb.focus({preventScroll:true})
  },[cat,index])
  return <div ref={bar} className="projectStrip" role="group" aria-label={label}>

@@ -70,7 +70,7 @@ function preview(){
   const [key,es,en,alt,altEn]=groups[k]
   photo.src='./assets/'+key+'.webp'
   photo.alt=t(alt,altEn)
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)photo.animate([{clipPath:'inset(0 6% 0 0)',opacity:.55},{clipPath:'inset(0)',opacity:1}],{duration:320,easing:'ease-out'})
+  if(!matchMedia(window.sicsaMotion.reduce).matches)photo.animate([{clipPath:'inset(0 6% 0 0)',opacity:.55},{clipPath:'inset(0)',opacity:1}],{duration:320,easing:'ease-out'})
   projects.setAttribute('aria-label',t('Ver proyectos de '+es,'View projects in '+en))
   quote.setAttribute('aria-label',t('Cotizar este servicio de '+es,'Request a quote for '+en))
   Array.from(cats.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
@@ -149,7 +149,7 @@ function quotePreview(getSelection){
 }
 
 function depth(){
- if(matchMedia("(prefers-reduced-motion:reduce)").matches)return
+ if(matchMedia(window.sicsaMotion.reduce).matches)return
  const services=$('#servicios')
  let frame=0
  function draw(){
@@ -243,7 +243,7 @@ function start(){
  }
  labels()
  }
- const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const reduced=matchMedia(window.sicsaMotion.reduce)
  const reveals=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){
    reveals.unobserve(entry.target)
