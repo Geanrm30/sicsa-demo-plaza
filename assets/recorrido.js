@@ -35,10 +35,10 @@ function start(){
  ${equipment.map(d=>'<button class="choice">'+art(d)+'</button>').join('')}
  <button class="dir next">${arrow(0)}</button></div><div class="meter"></div></div>`
  plaza.after(slot)
- const skip=document.createElement('a')
- skip.href='#maquinaria';skip.className='downlink';skip.innerHTML=arrow(90)
+ const skip=document.createElement('button')
+ skip.type='button';skip.className='downlink';skip.innerHTML=arrow(90)
  plaza.firstElementChild.append(skip)
- skip.onclick=e=>{e.preventDefault();slot.scrollIntoView({behavior:"smooth",block:"start"})}
+ skip.onclick=()=>scrollTo({top:scrollY+slot.getBoundingClientRect().top,behavior:'instant'})
  const n=equipment.length,bay=slot.firstElementChild,stage=$('.mesh'),choices=[...slot.querySelectorAll('.choice')]
  let idx=0,drag=null,near=false,model,progress=0,ticket=0,raf=0
  function labels(){
