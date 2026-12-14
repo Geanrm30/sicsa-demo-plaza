@@ -1,20 +1,91 @@
 ;(()=>{
 const equipment=[
- ['volquete','Camión volquete','Dump truck','Transporte de material','Material transport','Carga y traslada tierra y agregados entre el acopio y el frente de obra.','Carries soil and aggregates from the stockpile to the work zone.','asfalto-9',2,40.5,54.5,8,0,'#ffc52b'],
- ['tractor','Tractor de orugas','Crawler dozer','Movimiento de tierra','Earthmoving','Empuja y distribuye el suelo para abrir paso y dar forma al terreno.','Pushes and spreads soil to clear and shape the site.','tierra-7',2,47,43,8,-2,'#f6a245'],
- ['niveladora','Motoniveladora','Motor grader','Nivelación','Grading','Perfila la base y ajusta la pendiente para conducir el agua hacia las cunetas.','Shapes the base and sets the cross slope to direct water into drains.','tierra-1',2,83.5,44,9,3,'#ffbd69'],
- ['retro','Retroexcavadora','Backhoe loader','Excavación','Excavation','Abre zanjas con el brazo trasero y carga material con la pala frontal.','Digs trenches with the backhoe and moves material with the front bucket.','tierra-9',2,50.6,47.5,6.2,-26,'#fc944a'],
- ['pavimentadora','Pavimentadora','Asphalt paver','Pavimentación','Asphalt paving','Recibe la mezcla del volquete y la extiende en una capa uniforme antes de la compactación.','Receives hot mix from the truck and spreads an even layer before rolling.','asfalto-7',0,42.5,60,12,-12,'#ffd33b'],
- ['rodillo','Rodillo tándem','Tandem roller','Compactación','Compaction','Sus dos tambores compactan la mezcla y dejan una superficie de rodadura uniforme.','Two steel drums compact the mix and smooth the road surface.','asfalto-3',0,48.6,70.7,6.1,0,'#efd298']
+ ['volquete','Camión volquete','Dump truck','Transporte de material','Material transport','Carga y traslada tierra y agregados entre el acopio y el frente de obra.','Carries soil and aggregates from the stockpile to the work zone.','asfalto-9',2,'#ffc52b'],
+ ['tractor','Tractor de orugas','Crawler dozer','Movimiento de tierra','Earthmoving','Empuja y distribuye el suelo para abrir paso y dar forma al terreno.','Pushes and spreads soil to clear and shape the site.','tierra-7',2,'#f6a245'],
+ ['niveladora','Motoniveladora','Motor grader','Nivelación','Grading','Perfila la base y ajusta la pendiente para conducir el agua hacia las cunetas.','Shapes the base and sets the cross slope to direct water into drains.','tierra-1',2,'#ffbd69'],
+ ['retro','Retroexcavadora','Backhoe loader','Excavación','Excavation','Abre zanjas con el brazo trasero y carga material con la pala frontal.','Digs trenches with the backhoe and moves material with the front bucket.','tierra-9',2,'#fc944a'],
+ ['pavimentadora','Pavimentadora','Asphalt paver','Pavimentación','Asphalt paving','Recibe la mezcla del volquete y la extiende en una capa uniforme antes de la compactación.','Receives hot mix from the truck and spreads an even layer before rolling.','asfalto-7',0,'#ffd33b'],
+ ['rodillo','Rodillo tándem','Tandem roller','Compactación','Compaction','Sus dos tambores compactan la mezcla y dejan una superficie de rodadura uniforme.','Two steel drums compact the mix and smooth the road surface.','asfalto-3',0,'#efd298']
 ]
 const $=s=>document.querySelector(s),clamp=n=>Math.max(0,Math.min(n,1))
 const t=(a,b)=>document.documentElement.lang==='en'?b:a
 const arrow=a=>'<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate('+a+' 12 12)" d="M3 12h17m-7-7 7 7-7 7"/></svg>'
-const art=d=>'<span class="machine-art"><img class="bodywork" draggable="false" alt="" src="./assets/'+d[0]+'.webp"><img class="decal '+d[0]+'" alt="" src="./assets/logo.webp"></span>'
+// Coordinate system of the six 3:2 photographs. Each affine placement follows
+// a flat body panel. Keep the client's original artwork in a single shared file.
+const mark='./assets/sicsa-oficial.webp'
+const panels={
+ volquete:'translate(207 200) rotate(-1) scale(.74)',
+ tractor:'translate(78 181) skewX(-9) scale(.81)',
+ niveladora:'translate(212 151) rotate(-3) scale(.46)',
+ retro:'translate(274 190) rotate(-25) scale(.59)',
+ pavimentadora:'translate(233 218) rotate(-12) skewX(-8) scale(1.03)',
+ rodillo:'translate(249 236) skewY(4) scale(.67)'
+}
+const art=([id])=>`<span class="machine-art"><svg viewBox="0 0 600 400" aria-hidden="true" width="100%" height="100%">
+ <image href="./assets/${id}.webp" width="600" height="400"/>
+ <image href="${mark}" transform="${panels[id]}" width="44" height="33.43" opacity=".96"/>
+ </svg></span>`
+
+function plazaView(plaza){
+ const sticky=plaza.firstElementChild
+ const cover=document.createElement('article')
+ cover.className='opening'
+ sticky.append(cover)
+ function translate(){
+ const header=$('.yardnav').cloneNode(true),copy=$('.yardcopy').cloneNode(true)
+ header.querySelector('img').src=mark
+ const first=header.querySelector('a')
+ first.href='#maquinaria'
+ first.textContent=t('Maquinaria','Machinery')
+ header.querySelector('nav').setAttribute('aria-label',t('Secciones','Sections'))
+ cover.replaceChildren(header,copy)
+ }
+ translate()
+ new MutationObserver(()=>requestAnimationFrame(translate)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ const dock=$('a[href="#inicio"] img')
+ if(dock){dock.src=mark;dock.classList.add('official')}
+ // Keep the existing scrubber, including its preloader and bidirectional easing.
+ // On this canvas only, select the nearer frame instead of double exposing it.
+ const canvas=sticky.querySelector('canvas'),ctx=canvas.getContext('2d')
+ const draw=ctx.drawImage.bind(ctx)
+ let timer,last,sharp
+ function refine(src){
+ const hd=new Image()
+ hd.decoding='async'
+ hd.onload=()=>{
+ if(last!==src)return
+ sharp=hd
+ const scale=Math.max(canvas.width/hd.width,canvas.height/hd.height)
+ const w=hd.width*scale,h=hd.height*scale
+ draw(hd,(canvas.width-w)/2,(canvas.height-h)/2,w,h)
+ }
+ hd.src=src.replace('/seqm/','/seq/')
+ }
+ ctx.drawImage=function(frame,...args){
+ if(this.globalAlpha<.5)return
+ this.globalAlpha=1
+ if(last!==frame.src){
+ last=frame.src;sharp=null;clearTimeout(timer)
+ if(last.includes('/seqm/'))timer=setTimeout(refine,125,last)
+ }
+ draw(sharp||frame,...args)
+ }
+ function update(){
+ const distance=-plaza.getBoundingClientRect().top
+ const opacity=1-clamp((distance/innerHeight-.03)/.55)
+ cover.style.opacity=opacity
+ cover.inert=opacity<.25
+ document.body.classList.toggle('atOpening',opacity>.25)
+ }
+ addEventListener('scroll',update,{passive:true})
+ addEventListener('resize',update)
+ update()
+}
 function start(){
  const plaza=$('#tonalli')
  if(!plaza)return
  observe.disconnect()
+ plazaView(plaza)
  const slot=document.createElement('section')
  slot.id='maquinaria';slot.className='showcase'
  slot.innerHTML=`<div class="bay">
@@ -58,7 +129,7 @@ function start(){
  function select(value){
  idx=(value+n)%n
  const d=equipment[idx]
- slot.style.setProperty('--gold',d[13])
+ slot.style.setProperty('--gold',d[9])
  const photo=$('.workimage')
  photo.src='./assets/'+(d[7]==='tierra-1'?'fondo-suelo':d[7])+'.webp'
  photo.animate([{opacity:0},{}],{duration:440})
