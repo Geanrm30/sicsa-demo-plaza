@@ -33,33 +33,47 @@ function unlist(){
    p.textContent=t('En Proyectos puedes ver fotos de nuestras obras por categoría.','Visit Projects to browse our work by category.')
  })
 }
+// The first five service choices and the project filters share the catalog order.
+function addService(index){
+ const button=document.querySelectorAll('.picks button')[index]
+ if(button?.getAttribute('aria-pressed')==='false')button.click()
+}
 function preview(){
  const parent=$('#obras .wrap')
  const groups=[
-  ['asfalto-4','Asfalto','Asphalt'],
-  ['concreto-4','Concreto','Concrete'],
-  ['plazas-4','Plazas','Retail'],
-  ['deporte-4','Deporte','Sports'],
-  ['tierra-7','Tierra','Earthworks']
+  ['asfalto-4','Asfalto','Asphalt','Pavimentación nocturna de una vía','Road paving at night'],
+  ['concreto-4','Concreto','Concrete','Preparación del terreno junto al camión mezclador','Site preparation beside the concrete mixer'],
+  ['tierra-7','Tierra','Earthworks','Tractor de orugas nivelando el terreno','Crawler tractor grading the site'],
+  ['plazas-4','Plazas','Retail','Acceso en construcción frente a locales comerciales','Access road under construction in front of retail units'],
+  ['deporte-4','Deporte','Sports','Campo deportivo con graderías','Sports field with spectator seating']
  ]
  const view=document.createElement('div')
  view.className='inlineWorks'
- view.innerHTML='<div class="categories"></div><div class="viewer"><img loading="lazy" alt=""></div>'
+ view.innerHTML='<div class="categories" role="group"></div><div class="viewer"><img loading="lazy" alt=""><div class="workLinks"><a href="#proyectos"></a><a href="#cotizar"></a></div></div>'
  parent.insertBefore(view,parent.lastElementChild)
  const cats=view.firstChild,photo=view.querySelector('img')
+ const [projects,quote]=view.querySelectorAll('a')
  let group=0
  function show(k){
   group=k
-  const [key,es,en]=groups[k]
+  const [key,es,en,alt,altEn]=groups[k]
   photo.src='./assets/'+key+'.webp'
-  photo.alt=t(es,en)
+  photo.alt=t(alt,altEn)
+  projects.setAttribute('aria-label',t('Ver proyectos de '+es,'View projects in '+en))
+  quote.setAttribute('aria-label',t('Cotizar este servicio de '+es,'Request a quote for '+en))
   Array.from(cats.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
  }
+ projects.onclick=()=>document.querySelectorAll('#proyectos [role="group"] button')[group+1]?.click()
+ quote.onclick=()=>addService(group)
  function translate(){
+  cats.setAttribute('aria-label',t('Categorías de obra','Project categories'))
+  projects.innerHTML=t('Ver proyectos','View projects')+arrow(45)
+  quote.innerHTML=t('Cotizar este servicio','Get a quote')+arrow(-45)
   cats.replaceChildren()
   groups.forEach(([,es,en],k)=>{
    const b=document.createElement('button')
-   b.textContent=t(es,en)
+   b.type='button'
+   b.innerHTML='<small aria-hidden="true">0'+(k+1)+'</small>'+t(es,en)+arrow(0)
    b.onclick=()=>show(k)
    cats.append(b)
   })
@@ -68,7 +82,6 @@ function preview(){
  translate()
  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
 }
-
 // Reveal equipment in the flow of the page, independently of the selector.
 function crossings(){
  const scenes=[['.method h2','niveladora'],['#empresa figure','volquete'],['#h-cont','finisher']].map(([selector,id])=>{
@@ -179,7 +192,7 @@ function start(){
  function labels(){
  const d=equipment[idx],title=item=>t(item[1],item[2])
  slot.dataset.label=$('.baytop span').textContent=t('Maquinaria','Machinery')
- $('.baytop .counter').textContent=String(idx+1).padStart(2,'0')+' — '+n
+ $('.baytop .counter').textContent=String(idx+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')
  $('.baycopy .mini').textContent=t(d[3],d[4])
  $('.baycopy h1').textContent=title(d)
  labelDetail()
@@ -204,9 +217,7 @@ function start(){
  refreshQuote()
  const d=equipment[idx]
  slot.style.setProperty('--gold',d[9])
- const photo=$('.workimage')
- photo.src='./assets/'+(d[7]==='tierra-1'?'fondo-suelo':d[7])+'.webp'
- if(!reduced.matches)photo.animate([{opacity:0},{}],{duration:440})
+ if(slot.classList.contains('detail'))loadWorkPhoto()
  $('.product').innerHTML=art(d)
  if(!reduced.matches){
   const opts={duration:380,easing:'cubic-bezier(.18,.78,.18,1)'}
@@ -214,59 +225,8 @@ function start(){
   $('.baycopy>div').animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],opts)
  }
  labels()
-  scheduleTour()
  }
- // Only explicit input chooses the machine. Scrolling scrubs its own shot.
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- const stage=$('.bay'),rig=$('.turntable'),photo=$('.workimage')
- const bar=document.createElement('div')
- bar.className='tourProgress'
- stage.append(bar)
- // Normalized time, horizontal travel (%), vertical travel (%), camera scale.
- const paths={
-  volquete:[[0,14,0,.88],[.36,-6,0,1.03],[.72,-9,-3,1.16],[1,0,0,1]],
-  tractor:[[0,11,1,.94],[.48,-10,0,1.09],[.78,-4,0,1.15],[1,0,0,1]],
-  niveladora:[[0,15,0,.86],[.38,4,0,1.08],[.7,-10,0,1.12],[1,0,0,1]],
-  retro:[[0,-9,0,.92],[.3,4,1,1],[.68,6,-5,1.14],[1,0,0,1]],
-  pavimentadora:[[0,12,0,.92],[.4,1,0,1.04],[.76,-9,-2,1.17],[1,0,0,1]],
-  finisher:[[0,-12,0,.89],[.32,-4,-2,1.06],[.65,8,-3,1.16],[1,0,0,1]],
-  rodillo:[[0,12,0,.91],[.42,-9,0,1.11],[.76,6,0,1.05],[1,0,0,1]],
-  liso:[[0,-12,0,.92],[.47,8,0,1.1],[.79,-6,0,1.12],[1,0,0,1]],
-  neumatico:[[0,2,-3,.84],[.38,0,0,1],[.74,-3,-1,1.17],[1,0,0,1]]
- }
- const ease=x=>x*x*(3-2*x)
- let pending=0
- function tour(){
-  pending=0
-  const rect=slot.getBoundingClientRect()
-  const travel=rect.height-stage.offsetHeight
-  if(reduced.matches||travel<=0){
-   rig.style.transform=photo.style.transform=photo.style.clipPath=''
-   stage.style.removeProperty('--side')
-   stage.style.removeProperty('--reveal')
-   return
-  }
-  if(rect.top>innerHeight||rect.bottom<0)return
-  const p=clamp(-rect.top/travel),entry=clamp(rect.top/innerHeight)
-  const frames=paths[equipment[idx][0]]
-  const end=frames.findIndex((f,i)=>i>0&&p<=f[0])
-  const a=frames[end-1],b=frames[end],t=ease((p-a[0])/(b[0]-a[0]))
-  const mix=k=>a[k]+(b[k]-a[k])*t
-  const reveal=ease(clamp(p/.68)),detail=slot.classList.contains('detail')
-  const range=detail ? .35 : innerWidth<850 ? .48 : 1
-  const x=mix(1)*range+Math.sign(frames[0][1])*ease(entry)*66
-  const zoom=1+(mix(3)-1)*range
-  rig.style.transform='translate(-50%,-50%) translate('+x+'%,'+mix(2)*range+'%) scale('+zoom+')'
-  bar.style.transform='scaleX('+p+')'
-  stage.style.setProperty('--side',detail?1:ease(clamp(p*4)))
-  stage.style.setProperty('--reveal',detail?1:reveal)
-  photo.style.clipPath='inset(0 0 0 '+(detail?0:100*(1-reveal))+'%)'
-  photo.style.transform='scale('+(1.16-.16*p)+')'
- }
- function scheduleTour(){if(!pending)pending=requestAnimationFrame(tour)}
- addEventListener('scroll',scheduleTour,{passive:true})
- addEventListener('resize',scheduleTour)
- reduced.addEventListener('change',scheduleTour)
  const reveals=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){
    reveals.unobserve(entry.target)
@@ -274,21 +234,21 @@ function start(){
   }
  })
  document.querySelectorAll('.method h2,.methodGrid,.inlineWorks,.picks,#h-cont,#h-about,.categories,footer .wrap').forEach(el=>reveals.observe(el))
+ function loadWorkPhoto(){
+ const key=equipment[idx][7]
+ $('.workimage').src='./assets/'+(key==='tierra-1'?'fondo-suelo':key)+'.webp'
+ }
  function labelDetail(){
  const open=slot.classList.contains('detail')
  const btn=$('.inspect')
  btn.setAttribute('aria-expanded',open)
- btn.innerHTML=open?arrow(180)+t('Volver','Back'):t('Ver en obra','See in action')+arrow(0)
+ btn.innerHTML=open?arrow(180)+t('Volver','Back'):t('Ver detalles','View details')+arrow(0)
  }
  $('.inspect').onclick=()=>{
- slot.classList.toggle('detail')
- scheduleTour()
+ if(slot.classList.toggle('detail'))loadWorkPhoto()
  labelDetail()
  }
- $('.moreinfo a').onclick=()=>{
- const btn=document.querySelectorAll('.picks button')[equipment[idx][8]]
- if(btn?.getAttribute('aria-pressed')==='false')btn.click()
- }
+ $('.moreinfo a').onclick=()=>addService(equipment[idx][8])
  choices.forEach((btn,k)=>btn.onclick=()=>select(k))
  $('.adj.before').onclick=$('.prev.dir').onclick=()=>select(idx-1)
  $('.adj.after').onclick=$('.next.dir').onclick=()=>select(idx+1)

@@ -262,9 +262,6 @@ footer img[src$="deporte-5.webp"]{object-position:50% 53%}
 .fleetReady .machine{animation:driveIn .72s var(--slide) backwards}
 .fleetReady .yardcopy{animation:welcome .5s var(--slide) backwards}
 @keyframes driveIn{from{transform:translateX(60%);opacity:0}}
-.showcase{height:235svh}
-.showcase .bay{position:sticky;top:0}
-.tourProgress{position:absolute;inset:0 0 auto;height:3px;background:var(--y);transform:scaleX(0);transform-origin:left}
 .baycopy h1{font-size:min(4.6vw,6svh);text-wrap:balance}
 .detail h1{font-size:min(4vw,6svh)}
 #contacto #h-cont{min-height:min(10vw,150px);display:flex;align-items:center}
@@ -305,4 +302,46 @@ img[src$="carretera.webp"][class*="1.18"]{filter:brightness(2.2);object-position
  .yardfoot{min-height:8svh}
  .turntable{width:min(89vw,55svh)}
  .baycopy{top:54%}
+}
+
+/* Project discovery and service selection */
+.categories button{display:flex;align-items:center;gap:1em;min-height:46px}
+.categories small{font:12px monospace;letter-spacing:.08em}
+.categories svg{margin-left:auto;opacity:0}
+.categories [aria-pressed=true] svg{opacity:1}
+.viewer img{object-fit:cover;aspect-ratio:16/10;background:#202126}
+.workLinks{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
+.workLinks a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;font-weight:650;text-decoration:none;border-radius:8px;padding:0 16px}
+.workLinks a:first-child{border:1px solid #ffffff48;color:white}
+.workLinks a:last-child{color:#14151a;background:var(--y)}
+.workLinks svg{width:18px;flex:none}
+.workLinks a:active{transform:scale(.98)}
+#proyectos [role=group] button,.scope button,.inspect{min-height:44px}
+#cotizar :is(input,textarea){font-size:16px;scroll-margin-block:100px}
+#cotizar form button[type=submit]{min-height:48px}
+:is(.inlineWorks,.showcase,#cotizar,#proyectos) :is(button,a):focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:850px){
+ .inlineWorks{display:block}
+ .categories{flex-direction:row;gap:4px;justify-content:space-between;margin-bottom:14px}
+ .categories button{padding:8px 0;font-size:clamp(12px,3.4vw,17px);letter-spacing:0}
+ .categories :is(small,svg){display:none}
+ .workLinks{gap:9px;margin-top:10px}
+ .workLinks a{padding:0 8px;gap:5px;flex:1;font-size:clamp(12px,3.45vw,16px);line-height:1.15}
+ .workLinks svg{width:15px}
+ .yard .yardlinks a{min-height:46px}
+ .yard .yardnav nav a{min-height:44px}
+ #cotizar form button[type=submit]{width:100%;justify-content:center}
+ .picks button{min-height:66px;font-size:14px;gap:7px}
+ .picks button:hover{translate:none}
+}
+@media(max-width:370px){
+ .workLinks svg{display:none}
+ .picks>div{grid-template-columns:1fr}
+ .picks img{width:46px}
+}
+@media(min-width:851px){
+ #h-obras{max-width:22ch;font-size:clamp(46px,min(5.2vw,8svh),90px)}
+ .viewer img{max-height:48svh}
+ .workLinks{justify-content:center;gap:16px}
+ .workLinks a{scroll-margin-block:110px}
 }
