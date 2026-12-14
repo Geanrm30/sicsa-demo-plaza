@@ -1,4 +1,4 @@
-/* Tira de obras: se arrastra con inercia. No avanza sola. */
+/* Tira de obras: se arrastra con inercia. Avance continuo con pausa al interactuar. */
 (function () {
   var fotos = [
     ["asfalto-1", "Pavimento asfáltico"], ["concreto-1", "Obra de concreto"], ["deporte-1", "Obra deportiva"],
@@ -13,11 +13,13 @@
     tira.tabIndex = 0;
     tira.setAttribute("role", "region");
     tira.setAttribute("aria-label", "Fotos de obras de SICSA");
-    fotos.forEach(function (f) {
+    fotos.concat(fotos).forEach(function (f,i) {
+
       var img = document.createElement("img");
       img.src = "./assets/" + f[0] + ".webp";
       img.alt = f[1];
-      img.loading = "lazy";
+      if(i>=fotos.length) img.alt="";
+      img.loading="lazy";
       img.decoding = "async";
       img.draggable = false;
       img.addEventListener("error", function () { img.remove(); });
@@ -57,6 +59,27 @@
     tira.addEventListener("pointerup", soltar);
     tira.addEventListener("pointercancel", soltar);
     tira.addEventListener("wheel", parar, { passive: true });
+    let resume=0,visible=false,down=false,last=0,frame=0,position=0
+    function pause(){resume=performance.now()+1900}
+    tira.addEventListener("pointerdown",()=>{down=true;pause()})
+    for(const name of ["pointerup","pointercancel","lostpointercapture"]) window.addEventListener(name,()=>{if(down){down=false;pause()}})
+    tira.addEventListener("wheel",pause,{passive:true})
+    tira.addEventListener("keydown",pause)
+    function advance(now){
+      if(!visible)return
+      let dt=Math.min(55,now-last);last=now
+      let width=tira.children[fotos.length].offsetLeft-tira.children[0].offsetLeft
+      if(width>0&&!activo&&!raf&&!down&&now>=resume){
+        if(Math.abs(tira.scrollLeft-position)>1)position=tira.scrollLeft
+        position=(position+dt*.043)%width
+        tira.scrollLeft=position
+      }else position=tira.scrollLeft
+      frame=requestAnimationFrame(advance)
+    }
+    new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;cancelAnimationFrame(frame)
+      if(visible)frame=requestAnimationFrame(advance)
+    }).observe(tira)
     return tira;
   }
 
@@ -70,3 +93,8 @@
   new MutationObserver(montar).observe(document.documentElement, { childList: true, subtree: true });
   montar();
 })();
+;(function(){
+  const script=document.createElement('script')
+  script.src='./assets/recorrido.js'
+  document.head.append(script)
+})()

@@ -26,4 +26,4 @@ sub('noValidate: false, children: [','noValidate: false, children: [_.jsx(Summar
 sub('return /^en/i.test(navigator.language || "") ? "en" : "es";','return "es";')
 write('../assets/obra.js',(await transform(base,{minify:true})).code)
 write('../index.html',read('src/base.html').replace('index-DoaL1IYT.js','obra.js').replace('</head>','<link rel="stylesheet" href="./assets/obra.css">\n</head>'))
-await build({bundle:true,entryPoints:['src/visor.js'],format:'esm',minify:true,loader:{'.glb':'binary'},outfile:'../assets/visor.js'})
+await build({bundle:true,entryPoints:['src/visor.js'],format:'iife',globalName:'Sicsa3D',plugins:[{name:'glb',setup(b){b.onLoad({filter:/\.glb$/},async({path})=>({contents:(await import('node:zlib')).gzipSync(fs.readFileSync(path)),loader:'binary'}))}}],minify:true,loader:{'.glb':'binary'},outfile:'../assets/visor.js'})
