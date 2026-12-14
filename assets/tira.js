@@ -69,7 +69,8 @@
     function advance(now){
       if(!visible)return
       let dt=Math.min(55,now-last);last=now
-      let width=tira.children[fotos.length].offsetLeft-tira.children[0].offsetLeft
+      const middle=tira.children[Math.floor(tira.children.length/2)]
+      let width=middle?middle.offsetLeft-tira.children[0].offsetLeft:0
       if(width>0&&!activo&&!raf&&!down&&now>=resume){
         if(Math.abs(tira.scrollLeft-position)>1)position=tira.scrollLeft
         position=(position+dt*.043)%width

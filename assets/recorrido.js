@@ -4,11 +4,10 @@ const equipment=[
  ['tractor','Tractor de orugas','Crawler dozer','Movimiento de tierra','Earthmoving','Empuja y distribuye el suelo para abrir paso y dar forma al terreno.','Pushes and spreads soil to clear and shape the site.','tierra-7',2,'#f6a245'],
  ['niveladora','Motoniveladora','Motor grader','Nivelación','Grading','Perfila la base y ajusta la pendiente para conducir el agua hacia las cunetas.','Shapes the base and sets the cross slope to direct water into drains.','tierra-1',2,'#ffbd69'],
  ['retro','Retroexcavadora','Backhoe loader','Excavación','Excavation','Abre zanjas con el brazo trasero y carga material con la pala frontal.','Digs trenches with the backhoe and moves material with the front bucket.','tierra-9',2,'#fc944a'],
- ['pavimentadora','Pavimentadora','Asphalt paver','Pavimentación','Asphalt paving','Recibe la mezcla del volquete y la extiende en una capa uniforme antes de la compactación.','Receives hot mix from the truck and spreads an even layer before rolling.','asfalto-7',0,'#ffd33b'],
- ['finisher','Finisher','Wheel paver','Pavimentadora de asfalto','Asphalt paving','La regla trasera distribuye y nivela la mezcla asfáltica antes del paso de los rodillos.','The rear screed levels the asphalt mix before the rollers pass over it.','asfalto-5',0,'#ffba26'],
- ['rodillo','Rodillo tándem','Tandem roller','Compactación','Compaction','Sus dos tambores compactan la mezcla y dejan una superficie de rodadura uniforme.','Two steel drums compact the mix and smooth the road surface.','asfalto-3',0,'#efd298'],
- ['asfaltadora','Asfaltadora','Wheeled paver','Extendido de mezcla','Asphalt placement','La tolva recibe la mezcla y la regla la extiende al espesor previsto.','The hopper receives the mix and the screed spreads it to the required thickness.','asfalto-9',0,'#ffc334'],
- ['liso','Rodillo vibratorio','Vibratory roller','Compactación inicial','Initial rolling','La vibración de los tambores de acero ayuda a compactar la mezcla recién colocada.','Vibrating steel drums compact the freshly placed mix.','asfalto-3',0,'#ff8464'],
+ ['pavimentadora','Pavimentadora de asfalto (FINISHER) 01','Asphalt paver (FINISHER) 01','Pavimentación','Asphalt paving','Recibe la mezcla del volquete y la extiende en una capa uniforme antes de la compactación.','Receives hot mix from the truck and spreads an even layer before rolling.','asfalto-7',0,'#ffd33b'],
+ ['finisher','Pavimentadora de asfalto (FINISHER) 02','Asphalt paver (FINISHER) 02','Pavimentadora de asfalto','Asphalt paving','La regla trasera distribuye y nivela la mezcla asfáltica antes del paso de los rodillos.','The rear screed levels the asphalt mix before the rollers pass over it.','asfalto-5',0,'#ffba26'],
+ ['rodillo','Rodillo tándem 01','Tandem roller 01','Compactación','Compaction','Sus dos tambores compactan la mezcla y dejan una superficie de rodadura uniforme.','Two steel drums compact the mix and smooth the road surface.','asfalto-3',0,'#efd298'],
+ ['liso','Rodillo tándem 02','Tandem roller 02','Compactación inicial','Initial rolling','La vibración de los tambores de acero ayuda a compactar la mezcla recién colocada.','Vibrating steel drums compact the freshly placed mix.','asfalto-3',0,'#ff8464'],
  ['neumatico','Compactador neumático','Pneumatic roller','Compactación intermedia','Intermediate rolling','Los neumáticos distribuyen la presión sobre el asfalto y ayudan a cerrar los vacíos de la mezcla.','Rubber tires distribute pressure across the asphalt and help reduce air voids in the mix.','asfalto-10',0,'#ffc534']
 ]
 const $=s=>document.querySelector(s),clamp=n=>Math.max(0,Math.min(n,1))
@@ -72,7 +71,7 @@ function preview(){
 
 // Reveal equipment in the flow of the page, independently of the selector.
 function crossings(){
- const scenes=[['.method h2','niveladora'],['#empresa figure','volquete'],['#h-cont','neumatico']].map(([selector,id])=>{
+ const scenes=[['.method h2','niveladora'],['#empresa figure','volquete'],['#h-cont','finisher']].map(([selector,id])=>{
   const anchor=$(selector)
   const rig=document.createElement('span')
   rig.className='crossing'
@@ -199,18 +198,66 @@ function start(){
  btn.setAttribute('aria-label',title(data));btn.innerHTML=art(data)
  }
  }
- function select(value){
+ function select(value,scrolling=false){
+ const direction=value<idx?-1:1
+ if(!scrolling&&lastStep>=0&&!reduced.matches){
+  const rect=slot.getBoundingClientRect()
+  const travel=rect.height-stage.offsetHeight
+  if(travel>0&&rect.top<=1&&rect.bottom>=stage.offsetHeight-1){
+   lastStep=(value+n)%n
+   scrollTo({top:scrollY+rect.top+travel*lastStep/(n-1),behavior:'instant'})
+  }
+ }
  idx=(value+n)%n
  refreshQuote()
  const d=equipment[idx]
  slot.style.setProperty('--gold',d[9])
  const photo=$('.workimage')
  photo.src='./assets/'+(d[7]==='tierra-1'?'fondo-suelo':d[7])+'.webp'
- photo.animate([{opacity:0},{}],{duration:440})
+ if(!reduced.matches)photo.animate([{opacity:0},{}],{duration:440})
  $('.product').innerHTML=art(d)
- $('.product .machine-art').animate([{opacity:0,transform:'translateX(12%) scale(.88)'},{opacity:1,transform:'none'}],{duration:570,easing:'cubic-bezier(.2,.8,.2,1)'})
+ if(!reduced.matches){
+  const opts={duration:380,easing:'cubic-bezier(.18,.78,.18,1)'}
+  $('.product .machine-art').animate([{opacity:0,transform:'translateX('+direction*34+'%) scale(.93)'},{opacity:1,transform:'none'}],opts)
+  $('.baycopy>div').animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],opts)
+ }
  labels()
  }
+ // Keep manual selection until the next scroll step.
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const stage=$('.bay')
+ const bar=document.createElement('div')
+ bar.className='tourProgress'
+ stage.append(bar)
+ let lastStep=-1,pending=0
+ function tour(){
+  pending=0
+  const rect=slot.getBoundingClientRect()
+  const travel=rect.height-stage.offsetHeight
+  if(reduced.matches||travel<=0||rect.top>innerHeight||rect.bottom<0)return
+  const progress=clamp(-rect.top/travel)
+  const step=Math.round(progress*(n-1))
+  if(step!==lastStep){
+   if(step!==idx)select(step,true)
+   lastStep=step
+  }
+  bar.style.transform='scaleX('+progress+')'
+  stage.style.setProperty('--sweep',Math.sin(progress*(n-1)*Math.PI)**2)
+  const entry=clamp(rect.top/innerHeight)
+  $('.park').style.translate=(entry*entry*32)+'% 0'
+ }
+ function scheduleTour(){if(!pending)pending=requestAnimationFrame(tour)}
+ addEventListener('scroll',scheduleTour,{passive:true})
+ addEventListener('resize',scheduleTour)
+ reduced.addEventListener('change',()=>{$('.park').style.translate='none';scheduleTour()})
+ scheduleTour()
+ const reveals=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+   reveals.unobserve(entry.target)
+   if(!reduced.matches)entry.target.animate([{opacity:0,translate:'0 20px'},{opacity:1,translate:'0 0'}],{duration:450,easing:'cubic-bezier(.2,.75,.25,1)'})
+  }
+ })
+ document.querySelectorAll('.method h2,.methodGrid,.inlineWorks,.picks,#h-cont,#h-about,.categories,footer .wrap').forEach(el=>reveals.observe(el))
  function labelDetail(){
  const open=slot.classList.contains('detail')
  const btn=$('.inspect')
