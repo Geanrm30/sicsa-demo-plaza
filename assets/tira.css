@@ -4,3 +4,7 @@
 .tira:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 .tira img{flex:0 0 auto;width:clamp(240px,32vw,460px);aspect-ratio:4/3;object-fit:cover;pointer-events:none}
 .tira img:nth-child(3n+2){width:clamp(190px,22vw,320px);aspect-ratio:3/4;align-self:flex-end}
+.tira{padding:12px 0;background:#151618;overflow-anchor:none}
+.tira img,.tira img:nth-child(3n+2){width:auto;flex:0 0 auto;height:clamp(195px,26vw,390px);object-fit:cover}
+.tira img{width:clamp(260px,34.67vw,520px)}
+.tira img:nth-child(3n+2){width:clamp(160px,21vw,315px)}
