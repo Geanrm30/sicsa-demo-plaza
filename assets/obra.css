@@ -5,26 +5,20 @@ body{background:#16171a}
 .downlink{position:absolute;right:4%;bottom:14%;background:#16171a9c}
 .downlink:hover,.dir:hover{background:var(--y);color:#111;border-color:var(--y)}
 .mini em{display:inline-block;width:20px;height:10px;transform:skew(-22deg);background:repeating-linear-gradient(90deg,var(--y) 0 4px,transparent 4px 7px);margin-right:10px}
-.showcase{height:300svh;--enter:0;--finish:0;--spin:0;--side:0;--step:0}
+.showcase{height:255svh;--enter:0;--finish:0;--sweep:0;--side:0;--step:0}
 .bay{position:sticky;top:0;isolation:isolate;height:100svh;overflow:hidden;min-height:340px;background:#131416;color:#f4f2ed}
 .bay:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--gold) 21%,#27282a),#191a1d 56%,#101113 93%);transition:background .7s}
 .bay:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-radial-gradient(ellipse at center,transparent 0 9%,#fff1 9.1%,transparent 9.25%);mask-image:radial-gradient(ellipse,#000,transparent 74%);opacity:calc(.65 - .6 * var(--finish))}
 .baytop{display:flex;align-items:center;justify-content:space-between;position:relative;height:11%;padding-right:max(140px,10vw)}
-.workimage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.54);opacity:calc(.34 * var(--enter) + .66 * var(--finish));mask-image:linear-gradient(90deg,#0002,#000 80%);z-index:-1}
+.workimage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.49);transform:scale(calc(1.12 - .12 * var(--step)));opacity:calc(.36 * var(--enter) + .64 * var(--finish));mask-image:linear-gradient(90deg,#0002,#000 80%);z-index:-1}
 .park{position:absolute;inset:0;perspective:1400px;touch-action:pan-y;user-select:none}
 .machine-art{display:block;position:relative;width:100%;aspect-ratio:3/2;pointer-events:none}
 .machine-art img.bodywork{display:block;height:100%;width:100%;object-fit:contain}
 .machine-art .decal{position:absolute;max-width:none;height:auto;opacity:.95;filter:drop-shadow(0 0 1.2px #fff9)}
 .turntable,.adj{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);width:min(51vw,72svh);aspect-ratio:3/2}
 .turntable{left:calc(50% + var(--enter)*21%);top:calc(35% + var(--enter)*8%);width:min(49vw,69svh)}
-.product,.mesh{position:absolute;inset:0;opacity:1;transition:opacity .14s}
-.product{animation:arrive .66s var(--slide);filter:drop-shadow(0 20px 15px #0005)}
-.loaded .product{opacity:calc(1 - var(--spin))}
-.mesh{display:grid;place-items:center;opacity:0;left:-8%;top:-10%;width:116%;height:120%;pointer-events:none}
-.mesh canvas{display:block;width:100%!important;height:100%!important;touch-action:pan-y;cursor:grab}
-.mesh canvas:active{cursor:grabbing}
-.loaded .mesh{opacity:var(--spin)}.detail:not(.arrived) .mesh{pointer-events:auto}
-.plinth{position:absolute;inset:87% 0 -8%;background:radial-gradient(ellipse,#000c,transparent 70%);filter:blur(7px)}
+.product{position:absolute;inset:0;transform:perspective(1100px) rotateY(calc(-11deg * var(--sweep))) translateY(calc(-2% * var(--sweep))) scale(calc(1 + .09 * var(--sweep) - .06 * var(--finish)));filter:drop-shadow(0 12px 10px #0005)}
+.plinth{position:absolute;inset:81% 0 1%;background:radial-gradient(ellipse,#000c,transparent 70%);filter:blur(7px)}
 .adj{width:min(30vw,48svh);filter:brightness(.62);transition:filter .4s;opacity:calc(1 - var(--side))}
 .adj:hover{filter:brightness(.96)}
 .before{left:calc(10% - var(--side)*16%);transform:translate(-50%,-50%) rotateY(24deg)}
@@ -93,3 +87,11 @@ body{background:#16171a}
 .decal.retro{left:50.6%;top:47.5%;width:6.2%;transform:translate(-50%,-50%) rotate(-26deg)}
 .decal.pavimentadora{left:42.5%;top:60%;width:12%;transform:translate(-50%,-50%) rotate(-12deg)}
 .decal.rodillo{left:48.6%;top:70.7%;width:6.1%;transform:translate(-50%,-50%) rotate(0deg)}
+
+#servicios img{filter:none!important;transition:opacity .5s ease,transform .85s var(--slide)}
+#servicios img[src$="tierra-1.webp"]{object-position:62% 54%}
+#cobertura img[src*="deporte-5"],#cobertura img[src*="tierra-2"]{object-position:50% 64%}
+#cobertura .sticky>div:first-child>div:last-child{padding:0!important}
+#cobertura .sticky>div:first-child>div:last-child>div{width:100%;height:100%}
+img[src$="asfalto-1.webp"][class*="1.18"]{scale:1!important;object-position:50% 77%}
+footer img[src$="deporte-5.webp"]{object-position:50% 53%}
