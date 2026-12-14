@@ -5,26 +5,14 @@ const equipment=[
  ['niveladora','Motoniveladora','Motor grader','Nivelación','Grading','Perfila la base y ajusta la pendiente para conducir el agua hacia las cunetas.','Shapes the base and sets the cross slope to direct water into drains.','tierra-1',2,'#ffbd69'],
  ['retro','Retroexcavadora','Backhoe loader','Excavación','Excavation','Abre zanjas con el brazo trasero y carga material con la pala frontal.','Digs trenches with the backhoe and moves material with the front bucket.','tierra-9',2,'#fc944a'],
  ['pavimentadora','Pavimentadora','Asphalt paver','Pavimentación','Asphalt paving','Recibe la mezcla del volquete y la extiende en una capa uniforme antes de la compactación.','Receives hot mix from the truck and spreads an even layer before rolling.','asfalto-7',0,'#ffd33b'],
+ ['finisher','Finisher','Wheel paver','Pavimentadora de asfalto','Asphalt paving','La regla trasera distribuye y nivela la mezcla asfáltica antes del paso de los rodillos.','The rear screed levels the asphalt mix before the rollers pass over it.','asfalto-5',0,'#ffba26'],
  ['rodillo','Rodillo tándem','Tandem roller','Compactación','Compaction','Sus dos tambores compactan la mezcla y dejan una superficie de rodadura uniforme.','Two steel drums compact the mix and smooth the road surface.','asfalto-3',0,'#efd298']
 ]
 const $=s=>document.querySelector(s),clamp=n=>Math.max(0,Math.min(n,1))
 const t=(a,b)=>document.documentElement.lang==='en'?b:a
 const arrow=a=>'<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate('+a+' 12 12)" d="M3 12h17m-7-7 7 7-7 7"/></svg>'
-// Coordinate system of the six 3:2 photographs. Each affine placement follows
-// a flat body panel. Keep the client's original artwork in a single shared file.
 const mark='./assets/sicsa-oficial.webp'
-const panels={
- volquete:'translate(207 200) rotate(-1) scale(.74)',
- tractor:'translate(78 181) skewX(-9) scale(.81)',
- niveladora:'translate(212 151) rotate(-3) scale(.46)',
- retro:'translate(274 190) rotate(-25) scale(.59)',
- pavimentadora:'translate(233 218) rotate(-12) skewX(-8) scale(1.03)',
- rodillo:'translate(249 236) skewY(4) scale(.67)'
-}
-const art=([id])=>`<span class="machine-art"><svg viewBox="0 0 600 400" aria-hidden="true" width="100%" height="100%">
- <image href="./assets/${id}.webp" width="600" height="400"/>
- <image href="${mark}" transform="${panels[id]}" width="44" height="33.43" opacity=".96"/>
- </svg></span>`
+const art=([id])=>`<span class="machine-art"><img draggable="false" alt="" width="1536" height="1024" src="./assets/${id}.webp"></span>`
 
 function plazaView(plaza){
  const sticky=plaza.firstElementChild
@@ -105,6 +93,10 @@ function start(){
  skip.onclick=()=>scrollTo({top:scrollY+slot.getBoundingClientRect().top,behavior:'instant'})
  const n=equipment.length,bay=slot.firstElementChild,choices=[...slot.querySelectorAll('.choice')]
  let idx=0,drag=null,raf=0
+ function about(){
+ const history=$('#h-about + p')
+ if(history)history.textContent=t('SICSA se fundó en Nicaragua en 1990. Desde entonces, diseñamos, construimos y supervisamos obras como carreteras, plazas comerciales e instalaciones deportivas.','SICSA was founded in Nicaragua in 1990. Since then, we have designed, built and supervised projects including roads, shopping centers and sports facilities.')
+ }
  function labels(){
  const d=equipment[idx],title=item=>t(item[1],item[2])
  skip.setAttribute('aria-label',t('Ir a maquinaria','See machinery'))
@@ -162,7 +154,7 @@ function start(){
  park.onpointerup=e=>{if(drag!==null&&Math.abs(e.clientX-drag)>36)select(idx+Math.sign(drag-e.clientX));drag=null}
  park.onpointercancel=()=>drag=null
  addEventListener('scroll',request,{passive:true});addEventListener('resize',request)
- new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ new MutationObserver(()=>requestAnimationFrame(()=>{labels();about()})).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  // Keep the documentary originals in galleries and use restored backgrounds in decorative placements only.
  function backgrounds(){
  for(const [selector,key] of [
@@ -181,7 +173,7 @@ function start(){
  const gallery=$('#proyectos')
  function originals(){gallery.querySelectorAll('img[src*="/t/"]').forEach(img=>img.src=img.getAttribute('src').replace('/t/','/'))}
  new MutationObserver(originals).observe(gallery,{childList:true,subtree:true})
- originals();select(0);update()
+ about();originals();select(0);update()
 }
 const observe=new MutationObserver(start)
 observe.observe(document.documentElement,{subtree:true,childList:true});start()
