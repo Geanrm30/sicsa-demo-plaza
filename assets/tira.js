@@ -16,7 +16,7 @@
     fotos.concat(fotos).forEach(function (f,i) {
 
       var img = document.createElement("img");
-      img.src = "./assets/" + f[0] + ".webp";
+      img.src = "./assets/t/" + f[0] + ".webp";
       img.alt = f[1];
       if(i>=fotos.length) img.alt="";
       img.loading="lazy";
@@ -71,7 +71,7 @@
       let dt=Math.min(55,now-last);last=now
       const middle=tira.children[Math.floor(tira.children.length/2)]
       let width=middle?middle.offsetLeft-tira.children[0].offsetLeft:0
-      if(width>0&&!activo&&!raf&&!down&&now>=resume){
+      if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&width>0&&!activo&&!raf&&!down&&now>=resume){
         if(Math.abs(tira.scrollLeft-position)>1)position=tira.scrollLeft
         position=(position+dt*.043)%width
         tira.scrollLeft=position
@@ -97,8 +97,3 @@
   new MutationObserver(montar).observe(document.documentElement, { childList: true, subtree: true });
   montar();
 })();
-;(function(){
-  const script=document.createElement('script')
-  script.src='./assets/recorrido.js'
-  document.head.append(script)
-})()
