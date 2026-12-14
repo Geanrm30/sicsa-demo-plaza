@@ -74,11 +74,6 @@ body{background:#16171a}
 @media(max-height:740px) and (orientation:portrait){.baytop{height:11%}.turntable,.adj{top:30%}.detail .turntable{top:25%;width:41svh}.detail .baycopy{top:41%}.baycopy{top:51%}.chooser{bottom:78px}.moreinfo a{padding:5px 10px;margin-top:6px}.detail h1{font-size:8vw}.moreinfo p{font-size:12px}}
 @media(max-height:700px) and (orientation:landscape){.baytop{height:12%}.turntable,.adj{top:30%;width:52svh}.adj{width:33svh}.baycopy{top:48%}.baycopy h1{font-size:6svh;margin:4px 0}.baycopy .mini{font-size:10px}.chooser{bottom:78px}.choice{width:min(7vw,9svh)}.dir{width:34px;height:34px}.detail .baycopy{top:36%}.moreinfo p{font-size:14px}.moreinfo a{padding:6px 11px;margin-top:7px}.detail .turntable{top:35%;width:70svh}}
 @media(max-height:500px) and (orientation:landscape){.chooser{bottom:67px}.baytop{visibility:hidden}.turntable,.adj{top:21%}.baycopy{top:40%}.baycopy .mini{display:none}.baycopy h1{margin:0}.baycopy .inspect{font-size:12px}.detail .baycopy{top:31%}.detail .turntable{top:30%}.moreinfo p{font-size:12px}}
-#inicio.fleet{position:absolute;top:0;left:0;height:1px;width:1px;overflow:hidden;pointer-events:none}
-#inicio.fleet>.yard{display:none}
-#tonalli>.sticky>div,#tonalli>.sticky>p{display:none}
-#tonalli{height:410svh!important}
-#tonalli canvas,#tonalli>.sticky>img{filter:contrast(1.04) saturate(1.035)}
 
 #servicios img{filter:none!important;transition:opacity .5s ease,transform .85s var(--slide)}
 #servicios img[src$="tierra-1.webp"]{object-position:62% 54%}
@@ -88,7 +83,6 @@ body{background:#16171a}
 img[src$="asfalto-1.webp"][class*="1.18"]{scale:1!important;object-position:50% 77%}
 footer img[src$="deporte-5.webp"]{object-position:50% 53%}
 .machine-art img{display:block;width:100%;height:100%;object-fit:contain}
-#tonalli .opening{position:absolute;inset:0;padding:clamp(16px,3svh,36px) 5.5% 9svh;background:linear-gradient(90deg,#10131bec,#10131b99 39%,transparent 88%),linear-gradient(#11162194,transparent 35%);color:white;display:flex;flex-direction:column;justify-content:space-between}
 .opening .yardnav{margin:0;width:100%;display:flex;align-items:center;gap:clamp(42px,7vw,120px);padding-right:110px}
 .opening .yardnav img{width:clamp(95px,9.5vw,150px);border-radius:6px}
 .opening nav,.opening .yardlinks{display:flex;align-items:center;gap:clamp(20px,3vw,60px)}
@@ -105,7 +99,6 @@ footer img[src$="deporte-5.webp"]{object-position:50% 53%}
 .opening .yardlinks .ybtn:hover{background:#ffd336}
 .atOpening :is(nav,div,header).fixed:has(a[href="#inicio"]){visibility:hidden}
 img.official{border-radius:3px}
-#tonalli .downlink{z-index:2}
 #servicios>.sticky{padding-bottom:clamp(28px,4vh,50px)}
 #servicios+section{padding:0 0 clamp(36px,4vw,64px)}
 #servicios+section>.wrap{padding-top:clamp(23px,2.2vw,40px);row-gap:22px}
@@ -124,10 +117,8 @@ img.official{border-radius:3px}
 .opening .yardlinks{gap:14px}
 .opening .yardlinks a{font-size:clamp(11px,3.25vw,15px);gap:5px}
 .opening .yardlinks .ybtn{padding:14px 12px}
-#tonalli .downlink{bottom:12%}
 }
 @media(max-height:580px){
-#tonalli .opening{padding:12px 5% 14px}
 .opening .yardnav{flex-direction:row;align-items:center;padding-right:96px;gap:22px}
 .opening .yardnav img{width:65px}
 .opening nav a{font-size:12px}
@@ -213,7 +204,6 @@ img.official{border-radius:3px}
 
 /* Match the window of the initial wordmark to the first aerial frame. */
 img[src$="asfalto-1.webp"][class*="1.18"]{object-position:center}
-.opening .yardcopy{animation:welcome .8s 2.45s var(--slide) backwards}
 @keyframes welcome{from{opacity:0;translate:0 18px}}
 #servicios img{scale:1.09;translate:0 var(--drift,0%);will-change:translate}
 #empresa figure{position:relative}
@@ -230,3 +220,64 @@ img[src$="asfalto-1.webp"][class*="1.18"]{object-position:center}
  #contacto #h-cont{min-height:22vw}
 }
 .quoteVisual[hidden]{display:none}
+
+/* Portada de maquinaria */
+.yard{
+ position:relative;isolation:isolate;overflow:hidden;color:white;
+ display:flex;flex-direction:column;min-height:100svh;
+ background:linear-gradient(105deg,#10121bfa,#181c2bcc 58%,#14151b99),url(./asfalto-1.webp) center/cover;
+}
+.yard .wrap{padding-inline:5.5%}
+.yard .yardnav{padding-block:2svh}
+.slant{position:absolute;z-index:-1;inset:0 -45% 0 87%;transform:skewX(-24deg);background:linear-gradient(145deg,#ffc916,#ef9600);border-left:5px solid #191a21;box-shadow:-2px 0 #ffca42,-7px 0 #171922}
+.yardmid{display:flex;align-items:center;flex:1;position:relative;padding-block:3svh}
+.yardcopy{width:53%}
+.machine{position:absolute;right:-3%;width:51%;bottom:4%;aspect-ratio:1.5;touch-action:pan-y;cursor:grab}
+.vehicle,.baseShadow{position:absolute;inset:0}
+.baseShadow{top:89%;background:radial-gradient(ellipse,#08091388,transparent 69%)}
+.vehicle{opacity:0;transform:translateX(12%);transition:opacity 180ms,transform 290ms var(--slide)}
+.vehicle.past{transform:translateX(-12%)}
+.vehicle.present{opacity:1;transform:none}
+.vehicle img{width:100%;user-select:none}
+.yardfoot,.fbuttons,.down,.view3,.fstep{display:flex;align-items:center;gap:12px}
+.yardfoot{position:relative;background:#131521f7;border-top:1px solid #ffffff29;min-height:13svh;padding-block:18px;gap:2vw}
+.yardfoot .down{margin-right:auto}
+.down svg,.fbuttons svg{width:20px}
+.down svg,.fleetname .mini{color:#ffca38}
+.yardfoot .mini,.yardfoot .down{font-size:clamp(10px,.85vw,14px)}
+.fleetname{min-width:17vw}
+.fleetname strong{font-size:clamp(18px,1.8vw,32px);letter-spacing:-.035em}
+.view3,.fbuttons button{border:1px solid #ffffff55;border-radius:8px;min-height:44px;padding:0 14px;font-weight:600;font-size:14px;cursor:pointer}
+.fbuttons button{border-radius:50%;width:44px;display:grid;place-content:center}
+.fstep{font:12px monospace}
+.fstep i{width:6vw;background:#ffffff40}
+.fstep b{display:block;height:2px;background:var(--y);width:33.33%;transform:translateX(calc(var(--step)*100%));transition:transform 220ms var(--slide)}
+.yard :is(a,button){transition:transform 150ms var(--slide),color 150ms,background-color 150ms}
+.yard :is(a,button):active{transform:scale(.97)}
+@media(hover:hover){.yardfoot button:hover{background:#ffffff20}}
+.models{margin:auto;width:min(92vw,850px);padding:26px;border-radius:16px;background:#20222b;color:white;text-align:center}
+.models::backdrop{background:#080910cc}
+.models .dismiss{position:absolute;right:8px;top:8px;width:44px;height:44px;font-size:26px}
+.models .vport{height:min(48svh,430px)}
+.models button{padding:10px;cursor:pointer}
+.models [aria-pressed=true]{color:var(--y)}
+@media(max-width:850px){
+ .yard .yardnav{gap:8px;flex-direction:column;align-items:start;padding-right:5.5%}
+ .yardnav nav a{display:grid;align-items:center;min-height:38px}
+ .yardmid{flex-direction:column;justify-content:space-evenly;padding-block:1svh}
+ .yardcopy{width:100%;margin:0!important}
+ .yard h1{margin:1.8svh 0;font-size:min(13vw,8svh)}
+ .yard p{margin-bottom:2svh;max-width:38ch}
+ .machine{position:relative;width:min(90%,49svh);right:auto;bottom:auto;align-self:end}
+ .slant{inset:48% -80% -20% 78%;clip-path:polygon(0 25%,100% 0,100% 100%,0 100%)}
+ .yardfoot{display:grid;grid-template-columns:1fr auto;gap:12px;padding-block:14px}
+ .yardfoot .down{display:none}
+ .fbuttons{grid-area:1/2}
+ .view3{width:max-content;font-size:12px}
+ .fstep{justify-content:center}
+ .fstep i{width:42px}
+}
+@media(prefers-reduced-motion:reduce){.yard *{transition:none!important;animation:none!important}}
+.atOpening a.fixed[href^="https://wa.me/"]{visibility:hidden}
+@media(min-width:851px){.machine{max-width:90svh}}
+@media(max-width:370px){.yard .yardlinks{gap:9px}.yard .yardlinks .ybtn{padding-inline:8px}.yard .yardlinks svg{width:15px}}

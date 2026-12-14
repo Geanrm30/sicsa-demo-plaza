@@ -14,63 +14,8 @@ const equipment=[
 const $=s=>document.querySelector(s),clamp=n=>Math.max(0,Math.min(n,1))
 const t=(a,b)=>document.documentElement.lang==='en'?b:a
 const arrow=a=>'<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate('+a+' 12 12)" d="M3 12h17m-7-7 7 7-7 7"/></svg>'
-const mark='./assets/logo-claro.webp'
 const art=([id])=>`<span class="machine-art"><img draggable="false" alt="" width="1536" height="1024" src="./assets/${id}.webp"></span>`
 
-function plazaView(plaza){
- const sticky=plaza.firstElementChild
- const cover=document.createElement('article')
- cover.className='opening'
- sticky.append(cover)
- function translate(){
- const header=$('.yardnav').cloneNode(true),copy=$('.yardcopy').cloneNode(true)
- header.querySelector('img').src=mark
- const first=header.querySelector('a')
- first.onclick=e=>{e.preventDefault();scrollTo({top:scrollY+plaza.getBoundingClientRect().top+innerHeight*.62,behavior:'smooth'})}
- header.querySelector('nav').setAttribute('aria-label',t('Secciones','Sections'))
- cover.replaceChildren(header,copy)
- }
- translate()
- new MutationObserver(()=>requestAnimationFrame(translate)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
- const dock=$('a[href="#inicio"] img')
- if(dock){dock.src=mark;dock.classList.add('official')}
- // Keep the existing scrubber, including its preloader and bidirectional easing.
- // On this canvas only, select the nearer frame instead of double exposing it.
- const canvas=sticky.querySelector('canvas'),ctx=canvas.getContext('2d')
- const draw=ctx.drawImage.bind(ctx)
- let timer,last,sharp
- function refine(src){
- const hd=new Image()
- hd.decoding='async'
- hd.onload=()=>{
- if(last!==src)return
- sharp=hd
- const scale=Math.max(canvas.width/hd.width,canvas.height/hd.height)
- const w=hd.width*scale,h=hd.height*scale
- draw(hd,(canvas.width-w)/2,(canvas.height-h)/2,w,h)
- }
- hd.src=src.replace('/seqm/','/seq/')
- }
- ctx.drawImage=function(frame,...args){
- if(this.globalAlpha<.5)return
- this.globalAlpha=1
- if(last!==frame.src){
- last=frame.src;sharp=null;clearTimeout(timer)
- if(last.includes('/seqm/'))timer=setTimeout(refine,125,last)
- }
- draw(sharp||frame,...args)
- }
- function update(){
- const distance=-plaza.getBoundingClientRect().top
- const opacity=1-clamp((distance/innerHeight-.03)/.55)
- cover.style.opacity=opacity
- cover.inert=opacity<.25
- document.body.classList.toggle('atOpening',opacity>.25)
- }
- addEventListener('scroll',update,{passive:true})
- addEventListener('resize',update)
- update()
-}
 // The PDFs retain their permanent URLs. Remove all entry points from the UI,
 // including navigation rendered on demand and localized FAQ content.
 function unlist(){
@@ -203,15 +148,14 @@ function depth(){
 }
 
 function start(){
- const plaza=$('#tonalli')
- if(!plaza)return
+ const hero=$("#inicio")
+ if(!hero)return
  observe.disconnect()
  unlist()
  new MutationObserver(unlist).observe(document.body,{subtree:true,childList:true,characterData:true})
  preview()
  crossings()
  depth()
- plazaView(plaza)
  const slot=document.createElement('section')
  slot.id='maquinaria';slot.className='showcase'
  slot.innerHTML=`<div class="bay">
@@ -224,11 +168,8 @@ function start(){
  </div></div><div class="chooser"><button class="dir prev">${arrow(180)}</button>
  <div class="thumbs">${equipment.map(d=>'<button class="choice">'+art(d)+'</button>').join('')}</div>
  <button class="dir next">${arrow(0)}</button></div></div>`
- plaza.after(slot)
- const skip=document.createElement('button')
- skip.type='button';skip.className='downlink';skip.innerHTML=arrow(90)
- plaza.firstElementChild.append(skip)
- skip.onclick=()=>scrollTo({top:scrollY+slot.getBoundingClientRect().top,behavior:'instant'})
+ hero.after(slot)
+ new IntersectionObserver(([entry])=>document.body.classList.toggle("atOpening",entry.intersectionRatio>.3),{threshold:[0,.3]}).observe(hero)
  const n=equipment.length,choices=[...slot.querySelectorAll('.choice')]
  let idx=0,drag=null
  const refreshQuote=quotePreview(()=>idx)
@@ -238,7 +179,6 @@ function start(){
  }
  function labels(){
  const d=equipment[idx],title=item=>t(item[1],item[2])
- skip.setAttribute('aria-label',t('Ir a maquinaria','See machinery'))
  slot.dataset.label=$('.baytop span').textContent=t('Maquinaria','Machinery')
  $('.baytop .counter').textContent=String(idx+1).padStart(2,'0')+' — '+n
  $('.baycopy .mini').textContent=t(d[3],d[4])

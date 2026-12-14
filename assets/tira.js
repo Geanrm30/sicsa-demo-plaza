@@ -86,8 +86,6 @@
 
   var tira = null;
   function montar() {
-    var intro = document.querySelector('img[src$="asfalto-1.webp"][class*="1.18"]:not([srcset])');
-    if (intro) intro.srcset = "./assets/seq/f000.webp";
     var seccion = document.getElementById("obras");
     if (!seccion) return;
     var perfil = document.querySelector("#perfil[data-label]");
