@@ -138,3 +138,40 @@ img.official{border-radius:3px}
 }
 .opening .yardnav{padding-left:0;margin-inline:0;max-width:none}
 @media(max-width:850px){.opening{background-color:#11141b25}.opening nav a{text-shadow:0 1px 5px #111}}
+
+#perfil,a[href="#perfil"],li:has(>a[href="#perfil"]),li[hidden],a[hidden]{display:none!important}
+.opening .yardnav img,img.official{background:transparent;border-radius:0;object-fit:contain}
+.methodGrid figure{aspect-ratio:auto}
+.methodGrid img,#proyectos li img{object-fit:contain;transform:none!important;scale:1!important}
+.methodGrid img{height:auto;animation:rise .5s var(--slide)}
+.chooser{width:min(95%,1450px);justify-content:center}
+.thumbs{display:flex;position:relative;gap:1vw;overflow:auto;scrollbar-width:none;padding-top:5px}
+.thumbs .choice,.chooser .dir{flex:none}
+.before{left:calc(14% - var(--side)*17%)}
+.after{left:calc(86% + var(--side)*17%)}
+.adj{width:min(25vw,40svh)}
+.inlineWorks{display:none}
+@media(max-width:1000px),(pointer:coarse){
+ #obras .wrap>div:not(.inlineWorks):not(:has(#h-obras)),#h-obras+p{display:none!important}
+ #obras .wrap>div:has(#h-obras){margin-bottom:20px}
+ .inlineWorks{display:block}
+ .categories,.tools{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .categories button{font-weight:600;font-size:clamp(11px,3.2vw,17px);padding:12px 0;border-bottom:3px solid transparent;color:#ccc}
+ .categories button[aria-pressed=true]{border-color:var(--y);color:white}
+ .viewer img{background:#101114;width:100%;height:min(69vw,50svh);object-fit:contain;touch-action:pan-y pinch-zoom;margin:12px auto;border-radius:8px}
+ .tools{justify-content:start;gap:12px}
+ .tools button{border:1px solid #ffffff45;border-radius:30px;min-width:44px;height:44px;display:grid;place-items:center}
+ .tools span{font:13px var(--font-mono)}
+ .tools .expand{display:flex;gap:6px;margin-left:auto;background:var(--y);color:#141414;padding-inline:17px;font-weight:600}
+}
+.inlineWorks dialog{background:#101114;color:white;position:fixed;inset:0;max-width:100%;width:100%;height:100dvh;max-height:none;padding:12px;border:0}
+.inlineWorks dialog::backdrop{background:#101114}
+.inlineWorks dialog img{width:100%;height:calc(100dvh - 106px);object-fit:contain}
+body:has(.inlineWorks dialog[open]){overflow:hidden}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ .adj{display:none}
+ .thumbs{gap:2vw;width:73vw}
+ .thumbs .choice{width:13vw}
+ .detail h1,.baycopy h1{font-size:min(8vw,5svh);text-wrap:balance}
+ .detail .turntable{width:min(74vw,48svh)}
+}

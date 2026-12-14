@@ -6,12 +6,15 @@ const equipment=[
  ['retro','Retroexcavadora','Backhoe loader','Excavación','Excavation','Abre zanjas con el brazo trasero y carga material con la pala frontal.','Digs trenches with the backhoe and moves material with the front bucket.','tierra-9',2,'#fc944a'],
  ['pavimentadora','Pavimentadora','Asphalt paver','Pavimentación','Asphalt paving','Recibe la mezcla del volquete y la extiende en una capa uniforme antes de la compactación.','Receives hot mix from the truck and spreads an even layer before rolling.','asfalto-7',0,'#ffd33b'],
  ['finisher','Finisher','Wheel paver','Pavimentadora de asfalto','Asphalt paving','La regla trasera distribuye y nivela la mezcla asfáltica antes del paso de los rodillos.','The rear screed levels the asphalt mix before the rollers pass over it.','asfalto-5',0,'#ffba26'],
- ['rodillo','Rodillo tándem','Tandem roller','Compactación','Compaction','Sus dos tambores compactan la mezcla y dejan una superficie de rodadura uniforme.','Two steel drums compact the mix and smooth the road surface.','asfalto-3',0,'#efd298']
+ ['rodillo','Rodillo tándem','Tandem roller','Compactación','Compaction','Sus dos tambores compactan la mezcla y dejan una superficie de rodadura uniforme.','Two steel drums compact the mix and smooth the road surface.','asfalto-3',0,'#efd298'],
+ ['asfaltadora','Asfaltadora','Wheeled paver','Extendido de mezcla','Asphalt placement','La tolva recibe la mezcla y la regla la extiende al espesor previsto.','The hopper receives the mix and the screed spreads it to the required thickness.','asfalto-9',0,'#ffc334'],
+ ['liso','Rodillo vibratorio','Vibratory roller','Compactación inicial','Initial rolling','La vibración de los tambores de acero ayuda a compactar la mezcla recién colocada.','Vibrating steel drums compact the freshly placed mix.','asfalto-3',0,'#ff8464'],
+ ['neumatico','Compactador neumático','Pneumatic roller','Compactación intermedia','Intermediate rolling','Los neumáticos distribuyen la presión sobre el asfalto y ayudan a cerrar los vacíos de la mezcla.','Rubber tires distribute pressure across the asphalt and help reduce air voids in the mix.','asfalto-10',0,'#ffc534']
 ]
 const $=s=>document.querySelector(s),clamp=n=>Math.max(0,Math.min(n,1))
 const t=(a,b)=>document.documentElement.lang==='en'?b:a
 const arrow=a=>'<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate('+a+' 12 12)" d="M3 12h17m-7-7 7 7-7 7"/></svg>'
-const mark='./assets/sicsa-oficial.webp'
+const mark='./assets/logo-claro.webp'
 const art=([id])=>`<span class="machine-art"><img draggable="false" alt="" width="1536" height="1024" src="./assets/${id}.webp"></span>`
 
 function plazaView(plaza){
@@ -23,8 +26,7 @@ function plazaView(plaza){
  const header=$('.yardnav').cloneNode(true),copy=$('.yardcopy').cloneNode(true)
  header.querySelector('img').src=mark
  const first=header.querySelector('a')
- first.href='#maquinaria'
- first.textContent=t('Maquinaria','Machinery')
+ first.onclick=e=>{e.preventDefault();scrollTo({top:scrollY+plaza.getBoundingClientRect().top+innerHeight*.62,behavior:'smooth'})}
  header.querySelector('nav').setAttribute('aria-label',t('Secciones','Sections'))
  cover.replaceChildren(header,copy)
  }
@@ -69,10 +71,91 @@ function plazaView(plaza){
  addEventListener('resize',update)
  update()
 }
+// The PDFs retain their permanent URLs. Remove all entry points from the UI,
+// including navigation rendered on demand and localized FAQ content.
+function unlist(){
+ const profile=$('#perfil')
+ if(profile){
+  profile.inert=true
+  profile.removeAttribute('data-label')
+ }
+ document.querySelectorAll('a[href="#perfil"],a[href*="Perfil-SICSA"]').forEach(a=>{
+  const el=a.closest('li')||a
+  el.hidden=true
+  a.removeAttribute('href')
+ })
+ document.querySelectorAll('#preguntas p').forEach(p=>{
+  if(/perfil de la empresa|company profile/i.test(p.textContent))
+   p.textContent=t('En Proyectos puedes ver fotos de nuestras obras por categoría.','Visit Projects to browse our work by category.')
+ })
+}
+function preview(){
+ const parent=$('#obras .wrap')
+ const groups=[['asfalto',12,'Asfalto','Asphalt'],['concreto',7,'Concreto','Concrete'],['plazas',7,'Plazas','Retail'],['deporte',9,'Deporte','Sports'],['tierra',9,'Tierra','Earthworks']]
+ const view=document.createElement('div')
+ view.className='inlineWorks'
+ view.innerHTML='<div class="categories"></div><div class="viewer"><img loading="lazy" alt=""><div class="tools"><button>'+arrow(180)+'</button><span aria-live="polite"></span><button>'+arrow(0)+'</button><button class="expand"></button></div></div><dialog></dialog>'
+ parent.insertBefore(view,parent.lastElementChild)
+ const cats=view.firstChild,panel=view.querySelector('.viewer'),photo=panel.firstChild,dialog=view.lastChild
+ const [back,next,zoom]=panel.querySelectorAll('button')
+ let group=0,index=0,touch
+ function show(i){
+  const [key,count,es,en]=groups[group]
+  index=(i+count)%count
+  photo.src='./assets/'+key+'-'+(index+1)+'.webp'
+  photo.alt=t(es,en)+' · '+(index+1)
+  panel.querySelector('span').textContent=(index+1)+' / '+count
+  Array.from(cats.children).forEach((b,k)=>b.setAttribute('aria-pressed',k===group))
+ }
+ function translate(){
+  cats.replaceChildren()
+  groups.forEach(([,n,es,en],k)=>{
+   const b=document.createElement('button')
+   b.textContent=t(es,en)
+   b.onclick=()=>{group=k;show(0)}
+   cats.append(b)
+  })
+  back.setAttribute('aria-label',t('Foto anterior','Previous photo'))
+  next.setAttribute('aria-label',t('Siguiente foto','Next photo'))
+  zoom.innerHTML=t('Ampliar','Enlarge')+arrow(-45)
+  dialog.setAttribute('aria-label',t('Galería','Gallery'))
+  show(index)
+ }
+ back.onclick=()=>show(index-1)
+ next.onclick=()=>show(index+1)
+ photo.ontouchstart=e=>{touch=e.touches[0]}
+ photo.ontouchend=e=>{
+  if(!touch)return
+  const dx=touch.clientX-e.changedTouches[0].clientX
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(touch.clientY-e.changedTouches[0].clientY))show(index+Math.sign(dx))
+  touch=null
+ }
+ view.onkeydown=e=>{if(e.key==='ArrowLeft')back.click();if(e.key==='ArrowRight')next.click()}
+ zoom.onclick=()=>{
+  if(dialog.open)return dialog.close()
+  view.style.minHeight=view.offsetHeight+'px'
+  dialog.append(panel)
+  zoom.textContent=t('Cerrar ×','Close ×')
+  dialog.showModal()
+  zoom.focus()
+ }
+ dialog.onclose=()=>{
+  view.insertBefore(panel,dialog)
+  view.style.minHeight=''
+  zoom.innerHTML=t('Ampliar','Enlarge')+arrow(-45)
+  zoom.focus({preventScroll:true})
+ }
+ translate()
+ new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+}
+
 function start(){
  const plaza=$('#tonalli')
  if(!plaza)return
  observe.disconnect()
+ unlist()
+ new MutationObserver(unlist).observe(document.body,{subtree:true,childList:true,characterData:true})
+ preview()
  plazaView(plaza)
  const slot=document.createElement('section')
  slot.id='maquinaria';slot.className='showcase'
@@ -84,7 +167,7 @@ function start(){
  <div class="baycopy" aria-live="polite"><div><div class="mini"></div><h1></h1>
  <button class="inspect"></button><div class="moreinfo"><p></p><a href="#cotizar"></a></div>
  </div></div><div class="chooser"><button class="dir prev">${arrow(180)}</button>
- ${equipment.map(d=>'<button class="choice">'+art(d)+'</button>').join('')}
+ <div class="thumbs">${equipment.map(d=>'<button class="choice">'+art(d)+'</button>').join('')}</div>
  <button class="dir next">${arrow(0)}</button></div><div class="meter"></div></div>`
  plaza.after(slot)
  const skip=document.createElement('button')
@@ -101,7 +184,7 @@ function start(){
  const d=equipment[idx],title=item=>t(item[1],item[2])
  skip.setAttribute('aria-label',t('Ir a maquinaria','See machinery'))
  slot.dataset.label=$('.baytop span').textContent=t('Maquinaria','Machinery')
- $('.baytop .counter').textContent='0'+(idx+1)+' — 0'+n
+ $('.baytop .counter').textContent=String(idx+1).padStart(2,'0')+' — '+n
  $('.baycopy .mini').textContent=t(d[3],d[4])
  $('.baycopy h1').textContent=title(d)
  $('.inspect').innerHTML=t('Ver en obra','See in action')+arrow(90)
@@ -113,12 +196,16 @@ function start(){
  button.setAttribute('aria-pressed',String(k===idx))
  button.setAttribute('aria-label',t('Elegir ','Choose ')+title(equipment[k]))
  })
+ const strip=$('.thumbs'),button=choices[idx]
+ strip.scrollLeft=button.offsetLeft+(button.offsetWidth-strip.clientWidth)/2
  for(const sign of [-1,1]){
  const btn=$(sign<0?'.adj.before':'.adj.after'),data=equipment[(idx+n+sign)%n]
  btn.setAttribute('aria-label',title(data));btn.innerHTML=art(data)
  }
  }
- function select(value){
+ let manual=false
+ function select(value,automatic=false){
+ if(!automatic)manual=true
  idx=(value+n)%n
  const d=equipment[idx]
  slot.style.setProperty('--gold',d[9])
@@ -133,6 +220,12 @@ function start(){
  raf=0
  const r=slot.getBoundingClientRect(),p=clamp(-r.top/(r.height-bay.offsetHeight))
 
+ if(!manual){
+ const auto=p<.29?0:p<.53?7:p<.76?8:9
+ if(auto!==idx)select(auto,true)
+ }
+ const approach=clamp(r.top/innerHeight)
+ $('.turntable').style.translate=(approach*85)+'% 0'
  const ease=(a,b)=>{let v=clamp((p-a)/(b-a));return v*v*(3-2*v)}
  const enter=ease(.055,.32),finish=ease(.63,.99)
  const sweep=Math.sin(Math.PI*ease(.12,.95))
@@ -140,7 +233,7 @@ function start(){
  slot.classList.toggle('detail',p>.19);slot.classList.toggle('arrived',p>.82)
  }
  function request(){if(!raf)raf=requestAnimationFrame(update)}
- $('.inspect').onclick=()=>scrollTo({top:scrollY+slot.getBoundingClientRect().top+(slot.offsetHeight-bay.offsetHeight)*.52,behavior:'smooth'})
+ $('.inspect').onclick=()=>{manual=true;scrollTo({top:scrollY+slot.getBoundingClientRect().top+(slot.offsetHeight-bay.offsetHeight)*.52,behavior:'smooth'})}
  $('.moreinfo a').onclick=()=>{
  const btn=document.querySelectorAll('.picks button')[equipment[idx][8]]
  if(btn?.getAttribute('aria-pressed')==='false')btn.click()
@@ -173,7 +266,8 @@ function start(){
  const gallery=$('#proyectos')
  function originals(){gallery.querySelectorAll('img[src*="/t/"]').forEach(img=>img.src=img.getAttribute('src').replace('/t/','/'))}
  new MutationObserver(originals).observe(gallery,{childList:true,subtree:true})
- about();originals();select(0);update()
+ about();originals();select(0,true);update()
+ dispatchEvent(new Event("scroll"))
 }
 const observe=new MutationObserver(start)
 observe.observe(document.documentElement,{subtree:true,childList:true});start()

@@ -20,6 +20,7 @@
       img.alt = f[1];
       if(i>=fotos.length) img.alt="";
       img.loading="lazy";
+      img.width=[1600,1696,1600,1500,1600,1696,1696,1500,1600,1440,1280,1500][i%fotos.length]; img.height=[1200,956,1066,1125,1200,956,956,843,1200,960,720,1125][i%fotos.length];
       img.decoding = "async";
       img.draggable = false;
       img.addEventListener("error", function () { img.remove(); });
@@ -87,6 +88,8 @@
   function montar() {
     var seccion = document.getElementById("obras");
     if (!seccion) return;
+    var perfil = document.querySelector("#perfil[data-label]");
+    if (perfil) perfil.removeAttribute("data-label");
     if (!tira) tira = crear();
     if (tira.nextSibling !== seccion) seccion.parentNode.insertBefore(tira, seccion);
   }
