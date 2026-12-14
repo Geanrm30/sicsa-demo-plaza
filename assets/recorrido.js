@@ -183,7 +183,7 @@ function start(){
  const n=equipment.length,wrap=i=>(i%n+n)%n
  slot.innerHTML=`<div class="fleetPin">
   <div class="fleetWash"></div><img class="fleetPhoto" alt=""><div class="fleetRings"></div>
-  <div class="fleetTop"><div class="mini"><em></em><span></span></div><button type="button"></button></div>
+  <div class="fleetTop"><div class="mini"><em></em><span></span></div></div>
   <div class="fleetArc">${equipment.map(d=>'<button type="button" class="fleetRig">'+art(d,true)+'<span class="fleetBack"></span></button>').join('')}</div>
   <span class="fleetNumber" aria-hidden="true"></span>
   <div class="fleetTitle" aria-live="polite"><small></small><h2></h2></div>
@@ -199,9 +199,9 @@ function start(){
  const pin=slot.firstElementChild,find=s=>slot.querySelector(s)
  const rigs=Array.from(slot.querySelectorAll('.fleetRig'))
  const steps=Array.from(slot.querySelectorAll('.fleetSteps button'))
- const arc=find('.fleetArc'),wash=find('.fleetWash'),pause=find('.fleetTop button')
+ const arc=find('.fleetArc'),wash=find('.fleetWash')
  const name=d=>t(d[1],d[2])
- let idx=3,position=idx,target=idx,step=0,visible=false,autoplay=!reduced.matches
+ let idx=3,position=idx,target=idx,step=0,visible=false
  let inView=false,raf=0,tween=null,drag=null,timer,paint
  const refreshQuote=quotePreview(()=>idx)
  function schedule(){
@@ -209,7 +209,7 @@ function start(){
  }
  function restart(){
   clearTimeout(timer)
-  if(visible&&inView&&autoplay&&!step&&!drag&&!document.hidden&&!slot.contains(document.activeElement)){
+  if(visible&&inView&&!step&&!drag&&!document.hidden){
    timer=setTimeout(()=>choose(target+1),3200)
   }
  }
@@ -225,8 +225,6 @@ function start(){
   slot.style.setProperty('--gold',d[9])
   slot.setAttribute('aria-label',titles[0])
   find('.fleetTop span').textContent='SICSA  /  '+titles[0]
-  pause.textContent=autoplay?t('Ⅱ Pausar','Ⅱ Pause'):t('▷ Automático','▷ Autoplay')
-  pause.setAttribute('aria-pressed',autoplay)
   find('.fleetTitle small').textContent=t(d[3],d[4])
   find('.fleetTitle h2').textContent=name(d)
   find('.fleetNumber').textContent=String(idx+1).padStart(2,'0')
@@ -333,10 +331,7 @@ function start(){
  addEventListener('scroll',read,{passive:true})
  addEventListener('resize',read)
  document.addEventListener('visibilitychange',restart)
- slot.addEventListener('focusin',restart)
- slot.addEventListener('focusout',()=>queueMicrotask(restart))
- reduced.addEventListener('change',()=>{autoplay=!reduced.matches;labels();restart();read()})
- pause.onclick=()=>{autoplay=!autoplay;labels();pause.blur();restart()}
+ reduced.addEventListener('change',()=>{labels();restart();read()})
  find('.fleetPrev').onclick=()=>choose(target-1)
  find('.fleetNext').onclick=()=>choose(target+1)
  find('.fleetExplore').onclick=()=>jump(step?0:1)
