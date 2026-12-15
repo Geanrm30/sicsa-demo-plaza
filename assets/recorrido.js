@@ -592,7 +592,7 @@ function start(){
    b.setAttribute('aria-label',name(equipment[i]))
    b.setAttribute('aria-pressed',i===idx)
    b.tabIndex=i===idx&&!step?0:-1
-   b.querySelector('.fleetBack').textContent='SICSA   /   '+titles[2]+'  0'+(i+1)+'\n\n'+t(equipment[i][3],equipment[i][4])+'\n'+t(...uses[equipment[i][0]])
+   b.querySelector('.fleetBack').textContent='SICSA  '+String(i+1).padStart(2,'0')+'\n\n'+t(equipment[i][3],equipment[i][4])+'\n'+t(...uses[equipment[i][0]])
   })
  }
  function choose(value){
