@@ -274,12 +274,65 @@ function serviciosInmersivos(){
  paint()
 }
 
+function cotizador(){
+ const form=$('#cotizar form'),msg=$('#cot-msg')
+ if(!form||!msg)return
+ const style=new CSSStyleSheet()
+ style.replaceSync(`
+ #cotizar .quoteGrid{align-items:start;gap:clamp(22px,4vw,72px)}
+ #cotizar .picks button{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(86px,8vw,145px);padding:13px;align-items:flex-end;border-radius:12px;background:#121316;color:white;font-size:clamp(14px,1.24vw,23px);font-weight:650}
+ #cotizar .picks img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s}
+ #cotizar .picks button:hover img{transform:scale(1.07)}
+ #cotizar .picks button:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#050608ee,transparent 120%);z-index:-1}
+ #cotizar .picks button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffc326;color:#ffc326}
+ #cotizar .picks b{position:absolute;right:9px;top:9px;background:#111b;border:1px solid #fff7;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;margin:0}
+ #cotizar .picks button[aria-pressed=true] b{background:#ffc326;color:#111;border:none}
+ #cotizar .dims{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+ #cotizar .dims>*{min-width:0}
+ #cotizar .dims output{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#ffc326;font-size:15px;padding:13px;background:#ffc3260c;border-radius:8px}
+ #cotizar .dims strong{font-size:20px;overflow-wrap:anywhere}
+ #cotizar .dims input{min-width:0}
+ @media(max-width:620px){#cotizar .picks button{padding:9px;min-height:108px}#cotizar .picks button span{overflow-wrap:anywhere}}
+ @media(prefers-reduced-motion:reduce){#cotizar .picks img{transition:none}}`)
+ document.adoptedStyleSheets=[...document.adoptedStyleSheets,style]
+ const panel=document.createElement('div')
+ panel.className='dims'
+ panel.innerHTML='<label><span></span><input type="number" step="any" min="0.001" max="1000000" inputmode="decimal" placeholder="100"></label><label><span></span><input type="number" step="any" min="0.001" max="1000000" inputmode="decimal" placeholder="6"></label><output aria-live="polite"><span></span><strong></strong></output>'
+ msg.closest('label').before(panel)
+ const [a,b]=panel.querySelectorAll('input')
+ let line=''
+ function update(){
+  const labels=[t('Largo (m)','Length (m)'),t('Ancho (m)','Width (m)'),t('Área aproximada','Approximate area')]
+  panel.querySelectorAll('span').forEach((s,i)=>s.textContent=labels[i])
+  const valid=a.validity.valid&&b.validity.valid
+  const area=valid&&a.valueAsNumber*b.valueAsNumber
+  const result=area?area.toLocaleString(t('es-NI','en-US'),{maximumFractionDigits:6})+' m²':'—'
+  panel.querySelector('strong').textContent=result
+  const detail=area?a.value+' m × '+b.value+' m ≈ '+result:valid&&a.value?labels[0]+' · '+a.value:valid&&b.value?labels[1]+' · '+b.value:''
+  const next=detail?t('Medidas','Dimensions')+' · '+detail:''
+  const rest=line&&msg.value.startsWith(line)?msg.value.slice(line.length).replace(/^\n/,''):msg.value
+  const value=[next,rest].filter(Boolean).join('\n')
+  a.setCustomValidity('')
+  if(value.length>msg.maxLength){a.setCustomValidity(t('Acortá el mensaje para incluir las medidas.','Shorten the message to include dimensions.'));return}
+  line=next
+  if(msg.value!==value){
+   Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(msg,value)
+   msg.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+ }
+ panel.oninput=()=>{a.setCustomValidity('');update()}
+ msg.addEventListener('input',()=>{if(a.validity.customError){a.setCustomValidity('');update()}})
+ new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ update()
+}
+
 function start(){
  const hero=$("#inicio")
  if(!hero)return
  observe.disconnect()
  mapaCobertura()
  serviciosInmersivos()
+ cotizador()
  unlist()
  new MutationObserver(unlist).observe(document.body,{subtree:true,childList:true,characterData:true})
  preview()
