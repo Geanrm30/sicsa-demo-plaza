@@ -1,0 +1,4 @@
+body{margin:0;color:#fff;background:linear-gradient(90deg,#070b12f5,#0b0d1388),url(carretera.webp) 70% center/cover #16171a;font:18px/1.5 Arial,sans-serif}
+main{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;min-height:100svh;padding:8vw}
+strong,p{letter-spacing:.14em;font-size:13px}p{color:#ffc326;margin:10vh 0 0}h1{font-size:clamp(46px,8vw,122px);letter-spacing:-.06em;line-height:.97;margin:18px 0 24px}div{max-width:400px}
+nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:32px}a{color:white;font-weight:bold;padding:14px 0;font-size:16px}a:first-child{background:#ffc326;color:#151619;padding:14px 22px;border-radius:8px;text-decoration:none}a:focus-visible{outline:3px solid white;outline-offset:5px}

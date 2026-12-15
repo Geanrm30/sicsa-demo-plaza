@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://geanrm30.github.io/sicsa-demo-plaza/sitemap.xml

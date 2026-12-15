@@ -544,7 +544,7 @@ function start(){
  slot.innerHTML=`<div class="fleetPin">
   <div class="fleetWash"></div><img class="fleetPhoto" alt=""><div class="fleetRings"></div>
   <div class="fleetTop"><div class="mini"><em></em><span></span></div></div>
-  <div class="fleetArc">${equipment.map(d=>'<button type="button" class="fleetRig">'+art(d,true)+'<span class="fleetBack"></span></button>').join('')}</div>
+  <div class="fleetArc">${equipment.map(d=>'<button type="button" class="fleetRig">'+art(d,true)+'<span class="fleetBack" aria-hidden="true"></span></button>').join('')}</div>
   <span class="fleetNumber" aria-hidden="true"></span>
   <div class="fleetTitle" aria-live="polite"><small></small><h2></h2></div>
   <div class="fleetNotes"><h3></h3><p></p></div>
@@ -595,7 +595,7 @@ function start(){
   find('.fleetExplore').textContent=step?t('Volver a la flota ↑','Back to fleet ↑'):t('Explorar equipo ↓','Explore equipment ↓')
   find('.fleetQuote').textContent=t('Cotizar este equipo ↗','Request a quote ↗')
   steps.forEach((b,i)=>{
-   b.setAttribute('aria-label',titles[i])
+   b.setAttribute('aria-label',String(i+1).padStart(2,'0')+' · '+titles[i])
    b.setAttribute('aria-pressed',step===i)
   })
   rigs.forEach((b,i)=>{
@@ -754,6 +754,7 @@ function start(){
  ['#cobertura img[src$="deporte-5.webp"], #cobertura img[src$="tierra-2.webp"], footer img[src$="deporte-5.webp"]','campo']
  ]){
  document.querySelectorAll(selector).forEach(img=>{
+ img.loading='lazy'
  const url='./assets/fondo-'+key+'.webp'
  if(img.getAttribute('srcset')!==url)img.srcset=url
  })

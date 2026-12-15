@@ -6,10 +6,8 @@
     root.hidden = false
     root.inert = false
   }
-  const platform = navigator.userAgentData?.platform || navigator.platform || ''
-  const windows = /^(Windows|Win32|Win64)$/i.test(platform) || /Windows NT/i.test(navigator.userAgent)
-  const reduce = windows ? 'not all' : '(prefers-reduced-motion: reduce)'
-  const animate = windows ? 'all' : '(prefers-reduced-motion: no-preference)'
+  const reduce = '(prefers-reduced-motion: reduce)'
+  const animate = '(prefers-reduced-motion: no-preference)'
   window.sicsaMotion = Object.freeze({reduce, animate})
   const preference = matchMedia(reduce)
   const sync = () => {
@@ -17,4 +15,20 @@
   }
   sync()
   preference.addEventListener?.('change', sync)
+})()
+
+// Eventos anónimos en memoria. No se guardan ni se transmiten datos del visitante.
+;(() => {
+  if (self !== top || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return
+  function report(event) {
+    window.dispatchEvent(new CustomEvent('sicsa:metric', { detail: event }))
+  }
+  window.addEventListener('load', () => report('visita'), { once: true })
+  document.addEventListener('click', e => {
+    const link = e.composedPath().find(el => el instanceof HTMLAnchorElement)
+    if (!link) return
+    if (link.hash === '#cotizar') report('interes_cotizacion')
+    else if (link.hostname === 'wa.me') report('clic_whatsapp')
+    else if (link.protocol === 'tel:') report('clic_telefono')
+  })
 })()
