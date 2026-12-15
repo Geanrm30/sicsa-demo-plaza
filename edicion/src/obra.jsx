@@ -39,7 +39,7 @@ function Fleet({ready}){
 function Steps(){
  const {t}=useCopy(),[i,set]=U.useState(0)
  const steps=[
- [t('Definir el alcance','Project scope'),t('Contanos qué querés construir, dónde y para cuándo. Si tenés medidas, fotos o planos, podés compartirlos por WhatsApp.','Tell us what you need, where and when. Share dimensions, site photos or plans on WhatsApp.'),'plazas-6'],
+ [t('Definir el alcance','Project scope'),t('Cuéntanos qué quieres construir, dónde y para cuándo. Si tienes medidas, fotos o planos, puedes compartirlos por WhatsApp.','Tell us what you need, where and when. Share dimensions, site photos or plans on WhatsApp.'),'plazas-6'],
  [t('Revisar el terreno','Site review'),t('El acceso de la maquinaria, los niveles y el drenaje del sitio influyen en la solución técnica.','Equipment access, elevations and drainage inform the technical approach.'),'tierra-1'],
  [t('Preparar el presupuesto','Cost estimate'),t('Con el alcance definido, se calculan las cantidades de obra, los materiales y el equipo necesario.','With the scope agreed, quantities, materials and equipment can be estimated.'),'concreto-3'],
  [t('Construir y supervisar','Build and supervise'),t('Durante la ejecución se revisan los avances frente a los planos y las especificaciones del proyecto.','During construction, progress is checked against project drawings and specifications.'),'asfalto-7']]
@@ -128,22 +128,22 @@ function Quote(){
   window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(preview),'_blank','noopener,noreferrer')
  }
  U.useEffect(()=>{if(!needsDetails)document.getElementById("cot-msg")?.setCustomValidity("")},[needsDetails])
- const bind=k=>({value:fields[k],onChange:e=>{const el=e.target;el.setCustomValidity(el.required&&!clean(el.value)?t('Completá este campo.','Please fill out this field.'):'');set({...fields,[k]:el.value})}})
+ const bind=k=>({value:fields[k],onChange:e=>{const el=e.target;el.setCustomValidity(el.required&&!clean(el.value)?t('Completa este campo.','Please fill out this field.'):'');set({...fields,[k]:el.value})}})
  return <section id="cotizar" data-label={q.label} aria-labelledby="h-cot"><div className="quoteGrid wrap">
-  <div><div className="mini"><em/>{q.label}</div><h2 id="h-cot">{q.h2}</h2><p>{t('Elegí los servicios y revisá el mensaje antes de abrir WhatsApp.','Choose services and review your message before opening WhatsApp.')}</p><Picks/></div>
+  <div><div className="mini"><em/>{q.label}</div><h2 id="h-cot">{q.h2}</h2><p>{t('Elige los servicios y revisa el mensaje antes de abrir WhatsApp.','Choose services and review your message before opening WhatsApp.')}</p><Picks/></div>
   <form onSubmit={submit}>
    <Summary/>
    {machine&&<button type="button" className="machineTag" onClick={()=>pick(null)} aria-label={t('Quitar equipo','Remove machine')}><img src={'./assets/'+machine.id+'.webp'} alt=""/><span>{machineName}</span><b>×</b></button>}
    <div className="contactFields"><label>{q.name}<input id="cot-nombre" name="nombre" autoComplete="name" maxLength={60} required placeholder={q.namePh} {...bind('name')}/></label>
    <label>{t('Empresa (opcional)','Company (optional)')}<input id="cot-empresa" name="empresa" autoComplete="organization" maxLength={80} placeholder={t('Empresa','Company')} {...bind('company')}/></label></div>
    <label>{t('Ubicación de la obra (opcional)','Project location (optional)')}<input id="cot-lugar" name="lugar" maxLength={120} placeholder={t('Municipio y departamento','Town and department')} {...bind('place')}/></label>
-   <label>{q.msg}{!needsDetails?t(" (opcional)"," (optional)"):""}<textarea id="cot-msg" name="msg" required={needsDetails} maxLength={500} rows={4} placeholder={t('¿Qué necesitás construir? Incluí medidas y fechas si las tenés.','What do you need built? Include dimensions and dates if available.')} {...bind('message')}/><small>{fields.message.length} / 500</small></label>
+   <label>{q.msg}{!needsDetails?t(" (opcional)"," (optional)"):""}<textarea id="cot-msg" name="msg" required={needsDetails} maxLength={500} rows={4} placeholder={t('¿Qué necesitas construir? Incluye medidas y fechas si las tienes.','What do you need built? Include dimensions and dates if available.')} {...bind('message')}/><small>{fields.message.length} / 500</small></label>
    <fieldset><legend>{q.sendTo}</legend>{['50587912024','50586197763'].map(n=><label key={n}><input type="radio" name="num" checked={phone===n} value={n} onChange={()=>route(n)}/>{' +505 '+n.slice(3,7)+' '+n.slice(7)}</label>)}</fieldset>
    <details className="draft"><summary>{t('Vista previa del mensaje','Preview message')}</summary><CopyDraft text={preview}/></details>
    <details className="draft">
     <summary>{t('Privacidad y uso de datos','Privacy and data use')}</summary>
-    <p>{t('El borrador se prepara en este dispositivo. Al continuar, el texto se comparte con WhatsApp en un enlace que puede quedar en el historial. Revisalo antes de enviarlo a SICSA para cotizar. Evitá incluir datos bancarios, documentos o información sensible.','This device prepares the draft. Continuing shares the text with WhatsApp through a link that may remain in your history. Review it before sending it to SICSA for a quote. Avoid bank details, ID documents or sensitive information.')}</p>
-    <p>{t('El navegador guarda tu preferencia de idioma. GitHub Pages aloja este sitio y puede registrar tu dirección IP. Google recibe datos de conexión si abrís su mapa. Para consultas sobre tus datos, usá los canales de contacto de SICSA.','Your browser saves your language preference. GitHub Pages hosts this site and may log your IP address. Google receives connection data if you open its map. Contact SICSA with questions about your data.')}</p>
+    <p>{t('El borrador se prepara en este dispositivo. Al continuar, el texto se comparte con WhatsApp en un enlace que puede quedar en el historial. Revísalo antes de enviarlo a SICSA para cotizar. Evita incluir datos bancarios, documentos o información sensible.','This device prepares the draft. Continuing shares the text with WhatsApp through a link that may remain in your history. Review it before sending it to SICSA for a quote. Avoid bank details, ID documents or sensitive information.')}</p>
+    <p>{t('El navegador guarda tu preferencia de idioma. GitHub Pages aloja este sitio y puede registrar tu dirección IP. Google recibe datos de conexión si abres su mapa. Para consultas sobre tus datos, usa los canales de contacto de SICSA.','Your browser saves your language preference. GitHub Pages hosts this site and may log your IP address. Google receives connection data if you open its map. Contact SICSA with questions about your data.')}</p>
    </details>
    <small>{t('Al continuar, WhatsApp recibe el borrador del mensaje.','Continuing shares your draft with WhatsApp.')}</small>
    <button type="submit">{t('Continuar en WhatsApp','Continue to WhatsApp')}<Arrow rot={-45}/></button>
@@ -180,7 +180,7 @@ function CopyDraft({text}){
    range.selectNodeContents(message.current)
    selection.removeAllRanges()
    selection.addRange(range)
-   update(t('Usá Copiar en el menú de selección.','Choose Copy in the selection menu.'))
+   update(t('Usa Copiar en el menú de selección.','Choose Copy in the selection menu.'))
   }
  }
  return <div><p ref={message}>{text}</p><button type="button" className="copyDraft" onClick={copy}>

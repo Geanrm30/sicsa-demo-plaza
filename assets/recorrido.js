@@ -225,7 +225,7 @@ function mapaCobertura(){
  function language(){
   el('small').textContent=t('SICSA   /   COBERTURA','SICSA   /   COVERAGE')
   el('h2').innerHTML=t('Construimos<br>en Nicaragua.','Building in<br>Nicaragua.')
-  el('p').textContent=t('Seleccioná el departamento o la región donde querés realizar tu obra.','Select the department or region for your project.')
+  el('p').textContent=t('Selecciona el departamento o la región donde quieres realizar tu obra.','Select the department or region for your project.')
   sel.setAttribute('aria-label',t('Ubicación de la obra','Project location'))
   el('a').innerHTML=t('Cotizar en esta zona','Request a quote')+'<span>→</span>'
   show(chosen)
@@ -319,7 +319,7 @@ function cotizador(){
   const rest=line&&msg.value.startsWith(line)?msg.value.slice(line.length).replace(/^\n/,''):msg.value
   const value=[next,rest].filter(Boolean).join('\n')
   a.setCustomValidity('')
-  if(value.length>msg.maxLength){a.setCustomValidity(t('Acortá el mensaje para incluir las medidas.','Shorten the message to include dimensions.'));return}
+  if(value.length>msg.maxLength){a.setCustomValidity(t('Acorta el mensaje para incluir las medidas.','Shorten the message to include dimensions.'));return}
   line=next
   if(msg.value!==value){
    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(msg,value)
@@ -366,7 +366,7 @@ function cierre(){
  const q=s=>root.querySelector(s)
  function language(){
   q('h2').innerHTML=t('Construyamos<b>juntos.</b>',"Let’s build<b>together.</b>")
-  q('a').innerHTML=t('Cotizá tu proyecto','Request a quote')+' <span>→</span>'
+  q('a').innerHTML=t('Cotiza tu proyecto','Request a quote')+' <span>→</span>'
   q('aside span').textContent=t('INGENIEROS CONSTRUCTORES DESDE 1990','ENGINEERS AND BUILDERS SINCE 1990')
  }
  language()
