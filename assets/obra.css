@@ -731,3 +731,31 @@ html[data-motion="reduced"] .fleetRig img{animation:none}
 .fleetRig img{filter:contrast(1.045) saturate(1.035)}
 .rigTour[data-step="0"] .fleetPhoto{visibility:hidden}
 html[data-motion="reduced"] .fleetPhoto{transition:none}
+
+/* Acercamiento inicial sobre la misma carretera de la portada. */
+#inicio.roadStory::after{content:"";display:block;height:125svh}
+#inicio.roadStory>.yard{position:sticky;top:0}
+.roadIntro{position:absolute;inset:0;z-index:5;overflow:hidden;color:white}
+.roadIntro[hidden]{display:none}
+.yard>.roadView{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;transform-origin:73% 48%;will-change:transform;filter:none!important}
+.roadIntro::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080c12cf,transparent 57%),linear-gradient(90deg,#0b101732,transparent 70%);pointer-events:none}
+.roadCaption{position:absolute;left:5.5%;bottom:9%;z-index:1}
+.roadCaption .mini{display:flex;align-items:center;font-size:clamp(11px,1.05vw,16px);letter-spacing:.12em}
+.roadCaption strong{display:block;font-size:min(13vw,22svh);font-weight:600;line-height:1.04;letter-spacing:-.065em;margin:1.5svh 0 4svh}
+.roadCaption button{display:flex;align-items:center;gap:12px;color:#fff;font-size:clamp(14px,1.1vw,18px);font-weight:600;cursor:pointer}
+.roadCaption button svg{width:44px;height:44px;padding:10px;background:var(--y);color:#101113;border-radius:50%;transition:translate .25s var(--ease-ui)}
+.roadCaption button:hover svg{translate:0 4px}
+.roadCaption button:focus-visible{outline:2px solid var(--y);outline-offset:6px}
+.roadStory .yard .machine{translate:calc((1 - var(--road-entry,0))*22%) 0}
+.roadStory .yard .yardcopy{translate:0 calc((1 - var(--road-entry,0))*36px)}
+@media(orientation:portrait){
+ .roadCaption{bottom:13%}
+ .roadCaption strong{font-size:17.5vw}
+}
+@media print{#inicio.roadStory::after,.roadIntro{display:none}#inicio.roadStory>.yard{position:relative}}
+
+.roadStory .yard::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(100deg,#111520ed,#1115247a 58%,#14151b26);opacity:var(--road-entry,0)}
+.roadStory .yard:has(>.roadView[hidden])::before{display:none}
+.roadStory .yard>:is(.yardmid,.yardnav,.yardfoot,.slant){opacity:var(--road-entry,0)}
+.roadStory .yard .slant{translate:calc((1 - var(--road-entry,0))*45%) 0}
+.roadStory .yard .roadCaption{bottom:max(9%,calc(100% - 88svh))}
