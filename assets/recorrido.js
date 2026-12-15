@@ -166,10 +166,57 @@ function depth(){
  draw()
 }
 
+function interior(){
+ const deck=$('#servicios .serviceDeck')
+ if(!deck)return
+ const css=new CSSStyleSheet()
+ css.replaceSync(`
+ #servicios .serviceDeck{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:clamp(540px,76svh,900px);border-radius:18px;background:#151619;color:#fff;padding:4vw}
+ #servicios .serviceDeck figure{display:none}
+ #servicios .scenePhoto,#servicios .serviceDeck:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:0;scale:1;translate:none;transform:scale(1.07);transition:opacity .65s,transform 1.4s}
+ #servicios .scenePhoto.active{opacity:1;transform:scale(1)}
+ #servicios .serviceDeck:before{content:'';opacity:1;z-index:-1;background:linear-gradient(90deg,#090b0ff5,#090b0fbb 39%,#090b0f12 92%)}
+ #servicios .serviceList{width:min(640px,60%);position:relative}
+ #servicios .serviceSwitch{display:flex;align-items:center;gap:16px;width:100%;text-align:left;font-size:clamp(24px,3vw,56px);letter-spacing:-.045em;line-height:1.07;color:#fff;background:transparent;padding:22px 0;border:none;cursor:pointer}
+ #servicios .serviceSwitch svg{margin-left:auto;flex:none}
+ #servicios .serviceSwitch small{font:14px monospace;letter-spacing:0}
+ #servicios .serviceSwitch[aria-expanded=true]{color:#ffc326}
+ #servicios .serviceList>div{border-top:1px solid #ffffff52;background:none}
+ #servicios .serviceList p{color:#eee;max-width:410px;line-height:1.5;margin:0 0 18px}
+ #servicios .serviceActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:22px}
+ #servicios .serviceActions a{display:inline-flex;gap:6px;color:white;text-decoration:none;border:1px solid #ffffff70;padding:9px 14px;border-radius:32px;font-size:14px}
+ #servicios .serviceActions a:hover{color:#ffc326}
+ @media(max-width:760px){#servicios .serviceDeck{padding:185px 20px 25px;align-items:end}#servicios .serviceList{width:100%}#servicios .serviceDeck:before{background:linear-gradient(0deg,#101115 5%,#101115e8 50%,#10111511)}#servicios .serviceSwitch{padding:16px 0;font-size:23px}}
+ @media(prefers-reduced-motion:reduce){#servicios .scenePhoto{transition:none}}
+ `)
+ document.adoptedStyleSheets=[...document.adoptedStyleSheets,css]
+ const buttons=Array.from(deck.querySelectorAll('.serviceSwitch'))
+ const images=['asfalto-5','plazas-3','fondo-suelo'].map((name,i)=>{
+  const img=new Image()
+  img.alt=''
+  img.loading='lazy'
+  img.className='scenePhoto'
+  img.src='./assets/'+name+'.webp'
+  deck.prepend(img)
+  return img
+ })
+ function paint(){images.forEach((img,i)=>img.classList.toggle('active',buttons[i].getAttribute('aria-expanded')==='true'))}
+ let timer
+ buttons.forEach(btn=>{
+  btn.onpointerenter=e=>{
+   if(e.pointerType==='mouse')timer=setTimeout(()=>{if(btn.getAttribute('aria-expanded')!=='true')btn.click()},160)
+  }
+  btn.onpointerleave=()=>clearTimeout(timer)
+  new MutationObserver(paint).observe(btn,{attributes:true,attributeFilter:['aria-expanded']})
+ })
+ paint()
+}
+
 function start(){
  const hero=$("#inicio")
  if(!hero)return
  observe.disconnect()
+ interior()
  unlist()
  new MutationObserver(unlist).observe(document.body,{subtree:true,childList:true,characterData:true})
  preview()
