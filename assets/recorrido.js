@@ -274,12 +274,69 @@ function serviciosInmersivos(){
  paint()
 }
 
+function cierre(){
+ const footer=$('#contacto')
+ if(!footer)return
+ const host=document.createElement('div')
+ footer.before(host)
+ const root=host.attachShadow({mode:'open'})
+ const style=new CSSStyleSheet()
+ style.replaceSync(`
+ :host{display:block;height:205svh;background:#101115}
+ section{position:sticky;top:0;height:100svh;overflow:hidden;color:white;background:#151619}
+ img,.shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%;transform-origin:72% 48%}
+ .shade{background:linear-gradient(90deg,#070b13aa,transparent 83%),linear-gradient(0deg,#090a0ed9,transparent 53%,#090a0e66)}
+ article{position:absolute;left:7%;top:47%;transform:translateY(-50%);width:86%}
+ small,aside{font-size:clamp(11px,1vw,17px);letter-spacing:.19em;font-weight:700}
+ small{display:flex;align-items:center;gap:16px;color:#ffc326}
+ small:before{content:'';background:currentColor;width:48px;height:2px}
+ h2{font-size:min(10vw,17vh);line-height:.91;letter-spacing:-.065em;margin:4vh 0;font-weight:700}
+ b{display:block;color:#ffc326}
+ a{display:inline-flex;align-items:center;gap:32px;border-radius:9px;background:#ffc326;color:#151619;text-decoration:none;font-size:clamp(15px,1.25vw,22px);font-weight:650;padding:16px 24px}
+ a:hover{background:#ffda74}
+ aside{position:absolute;bottom:7%;left:7%;width:86%;border-bottom:1px solid #ffffff55;padding-bottom:16px}
+ i{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:#ffc326;transform-origin:left}
+ @media(max-width:700px){article{top:41%}h2{font-size:11.6vw}small,aside{letter-spacing:.1em}}
+ @media(prefers-reduced-motion:reduce){:host{height:100svh}}
+ `)
+ root.adoptedStyleSheets=[style]
+ root.innerHTML='<section><img alt="" loading="lazy" src="./assets/carretera.webp"><div class="shade"></div><article><small>SICSA &nbsp; / &nbsp; NICARAGUA</small><h2></h2><a href="#cotizar"></a></article><aside><span></span><i></i></aside></section>'
+ const q=s=>root.querySelector(s)
+ function language(){
+  q('h2').innerHTML=t('Construyamos<b>juntos.</b>',"Let’s build<b>together.</b>")
+  q('a').innerHTML=t('Cotizá tu proyecto','Request a quote')+' <span>→</span>'
+  q('aside span').textContent=t('INGENIEROS CONSTRUCTORES DESDE 1990','ENGINEERS AND BUILDERS SINCE 1990')
+ }
+ language()
+ new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ const calm=matchMedia('(prefers-reduced-motion: reduce)')
+ let raf=0
+ function draw(){
+  raf=0
+  const box=host.getBoundingClientRect()
+  if(box.bottom<0||box.top>innerHeight)return
+  const p=calm.matches?1:clamp(-box.top/Math.max(1,box.height-q('section').offsetHeight))
+  const k=p*p*(3-2*p)
+  q('img').style.transform='scale('+(calm.matches?1:1+.56*k)+')'
+  q('article').style.transform='translateY('+(-35-k*15)+'%)'
+  q('b').style.opacity=.3+k*.7
+  q('a').style.transform='translateY('+(1-k)*18+'px)'
+  q('i').style.transform='scaleX('+p+')'
+ }
+ function request(){if(!raf)raf=requestAnimationFrame(draw)}
+ addEventListener('scroll',request,{passive:true})
+ addEventListener('resize',request)
+ calm.addEventListener('change',request)
+ draw()
+}
+
 function start(){
  const hero=$("#inicio")
  if(!hero)return
  observe.disconnect()
  mapaCobertura()
  serviciosInmersivos()
+ cierre()
  unlist()
  new MutationObserver(unlist).observe(document.body,{subtree:true,childList:true,characterData:true})
  preview()
