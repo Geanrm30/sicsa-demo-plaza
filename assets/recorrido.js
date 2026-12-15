@@ -166,10 +166,98 @@ function depth(){
  draw()
 }
 
+// Pull back from the road into the original opening, leaving its links and layout intact.
+function roadEntrance(hero){
+ const yard=hero.querySelector('.yard')
+ if(!yard)return
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const intro=document.createElement('div')
+ intro.className='roadIntro'
+ intro.innerHTML=`<img class="roadView" src="./assets/carretera.webp" alt="" fetchpriority="high">
+ <div class="roadCaption">
+  <div class="mini"><em></em><span></span></div>
+  <strong>Nicaragua</strong>
+  <button type="button"></button>
+ </div>`
+ const photo=intro.querySelector('img')
+ const skip=intro.querySelector('button')
+ const original=Array.from(yard.children)
+ yard.prepend(photo,intro)
+ function translate(){
+  intro.querySelector('span').textContent=t('SICSA · Infraestructura vial','SICSA · Road infrastructure')
+  skip.innerHTML=arrow(90)+t('Entrar al sitio','Enter site')
+ }
+ translate()
+ new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ let height=0,travel=0,progress=0,last=0,frame=0,ready=false,showing
+ const smooth=x=>x*x*(3-2*x)
+ function render(p){
+  const pull=smooth(clamp(p/.82))
+  const fade=smooth(clamp((p-.51)/.39))
+  const exit=smooth(clamp(p/.28))
+  const tilt=1-pull
+  photo.style.objectPosition=(50+tilt*27)+'% 50%'
+  photo.style.transform='scale('+(1+tilt*.58)+')'
+  intro.style.opacity=1-fade
+  intro.lastElementChild.style.opacity=1-exit
+  intro.lastElementChild.style.transform='translateY('+exit*32+'px)'
+  yard.style.setProperty('--road-entry',fade)
+  const active=p<.78
+  if(active!==showing){
+   showing=active
+   for(const node of original)node.inert=active
+   intro.inert=!active
+  }
+  intro.hidden=p>=.9
+  photo.hidden=p>=.9
+ }
+ function tick(now){
+  frame=0
+  const top=hero.getBoundingClientRect().top
+  const target=travel?clamp(-top/travel):1
+  const dt=Math.min(100,now-last)
+  last=now
+  progress+=(target-progress)*(1-Math.exp(-dt/187))
+  if(Math.abs(target-progress)<.0001||top<=-travel)progress=target
+  else frame=requestAnimationFrame(tick)
+  render(progress)
+ }
+ function request(){
+  if(frame||!travel||scrollY>travel+height&&progress===1)return
+  last=performance.now()-16
+  frame=requestAnimationFrame(tick)
+ }
+ function resize(){
+  cancelAnimationFrame(frame)
+  frame=0
+  hero.classList.toggle('roadStory',ready&&!reduced.matches)
+  height=yard.offsetHeight
+  travel=hero.classList.contains('roadStory')?Math.max(0,hero.offsetHeight-height):0
+  progress=travel?clamp(-hero.getBoundingClientRect().top/travel):1
+  render(progress)
+ }
+ skip.onclick=()=>{
+  const top=scrollY+hero.getBoundingClientRect().top+travel
+  window.scrollTo({top,behavior:'instant'})
+  progress=1
+  render(1)
+  yard.querySelector('.yardnav a')?.focus({preventScroll:true})
+ }
+ intro.hidden=photo.hidden=true
+ photo.decode().then(()=>{
+  ready=true
+  resize()
+  addEventListener('scroll',request,{passive:true})
+  new ResizeObserver(resize).observe(yard)
+  reduced.addEventListener('change',resize)
+ }).catch(()=>{photo.remove();intro.remove()})
+}
+
 function start(){
  const hero=$("#inicio")
  if(!hero)return
  observe.disconnect()
+ roadEntrance(hero)
  unlist()
  new MutationObserver(unlist).observe(document.body,{subtree:true,childList:true,characterData:true})
  preview()
