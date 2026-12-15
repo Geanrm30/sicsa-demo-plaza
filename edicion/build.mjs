@@ -13,3 +13,4 @@ const { code } = await transform(read('src/obra.jsx'), {
 })
 const output = await transform(base.replace(marker, () => code), { minify: true })
 writeFileSync(new URL('../assets/obra.js', import.meta.url), output.code)
+await import('./integridad.mjs')

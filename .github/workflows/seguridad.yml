@@ -1,0 +1,32 @@
+name: Seguridad SICSA
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '18 13 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seguridad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verificar dependencias e integridad
+        working-directory: edicion
+        run: |
+          npm ci --ignore-scripts
+          npm audit
+          node integridad.mjs
+          npm run build
+          git diff --exit-code -- ../index.html ../assets/obra.js
+      - name: Probar formularios y privacidad sin enviar mensajes
+        working-directory: edicion
+        run: |
+          ./node_modules/.bin/playwright install --with-deps chromium
+          node pruebas.cjs
