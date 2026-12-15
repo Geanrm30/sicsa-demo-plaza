@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   seguridad:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -28,5 +28,4 @@ jobs:
       - name: Probar formularios y privacidad sin enviar mensajes
         working-directory: edicion
         run: |
-          ./node_modules/.bin/playwright install --with-deps chromium
-          node pruebas.cjs
+          CHROMIUM="$(command -v google-chrome)" node pruebas.cjs
