@@ -166,10 +166,207 @@ function depth(){
  draw()
 }
 
+// Intro de portada. La escena se mueve con el desplazamiento y libera la portada original.
+function introSicsa(hero){
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ const yard=hero.querySelector('.yard')
+ if(!yard||reduce.matches)return
+ const stage=document.createElement('div'),canvas=document.createElement('canvas')
+ const ctx=canvas.getContext('2d')
+ if(!ctx)return
+ const skip=document.createElement('button')
+ const original=Array.from(yard.children)
+ Object.assign(stage.style,{position:'absolute',inset:'0',zIndex:'8',background:'#151619',overflow:'hidden'})
+ Object.assign(canvas.style,{width:'100%',height:'100%',display:'block'})
+ Object.assign(skip.style,{position:'absolute',bottom:'6%',right:'5%',padding:'12px 19px',border:'1px solid #ffffff60',borderRadius:'32px',color:'#fff',fontSize:'14px',background:'#15161abe',cursor:'pointer'})
+ stage.append(canvas,skip)
+ yard.prepend(stage)
+ const spacer=document.createElement('div')
+ spacer.style.height='165svh'
+ hero.append(spacer)
+ yard.style.position='sticky'
+ yard.style.top='0'
+ const gold='#ffc326',white='#faf7ed',black='#101115',pi=Math.PI
+ const mix=(a,b,k)=>a+(b-a)*k
+ const ease=(v,a=0,b=1)=>.5-.5*Math.cos(pi*clamp((v-a)/(b-a)))
+ const rand=i=>{const x=Math.sin(i*129.31+23)*17883;return x-Math.floor(x)}
+ function rect(x,y,w,h,c,r=0){
+  ctx.fillStyle=c
+  if(!r)return ctx.fillRect(x,y,w,h)
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()
+ }
+ function dot(x,y,r,c){
+  ctx.beginPath();ctx.arc(x,y,r,0,2*pi);ctx.fillStyle=c;ctx.fill()
+ }
+ function path(points,c,line=0){
+  ctx.beginPath()
+  for(let i=0;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1])
+  if(line){ctx.strokeStyle=c;ctx.lineWidth=line;ctx.stroke()}
+  else{ctx.fillStyle=c;ctx.fill()}
+ }
+ function label(str,x,y,size,c=white,align='center',weight=800,max=1400){
+  ctx.textAlign=align;ctx.font=weight+' '+size+'px "Hanken Grotesk Variable",Arial,sans-serif'
+  ctx.fillStyle=c;ctx.fillText(str,x,y,max)
+ }
+ function grad(x,y,X,Y,...colors){
+  const g=ctx.createLinearGradient(x,y,X,Y)
+  colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g
+ }
+ function local(x,y,angle,action){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);action();ctx.restore()
+ }
+ let w,h,portrait,en
+ function industrial(){
+  rect(0,0,1440,900,grad(0,0,0,900,'#17191c','#393b3c','#171819'))
+  for(let j=0;j<30;j++){
+   const x=j*52-10,y=620-rand(j)*170
+   rect(x,y,58,680-y,'#212328')
+   for(let k=0;k<7;k++)rect(x+6,y+k*20,40,3,'#303237')
+   rect(x+13,y-18,2,18,'#22232a')
+  }
+  rect(0,690,1440,210,grad(0,690,0,900,'#222428','#101114'))
+  rect(0,690,1440,2,'#67686b')
+  for(let i=0;i<1800;i++)rect(rand(i)*1440,690+rand(i+36)*210,rand(i+12)*5,1,'#ffffff16')
+ }
+ const surface=document.createElement('canvas')
+ surface.width=1440;surface.height=1500
+ const ground=surface.getContext('2d')
+ ground.fillStyle='#433e37';ground.fillRect(0,0,1440,1500)
+ for(let i=0;i<30000;i++){
+  const x=rand(i)*1440,y=rand(i+71)*1500
+  const r=1+25*rand(i+14)**5
+  ground.fillStyle=['#21251f66','#96785b29','#0b110c40','#ada48d25'][i%4]
+  ground.beginPath();ground.arc(x,y,r,0,2*pi);ground.fill()
+ }
+ for(let i=0;i<1600;i++){
+  const x=rand(i+71)*490+(i%2?950:0),y=rand(i)*1500,r=rand(i+4)*52
+  const g=ground.createRadialGradient(x-r*.36,y-r*.4,0,x,y,r)
+  g.addColorStop(0,'#666d47');g.addColorStop(.55,'#273426');g.addColorStop(1,'#09130ed0')
+  ground.fillStyle=g;ground.beginPath();ground.arc(x,y,r,0,pi*2);ground.fill()
+ }
+ function scene(p){
+  const stage=p<.26?0:p<.51?1:2
+  const run=4200-p*3200
+  for(let j=-1;j<2;j++)ctx.drawImage(surface,0,run%1500+j*1500)
+  rect(492,0,456,900,grad(492,0,948,0,'#73614c','#a28d6e','#887454','#af9173','#726148'))
+  for(let j=0;j<2000;j++)rect(492+rand(j)*450,(rand(j+235)*900+run)%900,2,14,'#3d2a1538')
+  const front=440+Math.min(0,(.39-p)*3200)+Math.max(0,(.28-p)*3200)
+  rect(530,front,380,3200,grad(530,0,910,0,'#141516','#323438','#191c21','#25282a','#121419'))
+  ctx.save()
+  ctx.beginPath();ctx.rect(530,front,380,3200);ctx.clip()
+  for(let j=0;j<2400;j++)rect(530+rand(j)*380,(rand(j+123)*900+run)%900,2,2,'#ffffff17')
+  const stripe=450+( .56-p)*3200
+  for(const x of [548,706,727,888])rect(x,stripe,6,1600,x===706||x===727?gold:white)
+  ctx.restore()
+  for(let i=0;i<10;i++){
+   const y=(i*105+run)%1050-55
+   for(const x of [509,931]){dot(x,y,9,'#241a14');dot(x-2,y-2,7,'#ed641b');dot(x-2,y-2,3,white)}
+  }
+  const y=front-50
+  rect(542,y+20,382,54,'#0008',6)
+  rect(530,y,380,48,'#1a1817',4)
+  rect(540,y+12,360,11,gold)
+  for(const x of [623,761])rect(x,y-200,55,204,black,16)
+  rect(642,y-219,156,217,'#b98223',12)
+  rect(658,y-112,125,96,black)
+  rect(641,y-122,157,94,gold,9)
+  for(let j=0;j<6;j++)rect(653,y-109+j*11,130,3,'#cb8e12')
+  path([600,y-231,840,y-231,804,y-136,636,y-136],'#efa718')
+  rect(629,y-214,182,53,'#2c2d2d')
+  local(808,510+Math.max(0,.61-p)*3400,0,()=>{
+   rect(-59,-145,130,293,'#0005',23)
+   for(const j of [-145,78])rect(-57,j,114,67,grad(0,j,0,j+67,'#323638','#c6c5b7','#44464a'),8)
+   rect(-48,-84,96,176,gold,8);rect(-42,-49,84,102,'#17222a',9)
+   rect(-50,-40,100,76,'#f4ae13',7);rect(-39,-30,78,5,'#ffde65')
+  })
+  for(const x of [0,1440])rect(x,0,x? -540:540,900,grad(x,0,x?900:540,0,'#0d1013f5','#151619c7','#16171a00'))
+  const title=(en?['Grading','Paving','Compaction']:['Nivelación','Asfaltado','Compactación'])[stage]
+  label('0'+(stage+1)+'  /  03',56,397,24,gold,'left')
+  label(title,56,477,69,white,'left',800,407)
+  rect(56,510,320,3,'#ffffff55');rect(56,510,320*clamp(p/.8),3,gold)
+  label(en?'ROAD WORKS':'OBRAS VIALES',1380,438,26,white,'right')
+ }
+
+ let raf=0,last=0,p=0
+ function render(v){
+  const fade=ease(v,.79,.96)
+  stage.style.opacity=1-fade
+  stage.hidden=v>=.96
+  stage.inert=v>.84
+  for(const el of original)if(el.inert!==(v<.84))el.inert=v<.84
+  if(stage.hidden)return
+  en=document.documentElement.lang==='en'
+  const title=en?'Enter site ↓':'Entrar al sitio ↓'
+  if(skip.textContent!==title)skip.textContent=title
+  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
+  rect(0,0,w,h,'#151619')
+  ctx.save()
+  const scale=Math.min(w/1440,h/900)
+  ctx.translate(w/2,h/2)
+  ctx.scale(scale,scale)
+  ctx.translate(-720,-450)
+  scene(v)
+  ctx.restore()
+  if(portrait){
+   label(en?'Road construction':'Infraestructura vial',w/2,h*.25,w*.062,white,'center',800,w*.9)
+   label('NICARAGUA    /    SICSA',w/2,h*.77,w*.032,gold)
+  }
+  const left=w*.05
+  const font=Math.min(19,Math.max(13,w*.014))
+  label('SICSA',left,h*.086,font*1.4,white,'left',900)
+  rect(left,h*.086+9,42,3,gold)
+  label(en?'ENGINEERING & CONSTRUCTION':'INGENIERÍA Y CONSTRUCCIÓN',left,h*.086+30,font*.78,'#dedede','left',600)
+  const y=h*.94-21
+  rect(left,y,Math.min(w*.34,280),2,'#ffffff35')
+  rect(left,y,Math.min(w*.34,280)*clamp(v/.85),2,gold)
+  label(en?'SCROLL TO EXPLORE':'DESLIZA PARA EXPLORAR',left,y-12,Math.max(10,font*.73),white,'left',600,w*.4)
+ }
+ function frame(now){
+  raf=0
+  const target=clamp(-hero.getBoundingClientRect().top/Math.max(1,spacer.offsetHeight))
+  const dt=Math.min(100,now-last);last=now
+  p+=(target-p)*(1-Math.exp(-dt/125))
+  if(Math.abs(target-p)<.0001||target===1)p=target
+  else raf=requestAnimationFrame(frame)
+  render(p)
+ }
+ function request(){
+  if(raf||stage.hidden&&hero.getBoundingClientRect().top<=-spacer.offsetHeight)return
+  last=performance.now()-16
+  raf=requestAnimationFrame(frame)
+ }
+ function resize(){
+  w=yard.clientWidth;h=yard.clientHeight;portrait=h>w
+  const d=Math.min(2,devicePixelRatio)
+  canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
+  p=clamp(-hero.getBoundingClientRect().top/Math.max(1,spacer.offsetHeight))
+  render(p)
+ }
+ skip.onclick=()=>{
+  window.scrollTo({top:scrollY+hero.getBoundingClientRect().top+spacer.offsetHeight,behavior:'instant'})
+  p=1;render(p)
+  yard.querySelector('nav a')?.focus({preventScroll:true})
+ }
+ const observer=new ResizeObserver(resize)
+ observer.observe(yard)
+ const lang=new MutationObserver(request)
+ lang.observe(document.documentElement,{attributeFilter:['lang']})
+ window.addEventListener('scroll',request,{passive:true})
+ reduce.addEventListener('change',()=>{
+  cancelAnimationFrame(raf);observer.disconnect();lang.disconnect()
+  window.removeEventListener('scroll',request)
+  render(1);stage.remove();spacer.remove()
+  yard.style.position='';yard.style.top=''
+ },{once:true})
+ resize()
+ document.fonts.ready.then(request)
+}
+
 function start(){
  const hero=$("#inicio")
  if(!hero)return
  observe.disconnect()
+ introSicsa(hero)
  unlist()
  new MutationObserver(unlist).observe(document.body,{subtree:true,childList:true,characterData:true})
  preview()
