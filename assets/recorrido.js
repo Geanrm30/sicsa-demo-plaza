@@ -166,10 +166,134 @@ function depth(){
  draw()
 }
 
+function roadEntrance(hero){
+ const yard=hero.querySelector('.yard')
+ if(!yard)return
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const intro=document.createElement('div')
+ intro.className='roadIntro'
+ intro.innerHTML=` <div class="draftView"><canvas></canvas><div class="paper"></div>
+ <svg viewBox="0 0 540 360" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#d1edff" stroke-width=".65" aria-hidden="true">
+ <path d="M3 179Q270 141 538 179M50 117L120 69 211 47Q270 67 317 48L416 72 487 100 541 123M50 117L52 190 106 247 198 274 322 278 430 250 536 211M106 247L103 116 210 47 198 274M317 48L322 278M416 72L430 250M103 116Q260 87 432 118L540 126M104 192Q263 224 436 190L264 264Z"/>
+ <g stroke="#ffca39"><path d="M269 12V330M10 249H530M83 103H471M198 30V291M322 30V291" stroke-dasharray="5 4" stroke-width=".45"/>
+ <path d="M198 34H322M195 37l6-6m118 6 6-6M311 223l52-46h72M144 130l-29-50H42"/>
+ <circle cx="311" cy="223" r="3"/><circle cx="144" cy="130" r="3"/>
+ <circle cx="269" cy="249" r="18"/><circle cx="269" cy="249" r="23" stroke-dasharray="2 4"/>
+ </g>
+ <g fill="#ffe490" stroke="none" style="font:5px monospace;letter-spacing:.7px"><text x="232" y="30">SICSA  /  A–01</text><text x="42" y="76">01 / MALLA</text><text x="365" y="173">02 / DIAMANTE</text></g>
+ </svg>
+ <img class="roadView" src="./assets/deporte-1.webp" alt="" fetchpriority="high">
+ <div class="scan"></div></div>
+ <div class="roadCaption">
+  <div class="mini"><em></em><span></span></div>
+  <strong></strong>
+  <button type="button"></button>
+ </div>`
+ const photo=intro.querySelector('.roadView')
+ const skip=intro.querySelector('button')
+ const original=Array.from(yard.children)
+ yard.prepend(intro)
+ const draft=intro.querySelector('.draftView')
+ const trace=draft.querySelector('canvas')
+ const scan=draft.querySelector('.scan')
+ function drawPlan(){
+  const w=trace.width=photo.naturalWidth,h=trace.height=photo.naturalHeight
+  const ctx=trace.getContext('2d')
+  ctx.drawImage(photo,0,0)
+  const pixels=ctx.getImageData(0,0,w,h),a=pixels.data
+  const luma=new Float32Array(w*h)
+  for(let i=0;i<w*h;i++)luma[i]=.25*a[i*4]+.6*a[i*4+1]+.15*a[i*4+2]
+  for(let i=0;i<w*h;i++){
+   const dx=luma[i+2]-luma[i-2],dy=luma[i+2*w]-luma[i-2*w]
+   const edge=Math.min(1,Math.hypot(dx,dy)/120)||0
+   a[i*4]=11+edge*177+luma[i]*.05
+   a[i*4+1]=29+edge*193+luma[i]*.09
+   a[i*4+2]=44+edge*210+luma[i]*.13
+  }
+  ctx.putImageData(pixels,0,0)
+ }
+
+ function translate(){
+  intro.querySelector('span').textContent=t('SICSA · Infraestructura deportiva','SICSA · Sports facilities')
+  intro.querySelector('strong').textContent=t('Del plano al campo','From plan to field')
+  skip.innerHTML=arrow(90)+t('Entrar al sitio','Enter site')
+ }
+ translate()
+ new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ let height=0,travel=0,progress=0,last=0,frame=0,ready=false,showing
+ const smooth=x=>x*x*(3-2*x)
+ function render(p){
+  const reveal=smooth(clamp((p-.1)/.49))
+  const fade=smooth(clamp((p-.72)/.2))
+  const exit=smooth(clamp((p-.08)/.18))
+  const pull=smooth(clamp(p/.64))
+  draft.style.transform='scale('+(1.19-.19*pull)+')'
+  photo.style.clipPath='inset(0 '+100*(1-reveal)+'% 0 0)'
+  scan.style.left=100*reveal+'%'
+  scan.style.opacity=reveal>0&&reveal<1?1:0
+  intro.style.setProperty('--shade',1-exit)
+  intro.style.clipPath='polygon(0 0,'+(130-130*fade)+'% 0,'+(100-130*fade)+'% 100%,0 100%)'
+  intro.style.opacity=1-smooth(clamp((p-.86)/.08))
+  intro.lastElementChild.style.opacity=1-exit
+  intro.lastElementChild.style.transform='translateY('+exit*32+'px)'
+  yard.style.setProperty('--road-entry',fade)
+  const active=p<.83
+  if(active!==showing){
+   showing=active
+   for(const node of original)node.inert=active
+   intro.inert=!active
+  }
+  intro.hidden=p>=.94
+
+ }
+ function tick(now){
+  frame=0
+  const top=hero.getBoundingClientRect().top
+  const target=travel?clamp(-top/travel):1
+  const dt=Math.min(100,now-last)
+  last=now
+  progress+=(target-progress)*(1-Math.exp(-dt/187))
+  if(Math.abs(target-progress)<.0001||top<=-travel)progress=target
+  else frame=requestAnimationFrame(tick)
+  render(progress)
+ }
+ function request(){
+  if(frame||!travel||scrollY>travel+height&&progress===1)return
+  last=performance.now()-16
+  frame=requestAnimationFrame(tick)
+ }
+ function resize(){
+  cancelAnimationFrame(frame)
+  frame=0
+  hero.classList.toggle('roadStory',ready&&!reduced.matches)
+  height=yard.offsetHeight
+  travel=hero.classList.contains('roadStory')?Math.max(0,hero.offsetHeight-height):0
+  progress=travel?clamp(-hero.getBoundingClientRect().top/travel):1
+  render(progress)
+ }
+ skip.onclick=()=>{
+  const top=scrollY+hero.getBoundingClientRect().top+travel
+  window.scrollTo({top,behavior:'instant'})
+  progress=1
+  render(1)
+  yard.querySelector('.yardnav a')?.focus({preventScroll:true})
+ }
+ intro.hidden=true
+ photo.decode().then(()=>{
+  drawPlan()
+  ready=true
+  resize()
+  addEventListener('scroll',request,{passive:true})
+  new ResizeObserver(resize).observe(yard)
+  reduced.addEventListener('change',resize)
+ }).catch(()=>{photo.remove();intro.remove()})
+}
+
 function start(){
  const hero=$("#inicio")
  if(!hero)return
  observe.disconnect()
+ roadEntrance(hero)
  unlist()
  new MutationObserver(unlist).observe(document.body,{subtree:true,childList:true,characterData:true})
  preview()
