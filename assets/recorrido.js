@@ -562,14 +562,16 @@ function start(){
  const arc=find('.fleetArc'),wash=find('.fleetWash')
  const name=d=>t(d[1],d[2])
  let idx=3,position=idx,target=idx,step=0,visible=false
- let inView=false,raf=0,tween=null,drag=null,timer,paint
+ let inView=false,raf=0,tween=null,drag=null,timer,paint,auto=true
  const refreshQuote=quotePreview(()=>idx)
  function schedule(){
   if(!raf)raf=requestAnimationFrame(renderFleet)
  }
+ // La flota avanza sola solo hasta que la persona elige o toca algo; con movimiento reducido no avanza.
+ function hold(){auto=false;clearTimeout(timer)}
  function restart(){
   clearTimeout(timer)
-  if(visible&&inView&&!step&&!drag&&!document.hidden){
+  if(auto&&!reduced.matches&&visible&&inView&&!step&&!drag&&!document.hidden){
    timer=setTimeout(()=>choose(target+1),3200)
   }
  }
@@ -692,11 +694,13 @@ function start(){
  addEventListener('resize',read)
  document.addEventListener('visibilitychange',restart)
  reduced.addEventListener('change',()=>{labels();restart();read()})
- find('.fleetPrev').onclick=()=>choose(target-1)
- find('.fleetNext').onclick=()=>choose(target+1)
- find('.fleetExplore').onclick=()=>jump(step?0:1)
- steps.forEach((b,i)=>b.onclick=()=>jump(i))
+ find('.fleetPrev').onclick=()=>{hold();choose(target-1)}
+ find('.fleetNext').onclick=()=>{hold();choose(target+1)}
+ find('.fleetExplore').onclick=()=>{hold();jump(step?0:1)}
+ steps.forEach((b,i)=>b.onclick=()=>{hold();jump(i)})
+ slot.addEventListener('focusin',hold)
  find('.fleetQuote').onclick=()=>{
+  hold()
   const [id,es,en,,,,,,service]=equipment[idx]
   addService(service)
   window.dispatchEvent(new CustomEvent('sicsa:equipment',{detail:{service,es,en,id}}))
@@ -704,6 +708,7 @@ function start(){
  slot.onkeydown=e=>{
   if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return
   e.preventDefault()
+  hold()
   choose(target+(e.key==='ArrowRight'?1:-1))
   if(e.target.closest('.fleetRig'))rigs[idx].focus({preventScroll:true})
  }
@@ -727,11 +732,12 @@ function start(){
  arc.onpointerup=arc.onpointercancel=e=>{
   if(!drag||drag.id!==e.pointerId)return
   drag=null
-  if(dragged)choose(Math.round(position))
+  if(dragged){hold();choose(Math.round(position))}
   restart()
  }
  rigs.forEach((b,i)=>b.onclick=e=>{
   if(dragged&&e.detail)return
+  hold()
   if(idx===i)jump(step?0:1)
   else choose(target+wrap(i-idx+4)-4)
  })

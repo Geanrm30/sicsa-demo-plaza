@@ -722,6 +722,19 @@ html[data-motion="reduced"] .fleetRig img{animation:none}
  .fleetSteps{gap:3px;left:2%}
  .rigTour .fleetQuote{right:2%;padding:0 10px}
 }
+/* Los controles del recorrido quedan siempre por encima de la barra flotante y del botón de WhatsApp. */
+.rigTour{--fleetClear:calc(clamp(12px,2vw,24px) + 76px)}
+@media(min-width:760px),(orientation:landscape){
+ .fleetActions,.fleetSteps,.rigTour .fleetQuote{bottom:max(15%,var(--fleetClear))}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .fleetActions,.fleetSteps,.rigTour .fleetQuote{bottom:max(13%,var(--fleetClear))}
+}
+@media(max-width:759px) and (orientation:portrait){
+ .rigTour .fleetQuote{bottom:max(10%,var(--fleetClear))}
+ .fleetSteps{bottom:max(18%,calc(var(--fleetClear) + 49px))}
+ .fleetActions{bottom:max(24%,calc(var(--fleetClear) + 93px))}
+}
 
 .fleetPhoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.42);opacity:0;transition:opacity .6s var(--ease-ui)}
 .rigTour:not([data-step="0"]) .fleetPhoto{opacity:.55}
