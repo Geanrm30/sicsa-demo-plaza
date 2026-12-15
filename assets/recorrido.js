@@ -228,7 +228,7 @@ function introSicsa(hero){
   rect(0,690,1440,2,'#67686b')
   for(let i=0;i<1800;i++)rect(rand(i)*1440,690+rand(i+36)*210,rand(i+12)*5,1,'#ffffff16')
  }
- const N=7800
+ const N=13400
  const sample=document.createElement('canvas')
  sample.width=1100;sample.height=300
  const pen=sample.getContext('2d')
@@ -237,6 +237,27 @@ function introSicsa(hero){
  const alpha=pen.getImageData(0,0,1100,300).data
  const letters=[]
  for(let i=0;i<alpha.length;i+=4)if(alpha[i+3]>128)letters.push(i/4)
+
+ pen.clearRect(0,0,1100,300)
+ pen.save();pen.translate(550,150);pen.scale(.8,.8)
+ pen.lineWidth=6;pen.strokeStyle='#fff'
+ function outline(...arr){
+  pen.beginPath()
+  for(let i=0;i<arr.length;i+=2)pen.lineTo(arr[i],arr[i+1])
+  pen.stroke()
+ }
+ outline(-424,-152,148,-152,175,-177,238,-177,238,-158,185,-158,154,24,-354,24,-424,-152)
+ for(let i=-350;i<150;i+=54)outline(i,-149,i+31,22)
+ outline(-382,-59,165,-59)
+ outline(197,23,219,-141,332,-141,374,-44,418,-27,425,60,375,60,346,22,252,22,211,62,-145,62)
+ outline(238,-120,320,-120,348,-52,230,-52,238,-120)
+ outline(233,-31,279,-31)
+ for(const X of [-277,-142,299])for(const r of [16,32,55,62]){
+  pen.beginPath();pen.arc(X,97,r,0,2*pi);pen.stroke()
+ }
+ pen.restore()
+ const truck=[],pixels=pen.getImageData(0,0,1100,300).data
+ for(let i=3;i<pixels.length;i+=4)if(pixels[i]>128)truck.push(i>>2)
  const points=Array.from({length:N},(_,i)=>{
   const u=rand(i*7),v=rand(i*7+1),z=rand(i*7+2),edge=i%4
   let x=(edge===0?0:edge===1?1:u)*740-370
@@ -245,30 +266,36 @@ function introSicsa(hero){
   if(i%8>=4){x=Math.round(x/74)*74;depth=Math.round(depth/65)*65}
   const l=letters[Math.floor(rand(i*7+4)*letters.length)]
   const a=rand(i+901)*2*pi
-  const side=i%3
-  const wheel=[-239,-102,243][Math.floor(i/3)%3]
-  const tx=side===0?wheel+63*Math.cos(a):side===1?u*470-329:150+u*(v<.48?114:186)
-  const ty=side===0?114+63*Math.sin(a):side===1?-144+v*199:-114+v*178
-  return {x,y,depth,u,v,tx,ty,lx:(l%1100-550)*1.35,ly:(Math.floor(l/1100)-145)*1.35}
+  const j=truck[Math.floor(rand(i+224)*truck.length)]
+  const tx=(j%1100-550)*1.16,ty=(Math.floor(j/1100)-144)*1.16
+  return {x,y,depth,u,v,tx,ty,lx:(l%1100-550)*1.19,ly:(Math.floor(l/1100)-145)*1.19}
  })
  function scene(p){
   const a=.42+p*2.1,c=Math.cos(a),s=Math.sin(a)
   const bloom=ctx.createRadialGradient(720,460,0,720,460,660)
-  bloom.addColorStop(0,'#3b2b18');bloom.addColorStop(1,'#151619')
+  bloom.addColorStop(0,'#281d10');bloom.addColorStop(1,'#090b0f')
   rect(0,0,1440,900,bloom)
-  const move=ease(p,.12,.365),end=ease(p,.51,.726)
+  const move=ease(p,.14,.36),end=ease(p,.52,.724)
   const spread=Math.sin(move*pi)+Math.sin(end*pi)
   ctx.globalCompositeOperation='lighter'
   for(const pt of points){
    const z=pt.depth*c-pt.x*s
    let x=(pt.x*c+pt.depth*s)*1.08,y=pt.y*.91+z*.4
-   x=mix(mix(x,pt.tx*1.35,move),pt.lx,end)+(pt.u-.5)*spread*800
-   y=mix(mix(y,pt.ty*1.35,move),pt.ly,end)+(pt.v-.5)*spread*830
-   const r=1.1+pt.v*2.2
-   rect(720+x,435+y,r,r,pt.u>.8?'#ffdfa7ca':'#ffad2599')
-   if(pt.u>.91)dot(720+x,435+y,r*2,'#fe8e201c')
+   x=mix(mix(x,pt.tx*1.35,move),pt.lx,end)+spread*(pt.u-.5)*880+spread*145*Math.sin(pt.v*5+p*17)
+   y=mix(mix(y,pt.ty*1.35,move),pt.ly,end)+spread*265*Math.cos(pt.u*5+p*17)+spread*z*.42
+   const r=(.72+pt.v*1.92)*(1+.38*Math.sin(p*32+pt.x)+.38*spread)*(1+z/1210)
+   rect(720+x,435+y,r,r,pt.u>.74?'#ffeac2ef':'#ffac22be')
+   if(pt.u>.93)dot(720+x,435+y,r*3,'#fe8e2025')
   }
   ctx.globalCompositeOperation='source-over'
+  for(let i=0;i<210;i++){
+   const x=(rand(i)*1520+p*210)%1520-40,y=rand(i+90)*900-p*90
+   dot(x,y,rand(i+232)**5*6+.75,'#ffbb4938')
+  }
+  ctx.globalAlpha=ease(p,.71,.79)*.82
+  ctx.font='900 294px Arial';ctx.textAlign='center';ctx.fillStyle=gold
+  ctx.save();ctx.translate(720,435);ctx.scale(1.19,1.19);ctx.fillText('SICSA',0,105,1060);ctx.restore()
+  ctx.globalAlpha=1
   const k=p<.27?0:p<.59?1:2
   label((en?['STRUCTURES','EQUIPMENT','ENGINEERS & BUILDERS']:['ESTRUCTURAS','MAQUINARIA','INGENIEROS CONSTRUCTORES'])[k],720,780,32)
   rect(650,119,140,2,gold)
@@ -294,6 +321,7 @@ function introSicsa(hero){
   ctx.scale(scale,scale)
   ctx.translate(-720,-450)
   scene(v)
+  if(!portrait)rect(-300,-60,2040,220,grad(0,-60,0,160,"#0a0b0dd9","#10111400"))
   ctx.restore()
   if(portrait){
    label(en?'Engineering in motion':'Ingeniería en movimiento',w/2,h*.25,w*.062,white,'center',800,w*.9)
