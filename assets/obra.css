@@ -744,3 +744,7 @@ html[data-motion="reduced"] .fleetRig img{animation:none}
 .fleetRig img{filter:contrast(1.045) saturate(1.035)}
 .rigTour[data-step="0"] .fleetPhoto{visibility:hidden}
 html[data-motion="reduced"] .fleetPhoto{transition:none}
+
+/* Misión, visión y valores fijos: tres columnas que se ajustan al ancho. */
+#valores [role=list]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+#valores [role=list] article{width:auto;margin-right:0;height:100%}
