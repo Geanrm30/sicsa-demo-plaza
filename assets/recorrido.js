@@ -166,10 +166,211 @@ function depth(){
  draw()
 }
 
+// Intro de portada. La escena se mueve con el desplazamiento y libera la portada original.
+function introSicsa(hero){
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ const yard=hero.querySelector('.yard')
+ if(!yard||reduce.matches)return
+ const stage=document.createElement('div'),canvas=document.createElement('canvas')
+ const ctx=canvas.getContext('2d')
+ if(!ctx)return
+ const skip=document.createElement('button')
+ const original=Array.from(yard.children)
+ Object.assign(stage.style,{position:'absolute',inset:'0',zIndex:'8',background:'#151619',overflow:'hidden'})
+ Object.assign(canvas.style,{width:'100%',height:'100%',display:'block'})
+ Object.assign(skip.style,{position:'absolute',bottom:'6%',right:'5%',padding:'12px 19px',border:'1px solid #ffffff60',borderRadius:'32px',color:'#fff',fontSize:'14px',background:'#15161abe',cursor:'pointer'})
+ stage.append(canvas,skip)
+ yard.prepend(stage)
+ const spacer=document.createElement('div')
+ spacer.style.height='165svh'
+ hero.append(spacer)
+ yard.style.position='sticky'
+ yard.style.top='0'
+ const gold='#ffc326',white='#faf7ed',black='#101115',pi=Math.PI
+ const mix=(a,b,k)=>a+(b-a)*k
+ const ease=(v,a=0,b=1)=>.5-.5*Math.cos(pi*clamp((v-a)/(b-a)))
+ const rand=i=>{const x=Math.sin(i*129.31+23)*17883;return x-Math.floor(x)}
+ function rect(x,y,w,h,c,r=0){
+  ctx.fillStyle=c
+  if(!r)return ctx.fillRect(x,y,w,h)
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()
+ }
+ function dot(x,y,r,c){
+  ctx.beginPath();ctx.arc(x,y,r,0,2*pi);ctx.fillStyle=c;ctx.fill()
+ }
+ function path(points,c,line=0){
+  ctx.beginPath()
+  for(let i=0;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1])
+  if(line){ctx.strokeStyle=c;ctx.lineWidth=line;ctx.stroke()}
+  else{ctx.fillStyle=c;ctx.fill()}
+ }
+ function label(str,x,y,size,c=white,align='center',weight=800,max=1400){
+  ctx.textAlign=align;ctx.font=weight+' '+size+'px "Hanken Grotesk Variable",Arial,sans-serif'
+  ctx.fillStyle=c;ctx.fillText(str,x,y,max)
+ }
+ function grad(x,y,X,Y,...colors){
+  const g=ctx.createLinearGradient(x,y,X,Y)
+  colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g
+ }
+ function local(x,y,angle,action){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);action();ctx.restore()
+ }
+ let w,h,portrait,en
+ function industrial(){
+  rect(0,0,1440,900,grad(0,0,0,900,'#17191c','#393b3c','#171819'))
+  for(let j=0;j<30;j++){
+   const x=j*52-10,y=620-rand(j)*170
+   rect(x,y,58,680-y,'#212328')
+   for(let k=0;k<7;k++)rect(x+6,y+k*20,40,3,'#303237')
+   rect(x+13,y-18,2,18,'#22232a')
+  }
+  rect(0,690,1440,210,grad(0,690,0,900,'#222428','#101114'))
+  rect(0,690,1440,2,'#67686b')
+  for(let i=0;i<1800;i++)rect(rand(i)*1440,690+rand(i+36)*210,rand(i+12)*5,1,'#ffffff16')
+ }
+ function wheel(x,y,r,spin){
+  local(x,y,spin,()=>{
+   dot(0,0,r,black)
+   for(let i=0;i<28;i++)local(0,0,i*pi/14,()=>rect(-3,r-6,7,7,'#29292a'))
+   dot(0,0,r*.72,'#060708');dot(0,0,r*.58,'#d7d1bd');dot(0,0,r*.46,'#595753')
+   for(let i=0;i<8;i++)dot(Math.sin(i*pi/4)*r*.35,Math.cos(i*pi/4)*r*.35,2.3,'#222')
+   dot(0,0,r*.24,'#aba698')
+  })
+ }
+ function scene(p){
+  industrial()
+  const move=ease(p,.56,.84),tip=ease(p,.18,.33)-ease(p,.45,.59)
+  const lift=ease(p,0,.2)-ease(p,.48,.67)
+  label('SICSA',720,472,369,'#f4f1e8','center',900,1380)
+  label(en?'EARTHMOVING':'MOVIMIENTO DE TIERRA',720,149,22,gold)
+  const steel=grad(0,426,0,628,'#fffdf4','#c9c7c0','#898784')
+  const yellow=grad(0,470,0,630,'#ffd34c','#ffb320','#aa5809')
+  local(-130*move,0,0,()=>{
+   rect(110,593,433,101,black,50)
+   rect(127,608,399,71,'#494442',36)
+   for(let i=0;i<7;i++)wheel(166+i*53,643,30,0)
+   for(let i=0;i<21;i++)rect(152+i*17,592,12,8,'#555253')
+   rect(212,565,220,32,black)
+   rect(86,487,416,88,yellow,18)
+   rect(102,509,180,45,'#292a2a',4)
+   label('SICSA',190,540,28)
+   path([290,568,290,383,406,383,455,514,455,568],black)
+   path([303,398,396,398,430,505,303,505],grad(309,390,400,500,'#a2b9ba','#334453','#141b1d'))
+   rect(350,394,6,120,black);rect(285,377,129,10,gold);rect(301,515,132,44,yellow)
+   const ex=568+lift*55,ey=275-lift*83,bx=802+lift*35,by=419-lift*92
+   const arm=[449,540,ex,ey,bx,by]
+   ctx.lineJoin='round';path(arm,black,59);path(arm,gold,48);path(arm,'#b57516',4)
+   path([404,537,ex-9,ey+68],black,20);path([404,537,ex-9,ey+68],'#bcc4c5',10)
+   for(let i=0;i<6;i+=2){dot(arm[i],arm[i+1],13,'#282827');dot(arm[i],arm[i+1],7,'#919190')}
+   local(bx,by,tip*1.35,()=>{
+    path([-47,-2,11,-19,84,20,108,4,100,36,35,71,-31,51], '#393431')
+    path([-47,-2,11,-19,26,51,-31,51], '#b87e24')
+    path([-33,0,11,-10,18,37,-22,37], '#da9c2e')
+    dot(0,0,9,black)
+   })
+  })
+  local(836*move,0,0,()=>{
+   rect(666,587,658,45,'#111216')
+   path([647,439,1087,439,1060,575,686,575],steel)
+   for(let j=0;j<8;j++)path([667+j*54,449,689+j*50,568],'#807f78',7)
+   rect(641,431,476,13,'#e8e5db')
+   rect(700,574,360,12,'#645853')
+   rect(1094,422,128,175,steel,14)
+   path([1106,438,1206,438,1215,503,1106,503], '#252933')
+   path([1111,443,1195,443,1202,485], '#536876')
+   rect(1202,507,123,105,steel,9)
+   rect(1302,523,30,65,black);rect(1299,581,30,12,'#fff5b9');rect(1290,606,61,22,'#aaa59d')
+   rect(1081,454,7,116,'#ddd');rect(1100,541,114,16,'#8c2622')
+   for(const x of [761,877,1240])wheel(x,639,52,move*16)
+   for(let i=0;i<360;i++){
+    const a=clamp((p-.21-rand(i)*.135)/.115)
+    if(!a)continue
+    const x=819+(rand(i+32)-.5)*185*a
+    dot(x,374+67*a*a-42*(1-Math.abs(x-819)/95)*rand(i+5)*a,3+rand(i+88)*6,['#98653d','#5d412e','#b78c59'][i%3])
+   }
+  })
+ }
+
+ let raf=0,last=0,p=0
+ function render(v){
+  const fade=ease(v,.79,.96)
+  stage.style.opacity=1-fade
+  stage.hidden=v>=.96
+  stage.inert=v>.84
+  for(const el of original)if(el.inert!==(v<.84))el.inert=v<.84
+  if(stage.hidden)return
+  en=document.documentElement.lang==='en'
+  const title=en?'Enter site ↓':'Entrar al sitio ↓'
+  if(skip.textContent!==title)skip.textContent=title
+  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
+  rect(0,0,w,h,'#151619')
+  ctx.save()
+  const scale=Math.min(w/1440,h/900)
+  ctx.translate(w/2,h/2)
+  ctx.scale(scale,scale)
+  ctx.translate(-720,-450)
+  scene(v)
+  ctx.restore()
+  if(portrait){
+   label(en?'Earthmoving':'Movimiento de tierra',w/2,h*.25,w*.062,white,'center',800,w*.9)
+   label('NICARAGUA    /    SICSA',w/2,h*.77,w*.032,gold)
+  }
+  const left=w*.05
+  const font=Math.min(19,Math.max(13,w*.014))
+  label('SICSA',left,h*.086,font*1.4,white,'left',900)
+  rect(left,h*.086+9,42,3,gold)
+  label(en?'ENGINEERING & CONSTRUCTION':'INGENIERÍA Y CONSTRUCCIÓN',left,h*.086+30,font*.78,'#dedede','left',600)
+  const y=h*.94-21
+  rect(left,y,Math.min(w*.34,280),2,'#ffffff35')
+  rect(left,y,Math.min(w*.34,280)*clamp(v/.85),2,gold)
+  label(en?'SCROLL TO EXPLORE':'DESLIZA PARA EXPLORAR',left,y-12,Math.max(10,font*.73),white,'left',600,w*.4)
+ }
+ function frame(now){
+  raf=0
+  const target=clamp(-hero.getBoundingClientRect().top/Math.max(1,spacer.offsetHeight))
+  const dt=Math.min(100,now-last);last=now
+  p+=(target-p)*(1-Math.exp(-dt/125))
+  if(Math.abs(target-p)<.0001||target===1)p=target
+  else raf=requestAnimationFrame(frame)
+  render(p)
+ }
+ function request(){
+  if(raf||stage.hidden&&hero.getBoundingClientRect().top<=-spacer.offsetHeight)return
+  last=performance.now()-16
+  raf=requestAnimationFrame(frame)
+ }
+ function resize(){
+  w=yard.clientWidth;h=yard.clientHeight;portrait=h>w
+  const d=Math.min(2,devicePixelRatio)
+  canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
+  p=clamp(-hero.getBoundingClientRect().top/Math.max(1,spacer.offsetHeight))
+  render(p)
+ }
+ skip.onclick=()=>{
+  window.scrollTo({top:scrollY+hero.getBoundingClientRect().top+spacer.offsetHeight,behavior:'instant'})
+  p=1;render(p)
+  yard.querySelector('nav a')?.focus({preventScroll:true})
+ }
+ const observer=new ResizeObserver(resize)
+ observer.observe(yard)
+ const lang=new MutationObserver(request)
+ lang.observe(document.documentElement,{attributeFilter:['lang']})
+ window.addEventListener('scroll',request,{passive:true})
+ reduce.addEventListener('change',()=>{
+  cancelAnimationFrame(raf);observer.disconnect();lang.disconnect()
+  window.removeEventListener('scroll',request)
+  render(1);stage.remove();spacer.remove()
+  yard.style.position='';yard.style.top=''
+ },{once:true})
+ resize()
+ document.fonts.ready.then(request)
+}
+
 function start(){
  const hero=$("#inicio")
  if(!hero)return
  observe.disconnect()
+ introSicsa(hero)
  unlist()
  new MutationObserver(unlist).observe(document.body,{subtree:true,childList:true,characterData:true})
  preview()
