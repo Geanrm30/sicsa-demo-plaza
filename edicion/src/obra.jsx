@@ -124,6 +124,7 @@ function Quote(){
  function submit(e){
   e.preventDefault()
   if(!clean(fields.name)||(needsDetails&&!clean(fields.message)))return
+  if(!['50587912024','50586197763'].includes(phone))return
   window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(preview),'_blank','noopener,noreferrer')
  }
  U.useEffect(()=>{if(!needsDetails)document.getElementById("cot-msg")?.setCustomValidity("")},[needsDetails])
@@ -139,6 +140,12 @@ function Quote(){
    <label>{q.msg}{!needsDetails?t(" (opcional)"," (optional)"):""}<textarea id="cot-msg" name="msg" required={needsDetails} maxLength={500} rows={4} placeholder={t('¿Qué necesitás construir? Incluí medidas y fechas si las tenés.','What do you need built? Include dimensions and dates if available.')} {...bind('message')}/><small>{fields.message.length} / 500</small></label>
    <fieldset><legend>{q.sendTo}</legend>{['50587912024','50586197763'].map(n=><label key={n}><input type="radio" name="num" checked={phone===n} value={n} onChange={()=>route(n)}/>{' +505 '+n.slice(3,7)+' '+n.slice(7)}</label>)}</fieldset>
    <details className="draft"><summary>{t('Vista previa del mensaje','Preview message')}</summary><CopyDraft text={preview}/></details>
+   <details className="draft">
+    <summary>{t('Privacidad y uso de datos','Privacy and data use')}</summary>
+    <p>{t('El borrador se prepara en este dispositivo. Al continuar, el texto se comparte con WhatsApp en un enlace que puede quedar en el historial. Revisalo antes de enviarlo a SICSA para cotizar. Evitá incluir datos bancarios, documentos o información sensible.','This device prepares the draft. Continuing shares the text with WhatsApp through a link that may remain in your history. Review it before sending it to SICSA for a quote. Avoid bank details, ID documents or sensitive information.')}</p>
+    <p>{t('El navegador guarda tu preferencia de idioma. GitHub Pages aloja este sitio y puede registrar tu dirección IP. Google recibe datos de conexión si abrís su mapa. Para consultas sobre tus datos, usá los canales de contacto de SICSA.','Your browser saves your language preference. GitHub Pages hosts this site and may log your IP address. Google receives connection data if you open its map. Contact SICSA with questions about your data.')}</p>
+   </details>
+   <small>{t('Al continuar, WhatsApp recibe el borrador del mensaje.','Continuing shares your draft with WhatsApp.')}</small>
    <button type="submit">{t('Continuar en WhatsApp','Continue to WhatsApp')}<Arrow rot={-45}/></button>
   </form></div></section>
 }

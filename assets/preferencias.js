@@ -1,5 +1,11 @@
 // Política local de SICSA. Las demás consultas del navegador no se modifican.
 ;(() => {
+  // Pages cannot serve custom frame-ancestors headers. Keep embedded controls inert.
+  if (window.self === window.top) {
+    const root = document.getElementById('root')
+    root.hidden = false
+    root.inert = false
+  }
   const platform = navigator.userAgentData?.platform || navigator.platform || ''
   const windows = /^(Windows|Win32|Win64)$/i.test(platform) || /Windows NT/i.test(navigator.userAgent)
   const reduce = windows ? 'not all' : '(prefers-reduced-motion: reduce)'
