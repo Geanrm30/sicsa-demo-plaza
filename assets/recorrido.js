@@ -203,16 +203,22 @@ function mapaCobertura(){
   root.querySelectorAll('.top g').forEach((g,j)=>g.classList.toggle('on',j===i))
   el('figcaption').textContent='●   '+regions[i][0]+(regions[i][0]==='Managua'?t('   /   Oficina central','   /   Head office'):'')
  }
- sel.onchange=()=>show(chosen=sel.selectedIndex)
+ function selectRegion(i){
+  chosen=i
+  show(i)
+  syncLocation()
+ }
+ sel.onchange=()=>selectRegion(sel.selectedIndex)
  root.querySelectorAll('.top g').forEach((g,i)=>{
   g.onpointerenter=e=>{if(e.pointerType==='mouse')show(i)}
-  g.onclick=()=>show(chosen=i)
+  g.onclick=()=>selectRegion(i)
  })
  el('svg').onpointerleave=()=>show(chosen)
- el('a').onclick=()=>{
+ el('a').onclick=syncLocation
+ function syncLocation(){
   const input=$('#cot-lugar')
   if(input&&(!input.value||regions.some(r=>r[0]===input.value))){
-   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,sel.value)
+   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,regions[chosen][0])
    input.dispatchEvent(new Event('input',{bubbles:true}))
   }
  }
@@ -330,7 +336,10 @@ function cierre(){
  const footer=$('#contacto')
  if(!footer)return
  const host=document.createElement('div')
- footer.before(host)
+ footer.after(host)
+ footer.style.paddingBottom='48px'
+ const wordmark=footer.querySelector(':scope > div[aria-hidden="true"].absolute')
+ if(wordmark)wordmark.style.display='none'
  const root=host.attachShadow({mode:'open'})
  const style=new CSSStyleSheet()
  style.replaceSync(`
@@ -346,9 +355,10 @@ function cierre(){
  b{display:block;color:#ffc326}
  a{display:inline-flex;align-items:center;gap:32px;border-radius:9px;background:#ffc326;color:#151619;text-decoration:none;font-size:clamp(15px,1.25vw,22px);font-weight:650;padding:16px 24px}
  a:hover{background:#ffda74}
- aside{position:absolute;bottom:7%;left:7%;width:86%;border-bottom:1px solid #ffffff55;padding-bottom:16px}
+ aside{position:absolute;bottom:max(100px,7%);left:7%;width:86%;border-bottom:1px solid #ffffff55;padding-bottom:16px}
  i{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:#ffc326;transform-origin:left}
  @media(max-width:700px){article{top:41%}h2{font-size:11.6vw}small,aside{letter-spacing:.1em}}
+ @media(max-height:540px){aside{display:none}article{top:38%}h2{font-size:13vh;margin:2vh 0}}
  @media(prefers-reduced-motion:reduce){:host{height:100svh}}
  `)
  root.adoptedStyleSheets=[style]
