@@ -203,16 +203,22 @@ function mapaCobertura(){
   root.querySelectorAll('.top g').forEach((g,j)=>g.classList.toggle('on',j===i))
   el('figcaption').textContent='●   '+regions[i][0]+(regions[i][0]==='Managua'?t('   /   Oficina central','   /   Head office'):'')
  }
- sel.onchange=()=>show(chosen=sel.selectedIndex)
+ function selectRegion(i){
+  chosen=i
+  show(i)
+  syncLocation()
+ }
+ sel.onchange=()=>selectRegion(sel.selectedIndex)
  root.querySelectorAll('.top g').forEach((g,i)=>{
   g.onpointerenter=e=>{if(e.pointerType==='mouse')show(i)}
-  g.onclick=()=>show(chosen=i)
+  g.onclick=()=>selectRegion(i)
  })
  el('svg').onpointerleave=()=>show(chosen)
- el('a').onclick=()=>{
+ el('a').onclick=syncLocation
+ function syncLocation(){
   const input=$('#cot-lugar')
   if(input&&(!input.value||regions.some(r=>r[0]===input.value))){
-   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,sel.value)
+   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,regions[chosen][0])
    input.dispatchEvent(new Event('input',{bubbles:true}))
   }
  }
