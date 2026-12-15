@@ -1,10 +1,12 @@
 /* Tira de obras: se arrastra con inercia. Avance continuo con ratón y pantalla táctil. */
 (function () {
   var fotos = [
-    ["asfalto-1", "Pavimento asfáltico"], ["concreto-1", "Obra de concreto"], ["deporte-1", "Obra deportiva"],
-    ["asfalto-4", "Pavimento asfáltico"], ["plazas-1", "Plaza comercial"], ["concreto-3", "Obra de concreto"],
-    ["deporte-8", "Obra deportiva"], ["asfalto-7", "Pavimento asfáltico"], ["plazas-4", "Plaza comercial"],
-    ["deporte-2", "Obra deportiva"], ["concreto-5", "Obra de concreto"], ["asfalto-10", "Pavimento asfáltico"]
+    ["asfalto-7", "Pavimento asfáltico"],
+    ["concreto-3", "Obra de concreto"],
+    ["tierra-2", "Movimiento de tierra"],
+    ["plazas-3", "Plaza comercial"],
+    ["deporte-2", "Obra deportiva"],
+    ["edificios-16", "Edificación"]
   ];
 
   function crear() {
@@ -38,7 +40,7 @@
       img.alt = f[1];
       if(i>=fotos.length) img.alt="";
       img.loading="lazy";
-      img.width=[1600,1696,1600,1500,1600,1696,1696,1500,1600,1440,1280,1500][i%fotos.length]; img.height=[1200,956,1066,1125,1200,956,956,843,1200,960,720,1125][i%fotos.length];
+      img.width=[1500,1696,1600,1600,1440,1280][i%fotos.length]; img.height=[843,956,1200,1200,960,960][i%fotos.length];
       img.decoding = "async";
       img.draggable = false;
       img.addEventListener("error", () => {
@@ -47,7 +49,7 @@
       pista.appendChild(img);
     });
 
-    const enLabels = {asfalto:'Asphalt paving',concreto:'Concrete work',deporte:'Sports facility',plazas:'Shopping center'};
+    const enLabels = {asfalto:'Asphalt paving',concreto:'Concrete work',tierra:'Earthworks',plazas:'Shopping center',deporte:'Sports facility',edificios:'Building'};
     function translate(){
       const english=document.documentElement.lang==='en';
       tira.setAttribute('aria-label',english?'SICSA project photos':'Fotos de obras de SICSA');
