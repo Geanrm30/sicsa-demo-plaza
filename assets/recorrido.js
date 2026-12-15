@@ -166,10 +166,156 @@ function depth(){
  draw()
 }
 
+function roadEntrance(hero){
+ const yard=hero.querySelector('.yard')
+ if(!yard)return
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const intro=document.createElement('div')
+ intro.className='roadIntro'
+ intro.innerHTML=` <div class="outside"></div>
+ <img class="truckZoom" alt="" src="./assets/volquete.webp">
+ <div class="glassView">
+ <img class="roadView" src="./assets/carretera.webp" alt="" fetchpriority="high">
+ <svg class="dashboard" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+ <linearGradient id="dashS" x2="0" y2="1"><stop stop-color="#54535a"/><stop offset=".07" stop-color="#22242c"/><stop offset=".4" stop-color="#0d1018"/><stop offset="1" stop-color="#030609"/></linearGradient>
+ <linearGradient id="wheelS" x2="0" y2="1"><stop stop-color="#474348"/><stop offset=".14" stop-color="#1b1b20"/><stop offset=".5" stop-color="#090a0e"/></linearGradient>
+ <linearGradient id="tintS" x2="0" y2="1"><stop stop-color="#00101e" stop-opacity=".93"/><stop offset=".44" stop-color="#0a0d13" stop-opacity=".1"/><stop offset="1" stop-color="#11141a" stop-opacity=".44"/></linearGradient>
+ </defs>
+ <path fill="url(#tintS)" d="M0 0H1440V900H0Z"/>
+ <path fill="#090b10" stroke="#292a31" stroke-width="9" d="M0 0H1440V730L1280 110Q1270 73 1210 73H192Q140 73 130 114L0 740Z"/>
+ <path fill="#101116" d="M632 38h80v67h-80zM556 85h235q12 0 12 12v53q0 12-12 12H556q-12 0-12-12V97q0-12 12-12Z"/>
+ <rect x="553" y="93" width="240" height="59" rx="8" fill="#293744"/>
+ <path fill="#121920" d="M553 138l67-34 30 12 40-11 36 20 67-15v42H553Z"/>
+ <path fill="none" stroke="#090c0f" stroke-width="8" d="M31 653L707 619M661 621L386 669M754 657l568-28M1269 632l-231 43"/>
+ <path fill="url(#dashS)" d="M0 656Q700 603 1440 660V900H0Z"/>
+ <path fill="#08090e" stroke="#494447" stroke-width="7" d="M52 887l36-165q6-41 82-48q194-31 416 0q62 6 78 66l27 147Z"/>
+ <g id="instruments"></g>
+ <path fill="#101217" stroke="#595455" stroke-width="4" d="M745 735h248l14 141H726Z"/>
+ <path stroke="#34383c" stroke-width="5" d="M760 750h216M760 762h216M760 774h216M760 786h216M760 798h216"/>
+ <rect x="769" y="820" width="194" height="40" rx="5" fill="#080909"/>
+ <text x="866" y="846" text-anchor="middle" style="font:18px monospace;letter-spacing:5px" fill="#ffbb55">SICSA</text>
+ <path d="M1085 725h309" stroke="#bb8951" stroke-width="3"/>
+ <ellipse cx="372" cy="917" rx="298" ry="296" fill="none" stroke="#05070a" stroke-width="65"/>
+ <ellipse cx="372" cy="917" rx="298" ry="296" fill="none" stroke="url(#wheelS)" stroke-width="55"/>
+ <path d="M72 847l195 14q100-39 216 0l188-14-50 53H130Z" fill="url(#dashS)"/>
+ </svg></div>
+ <div class="roadCaption">
+  <div class="mini"><em></em><span></span></div>
+  <strong></strong>
+  <button type="button"></button>
+ </div>`
+ const photo=intro.querySelector('.roadView')
+ const skip=intro.querySelector('button')
+ const original=Array.from(yard.children)
+ yard.prepend(intro)
+ const glass=intro.querySelector('.glassView')
+ const dashboard=intro.querySelector('.dashboard')
+ const truck=intro.querySelector('.truckZoom')
+ const vehicle=yard.querySelector('.machine img')
+ const instruments=dashboard.querySelector('#instruments')
+ for(const [x,r,a] of [[190,48,35],[310,77,-45],[480,77,46],[598,45,-40]]){
+  const ticks=Array.from({length:41},(_,i)=>
+   '<path stroke="'+(i>34?'#ed6930':'#ffe0a7')+'" stroke-width="2" transform="rotate('+(i*6-120)+')" d="M0 -'+(r-7)+'v'+(i%5?4:10)+'"/>').join('')
+  instruments.innerHTML+='<g transform="translate('+x+' 776)"><circle r="'+r+'" fill="#16181d" stroke="#79726d" stroke-width="4"/>'+ticks+'<path transform="rotate('+a+')" fill="#ff7727" d="M-4 8L0 -'+(r-11)+' 4 8Z"/><circle r="9" fill="#27252a"/></g>'
+ }
+
+ function translate(){
+  intro.querySelector('span').textContent=t('SICSA · Infraestructura vial','SICSA · Road infrastructure')
+  intro.querySelector('strong').textContent=t('En ruta','On the road')
+  skip.innerHTML=arrow(90)+t('Entrar al sitio','Enter site')
+ }
+ translate()
+ new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ let height=0,travel=0,progress=0,last=0,frame=0,ready=false,showing
+ const smooth=x=>x*x*(3-2*x)
+ function render(p){
+  // Coordinates of the windshield on the 768 x 512 dump truck cutout.
+  const box=vehicle.getBoundingClientRect(),base=yard.getBoundingClientRect()
+  const fit=box.width/768
+  const zoom=smooth(clamp((p-.13)/.68))
+  const factor=Math.exp((1-zoom)*Math.log(Math.max(base.width/42,base.height/25)/fit))
+  const k=fit*factor
+  truck.style.visibility=p<.19?"hidden":"visible"
+  const cx=base.width*.5+(box.left-base.left+213*fit-base.width*.5)*zoom
+  const cy=height*.5+(box.top-base.top+204*fit-height*.5)*zoom
+  truck.style.width=box.width+'px'
+  truck.style.left=truck.style.top='0'
+  truck.style.transform='translate('+(cx-213*k)+'px,'+(cy-204*k)+'px) scale('+factor+')'
+  const opening=smooth(clamp((p-.19)/.23))
+  const w=base.width*(1-opening)+100*k*opening
+  const h=height*(1-opening)+47*k*opening
+  glass.style.width=base.width+'px'
+  glass.style.height=height+'px'
+  glass.style.transform='translate('+(cx-w/2)+'px,'+(cy-h/2)+'px) scale('+w/base.width+','+h/height+')'
+  glass.style.clipPath='polygon('+12*opening+'% '+14*opening+'%,'+(100-4*opening)+'% '+2*opening+'%,'+(100-16*opening)+'% 100%,0 '+(100-8*opening)+'%)'
+  glass.style.opacity=1-smooth(clamp((p-.4)/.29))
+  const close=smooth(clamp(p/.29))
+  dashboard.style.transform='scale('+(1+close*.68)+')'
+  dashboard.style.opacity=1-close
+  photo.style.transform='scale('+(base.width/w*(1-opening)+opening)+','+(height/h*(1-opening)+opening)+')'
+  const fade=smooth(clamp((p-.74)/.19))
+  const exit=smooth(clamp(p/.17))
+  intro.style.opacity=1-fade
+  intro.lastElementChild.style.opacity=1-exit
+  intro.lastElementChild.style.transform='translateY('+exit*32+'px)'
+  yard.style.setProperty('--road-entry',fade)
+  const active=p<.83
+  if(active!==showing){
+   showing=active
+   for(const node of original)node.inert=active
+   intro.inert=!active
+  }
+  intro.hidden=p>=.94
+
+ }
+ function tick(now){
+  frame=0
+  const top=hero.getBoundingClientRect().top
+  const target=travel?clamp(-top/travel):1
+  const dt=Math.min(100,now-last)
+  last=now
+  progress+=(target-progress)*(1-Math.exp(-dt/187))
+  if(Math.abs(target-progress)<.0001||top<=-travel)progress=target
+  else frame=requestAnimationFrame(tick)
+  render(progress)
+ }
+ function request(){
+  if(frame||!travel||scrollY>travel+height&&progress===1)return
+  last=performance.now()-16
+  frame=requestAnimationFrame(tick)
+ }
+ function resize(){
+  cancelAnimationFrame(frame)
+  frame=0
+  hero.classList.toggle('roadStory',ready&&!reduced.matches)
+  height=yard.offsetHeight
+  travel=hero.classList.contains('roadStory')?Math.max(0,hero.offsetHeight-height):0
+  progress=travel?clamp(-hero.getBoundingClientRect().top/travel):1
+  render(progress)
+ }
+ skip.onclick=()=>{
+  const top=scrollY+hero.getBoundingClientRect().top+travel
+  window.scrollTo({top,behavior:'instant'})
+  progress=1
+  render(1)
+  yard.querySelector('.yardnav a')?.focus({preventScroll:true})
+ }
+ intro.hidden=true
+ photo.decode().then(()=>{
+  ready=true
+  resize()
+  addEventListener('scroll',request,{passive:true})
+  new ResizeObserver(resize).observe(yard)
+  reduced.addEventListener('change',resize)
+ }).catch(()=>{photo.remove();intro.remove()})
+}
+
 function start(){
  const hero=$("#inicio")
  if(!hero)return
  observe.disconnect()
+ roadEntrance(hero)
  unlist()
  new MutationObserver(unlist).observe(document.body,{subtree:true,childList:true,characterData:true})
  preview()
