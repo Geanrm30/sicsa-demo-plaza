@@ -19,7 +19,7 @@ function Fleet({ready}){
  const {t,c}=useCopy(),{selected}=U.useContext(Scope)
  return <section id="inicio" data-label={c.nav.items[0][1]} className={'fleet '+(ready?'fleetReady':'')}>
  <div className="yard opening">
- <div className="slant"/><header className="yardnav wrap"><img src="./assets/logo-claro.webp" alt="SICSA Ingenieros Constructores"/><nav aria-label={c.nav.main}>{[c.nav.items[1],['#maquinaria',t('Maquinaria','Equipment')],...c.nav.items.slice(2,4),['#contacto',c.nav.contact]].map(([link,title])=><a key={link} href={link}>{title}</a>)}</nav></header>
+ <div className="slant"/><header className="yardnav wrap"><img src="./assets/logo-280.webp" width="280" height="188" alt="SICSA Ingenieros Constructores"/><nav aria-label={c.nav.main}>{[c.nav.items[1],['#maquinaria',t('Maquinaria','Equipment')],...c.nav.items.slice(2,4),['#contacto',c.nav.contact]].map(([link,title])=><a key={link} href={link}>{title}</a>)}</nav></header>
  <div className="wrap yardmid">
  <div className="yardcopy"><div className="mini"><em/> {t('Ingenieros constructores','Engineers & builders')} &nbsp; / &nbsp; Nicaragua</div>
  <h1>{t('Ingeniería','Engineering')}<br/>{t('que construye','that builds')}<span>.</span></h1>
@@ -27,7 +27,7 @@ function Fleet({ready}){
  <div className="yardlinks"><a className="ybtn" href="#cotizar">{c.hero.cta1}{selected.length?' ('+selected.length+')':''}<Arrow rot={-45}/></a><a href="#servicios">{c.hero.cta2}<Arrow rot={90}/></a></div></div>
  <div className="machine">
   <div className="baseShadow"/>
-  <img src="./assets/volquete.webp" alt={t('Camión volquete','Dump truck')} fetchPriority="high"/>
+  <img src="./assets/volquete.webp" width="1536" height="1024" srcSet="./assets/volquete-768.webp 768w, ./assets/volquete.webp 1536w" sizes="(max-width: 760px) 92vw, 55vw" alt={t('Camión volquete','Dump truck')} fetchPriority="high"/>
  </div>
  </div>
  <div className="yardfoot wrap">
@@ -125,6 +125,7 @@ function Quote(){
   e.preventDefault()
   if(!clean(fields.name)||(needsDetails&&!clean(fields.message)))return
   if(!['50587912024','50586197763'].includes(phone))return
+  if (!navigator.globalPrivacyControl && navigator.doNotTrack !== '1' && window.self === window.top) window.dispatchEvent(new CustomEvent('sicsa:metric',{detail:'abrir_borrador'}))
   window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(preview),'_blank','noopener,noreferrer')
  }
  U.useEffect(()=>{if(!needsDetails)document.getElementById("cot-msg")?.setCustomValidity("")},[needsDetails])
