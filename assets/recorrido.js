@@ -336,7 +336,10 @@ function cierre(){
  const footer=$('#contacto')
  if(!footer)return
  const host=document.createElement('div')
- footer.before(host)
+ footer.after(host)
+ footer.style.paddingBottom='48px'
+ const wordmark=footer.querySelector(':scope > div[aria-hidden="true"].absolute')
+ if(wordmark)wordmark.style.display='none'
  const root=host.attachShadow({mode:'open'})
  const style=new CSSStyleSheet()
  style.replaceSync(`
@@ -352,9 +355,10 @@ function cierre(){
  b{display:block;color:#ffc326}
  a{display:inline-flex;align-items:center;gap:32px;border-radius:9px;background:#ffc326;color:#151619;text-decoration:none;font-size:clamp(15px,1.25vw,22px);font-weight:650;padding:16px 24px}
  a:hover{background:#ffda74}
- aside{position:absolute;bottom:7%;left:7%;width:86%;border-bottom:1px solid #ffffff55;padding-bottom:16px}
+ aside{position:absolute;bottom:max(100px,7%);left:7%;width:86%;border-bottom:1px solid #ffffff55;padding-bottom:16px}
  i{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:#ffc326;transform-origin:left}
  @media(max-width:700px){article{top:41%}h2{font-size:11.6vw}small,aside{letter-spacing:.1em}}
+ @media(max-height:540px){aside{display:none}article{top:38%}h2{font-size:13vh;margin:2vh 0}}
  @media(prefers-reduced-motion:reduce){:host{height:100svh}}
  `)
  root.adoptedStyleSheets=[style]
