@@ -44,7 +44,7 @@ function unlist(){
    p.textContent=t('En Proyectos puedes ver fotos de nuestras obras por categoría.','Visit Projects to browse our work by category.')
  })
 }
-// The first five service choices and the project filters share the catalog order.
+// Project filters follow the catalog order; the sixth (buildings) matches the "Edificio u oficinas" service.
 function addService(index){
  const button=document.querySelectorAll('.picks button')[index]
  if(button?.getAttribute('aria-pressed')==='false')button.click()
@@ -56,7 +56,8 @@ function preview(){
   ['concreto-4','Concreto','Concrete','Preparación del terreno junto al camión mezclador','Site preparation beside the concrete mixer'],
   ['tierra-7','Tierra','Earthworks','Tractor de orugas nivelando el terreno','Crawler tractor grading the site'],
   ['plazas-4','Plazas','Retail','Acceso en construcción frente a locales comerciales','Access road under construction in front of retail units'],
-  ['deporte-4','Deporte','Sports','Campo deportivo con graderías','Sports field with spectator seating']
+  ['deporte-4','Deporte','Sports','Campo deportivo con graderías','Sports field with spectator seating'],
+  ['edificios-11','Edificios','Buildings','Complejo judicial con el techo terminado','Judicial complex with its finished roof']
  ]
  const view=document.createElement('div')
  view.className='inlineWorks'
