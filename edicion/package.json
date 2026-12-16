@@ -1,1 +1,1 @@
-{"name":"sicsa-maquinaria","private":true,"type":"module","scripts":{"build":"node build.mjs"},"devDependencies":{"esbuild":"0.28.2","playwright":"1.56.1"}}
+{"name":"sicsa-maquinaria","private":true,"type":"module","scripts":{"build":"node build.mjs"},"devDependencies":{"esbuild":"0.28.2","playwright":"1.66.0"}}
