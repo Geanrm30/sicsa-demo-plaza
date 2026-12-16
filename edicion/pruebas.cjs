@@ -20,7 +20,10 @@ await p.waitForSelector('.dims input',{state:'attached'})
 const checks=await p.evaluate(()=>{
 const results=[],check=(s,x)=>results.push((x?'OK  ':'FALLO  ')+s)
 check('Página principal interactiva',!document.querySelector('#root').inert&&!document.querySelector('#root').hidden)
-check('Mapa externo pendiente de consentimiento',!document.querySelector('iframe')&&[...document.querySelectorAll('button')].some(b=>b.textContent.includes('Google Maps')))
+const mapa=document.querySelectorAll('iframe'),mapaUrl=mapa.length===1?new URL(mapa[0].src):null,caja=mapa.length===1?[...mapa[0].sandbox]:[]
+check('Mapa limitado a Google Maps, diferido y sin referencia',!!mapaUrl&&['https://www.google.com','https://maps.google.com'].includes(mapaUrl.origin)&&mapaUrl.pathname.startsWith('/maps')&&mapa[0].loading==='lazy'&&mapa[0].referrerPolicy==='no-referrer')
+check('Mapa aislado sin formularios ni salto de página',caja.length>0&&!caja.some(v=>/top-navigation|forms|modals|downloads/.test(v)))
+check('frame-src solo Google',document.querySelector('meta[http-equiv="Content-Security-Policy"]').content.split(';').map(v=>v.trim()).includes('frame-src https://www.google.com https://maps.google.com'))
 check('Aviso de privacidad',!!document.querySelector('#cotizar form').textContent.includes('Privacidad'))
 check('Sin referencia externa',document.querySelector('meta[name=referrer]').content==='no-referrer')
 const policy=document.querySelector('meta[http-equiv="Content-Security-Policy"]').content
