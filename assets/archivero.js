@@ -79,8 +79,6 @@ const START = obras.findIndex(o => o[0] === 'jaguar')
 const yearOf = o => o[2]
 const smooth = x => x * x * (3 - 2 * x)
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
-const SVGNS = 'http://www.w3.org/2000/svg'
-const BLOTS = [[0.32, 0.37, 0], [0.72, 0.67, 120], [0.53, 0.13, 220], [0.19, 0.84, 300], [0.84, 0.28, 360], [0.55, 0.95, 420], [0.49, 0.52, 180]]
 
 function build() {
  const section = document.createElement('section')
@@ -113,16 +111,7 @@ function build() {
    </div>
    <figure class="archPhoto">
     <div class="archFrame">
-     <svg class="archInk" viewBox="0 0 1100 825" preserveAspectRatio="xMidYMid meet" role="img">
-      <defs>
-       <filter id="archBleed" x="-20%" y="-20%" width="140%" height="140%">
-        <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G"/>
-       </filter>
-       <mask id="archMaskInk" maskUnits="userSpaceOnUse" x="0" y="0" width="1100" height="825"><g filter="url(#archBleed)"></g></mask>
-      </defs>
-      <image mask="url(#archMaskInk)" x="0" y="0" width="1100" height="825" preserveAspectRatio="xMidYMid meet"/>
-     </svg>
+     <img class="archImg" alt="" decoding="async">
      <button type="button" class="archArrow archPPrev"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M6 1L1 6l5 5M1 6h23"/></svg></button>
      <button type="button" class="archArrow archPNext"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M18 1l5 5-5 5M23 6H0"/></svg></button>
     </div>
@@ -136,8 +125,8 @@ function build() {
  const stage = section.querySelector('.archStage')
  const ring = section.querySelector('.archRing')
  const sheet = section.querySelector('.archSheet')
- const inkGroup = sheet.querySelector('mask g')
- const inkImage = sheet.querySelector('.archInk image')
+ const img = sheet.querySelector('.archImg')
+ const frameEl = sheet.querySelector('.archFrame')
  const strip = sheet.querySelector('.archStrip')
 
  // Carpetas: N obras repetidas COPIES veces para que el estante dé la vuelta sin saltos
@@ -319,46 +308,38 @@ function build() {
  shelf.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { mx = my = -1; hover = null; kick() } })
 
  // Hoja de detalle
- let photo = 0, inkStart = 0, inkRaf = 0, sheetAnim = null
- const circles = BLOTS.map(([cx, cy, delay]) => {
-  const c = document.createElementNS(SVGNS, 'circle')
-  c.setAttribute('cx', cx * 1100)
-  c.setAttribute('cy', cy * 825)
-  c.setAttribute('r', 0)
-  c.setAttribute('fill', '#fff')
-  inkGroup.appendChild(c)
-  return {c, delay}
- })
- function ink(full) {
-  cancelAnimationFrame(inkRaf)
-  if (full || reduced()) { circles.forEach(({c}) => c.setAttribute('r', 900)); return }
-  inkStart = performance.now()
-  circles.forEach(({c}) => c.setAttribute('r', 0))
-  const tick = now => {
-   let done = true
-   circles.forEach(({c, delay}) => {
-    const p = clamp((now - inkStart - delay) / 1100, 0, 1)
-    if (p < 1) done = false
-    c.setAttribute('r', (900 * (1 - Math.pow(1 - p, 3))).toFixed(1))
-   })
-   if (!done) inkRaf = requestAnimationFrame(tick)
-  }
-  inkRaf = requestAnimationFrame(tick)
- }
- function showPhoto(i, animate) {
+ // El visor es una <img> normal: nada de máscaras ni filtros SVG, que en el celular tardan en pintarse y dejaban cuadros vacíos
+ let photo = 0, sheetAnim = null, wipe = null
+ const thumbOf = n => './assets/t/' + fotos[obras[active][0]].l[n] + '.webp'
+ function showPhoto(i, dir) {
   const o = obras[active], list = fotos[o[0]].l
+  const prev = photo
   photo = (i + list.length) % list.length
-  const want = photo
-  const big = './assets/' + list[photo] + '.webp'
-  // Primero la miniatura, que ya está descargada; la foto grande la reemplaza en cuanto llega
-  inkImage.setAttribute('href', './assets/t/' + list[photo] + '.webp')
-  ink(!animate)
+  const want = photo, big = './assets/' + list[photo] + '.webp'
+  if (dir && prev !== photo && !reduced() && img.complete && img.naturalWidth) {
+   // la foto anterior queda debajo y la nueva entra barriendo desde el lado hacia donde avanzas
+   wipe?.finish()
+   const old = img.cloneNode()
+   old.className = 'archImg archImgOld'
+   old.removeAttribute('alt')
+   frameEl.insertBefore(old, img)
+   img.src = thumbOf(photo)
+   const done = () => old.remove()
+   const go = () => {
+    wipe = img.animate([{clipPath: dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)'}, {clipPath: 'inset(0 0 0 0)'}], {duration: 520, easing: 'cubic-bezier(.65,0,.35,1)'})
+    old.animate([{transform: 'none'}, {transform: `translateX(${dir > 0 ? -8 : 8}%)`}], {duration: 520, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards'})
+    wipe.finished.then(done, done)
+   }
+   img.decode().then(go, go)
+  } else {
+   img.src = thumbOf(photo)
+  }
+  // la miniatura ya está descargada; la foto grande la reemplaza en cuanto termina de decodificarse
   const pre = new Image()
-  pre.decoding = 'async'
-  pre.onload = () => { if (photo === want && sheet.open) inkImage.setAttribute('href', big) }
   pre.src = big
+  pre.decode().then(() => { if (photo === want && sheet.open) img.src = big }, () => {})
   ;[1, -1, 2].forEach(d => { new Image().src = './assets/' + list[(photo + d + list.length) % list.length] + '.webp' })
- sheet.querySelector('.archInk').setAttribute('aria-label', t(o[3], o[4]) + ' — ' + t('foto ', 'photo ') + (photo + 1) + t(' de ', ' of ') + list.length)
+  img.alt = t(o[3], o[4]) + ' — ' + t('foto ', 'photo ') + (photo + 1) + t(' de ', ' of ') + list.length
   sheet.querySelector('.archPCount').textContent = pad(photo + 1) + ' / ' + pad(list.length)
   ;[...strip.children].forEach((b, n) => b.setAttribute('aria-current', n === photo ? 'true' : 'false'))
   const cur = strip.children[photo]
@@ -380,144 +361,92 @@ function build() {
    img.alt = ''
    img.decoding = 'async'
    b.appendChild(img)
-   b.addEventListener('click', () => showPhoto(n, true))
+   b.addEventListener('click', () => showPhoto(n, Math.sign(n - photo)))
    return b
   }))
  }
- // La hoja crece desde la portada del estante y la foto viaja de la portada al visor (y de vuelta al cerrar)
+ // La hoja crece desde la portada del estante y la foto misma viaja de la portada al visor (y de vuelta al cerrar).
+ // No hay copias ni elementos que se oculten: la hoja empieza transparente, así debajo siempre se ve la portada real.
  const EASE_OPEN = 'cubic-bezier(.22,1,.36,1)', EASE_CLOSE = 'cubic-bezier(.55,0,.25,1)'
- const inkSvg = sheet.querySelector('.archInk')
- let ghost = null
+ const BG = '#16171a', CLEAR = '#16171a00', FULL = 'inset(0px 0px 0px 0px round 0px)'
  function activeCover() {
   const tp = tapes.find(x => x.el.classList.contains('isActive'))
   return tp ? tp.cv.getBoundingClientRect() : null
  }
  const inset = r => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 3px)`
- // Rectángulo que ocupa la foto dentro del visor (se muestra entera, sin recortar)
- function photoRect(iw, ih) {
-  const f = inkSvg.getBoundingClientRect()
-  const k = Math.min(f.width / iw, f.height / ih)
-  const w = iw * k, h = ih * k
-  return {left: f.left + (f.width - w) / 2, top: f.top + (f.height - h) / 2, width: w, height: h}
+ // Transformación que lleva la foto, tal como se ve dentro del visor, exactamente sobre la portada
+ function toCover(c) {
+  const f = img.getBoundingClientRect()
+  const iw = img.naturalWidth || 4, ih = img.naturalHeight || 3
+  const k = Math.min(f.width / iw, f.height / ih), w = iw * k, h = ih * k
+  const px = f.left + (f.width - w) / 2, py = f.top + (f.height - h) / 2
+  const sx = c.width / w, sy = c.height / h
+  return `translate(${c.left - f.left - (px - f.left) * sx}px, ${c.top - f.top - (py - f.top) * sy}px) scale(${sx}, ${sy})`
  }
- const box = r => ({left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'})
- // Prepara la foto viajera ya decodificada, para que nunca haya un cuadro vacío
- async function makeGhost(src, from) {
-  ghost?.remove()
-  const g = document.createElement('img')
-  g.className = 'archGhost'
-  g.alt = ''
-  g.src = src
-  Object.assign(g.style, box(from))
-  try { await g.decode() } catch {}
-  ghost = g
-  return g
- }
- const paint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r())))
- function size(src) {
-  return new Promise(res => {
-   const im = new Image()
-   im.onload = () => res([im.naturalWidth, im.naturalHeight])
-   im.onerror = () => res([4, 3])
-   im.src = src
-  })
- }
+ const chrome = () => sheet.querySelectorAll('.archClose, .archInfo, .archPhoto figcaption, .archStrip')
  async function openSheet() {
   if (sheet.open) return
   T = Math.round(T)
   s = T
   kick()
   fillSheet()
-  const red = reduced()
-  const f = fotos[obras[active][0]]
-  const thumb = './assets/t/' + f.l[f.c] + '.webp'
-  const from = activeCover()
-  const [iw, ih] = red || !from ? [0, 0] : await size(thumb)
-  const g = red || !from ? null : await makeGhost(thumb, from)
+  const from = reduced() ? null : activeCover()
+  photo = fotos[obras[active][0]].c
+  showPhoto(photo, 0)
+  if (from) {
+   try { await img.decode() } catch {}
+   if (sheet.open) return
+   sheet.classList.add('isFlying')
+  }
   sheet.scrollTop = 0
-  // la hoja nace ya recortada a la portada y con la foto viajera encima, así el primer cuadro nunca sale vacío
-  if (g) sheet.style.clipPath = inset(from)
   sheet.showModal()
   sheetAnim?.cancel()
   sheet.querySelector('.archClose').focus({preventScroll: true})
-  showPhoto(f.c, false)
-  if (red || !from) return
-  sheet.appendChild(g)
-  sheet.classList.add('isFlying')
-  await paint()
-  if (!sheet.open || ghost !== g) return
-  sheet.style.clipPath = ''
+  if (!from) return
   const D = 820
-  sheetAnim = sheet.animate([{clipPath: inset(from)}, {clipPath: 'inset(0px 0px 0px 0px round 0px)'}], {duration: D, easing: EASE_OPEN})
+  sheetAnim = sheet.animate([{clipPath: inset(from), backgroundColor: CLEAR}, {backgroundColor: BG, offset: .3}, {clipPath: FULL, backgroundColor: BG}], {duration: D, easing: EASE_OPEN, fill: 'backwards'})
+  img.animate([{transform: toCover(from)}, {transform: 'none'}], {duration: D, easing: EASE_OPEN, fill: 'backwards'})
   sheet.querySelectorAll('.archLine > *').forEach((el, i) => el.animate([{transform: 'translateY(110%)'}, {transform: 'translateY(0)'}], {duration: 650, delay: 380 + i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}))
   strip.animate([{transform: 'translateY(16px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 500, delay: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'})
-  inkSvg.style.visibility = 'hidden'
-  const fl = g.animate([box(from), box(photoRect(iw, ih))], {duration: D, easing: EASE_OPEN, fill: 'forwards'})
-  fl.finished.then(() => {
-   inkSvg.style.visibility = ''
-   sheet.classList.remove('isFlying')
-   ghost?.remove()
-   ghost = null
-  }, () => {})
+  sheetAnim.finished.then(() => sheet.classList.remove('isFlying'), () => {})
  }
- async function closeSheet() {
+ function closeSheet() {
   if (!sheet.open || sheet.classList.contains('isClosing')) return
   sheet.classList.add('isClosing')
-  sheetAnim?.cancel()
-  cancelAnimationFrame(inkRaf)
+  sheet.getAnimations({subtree: true}).forEach(x => x.cancel())
+  wipe = null
+  frameEl.querySelectorAll('.archImgOld').forEach(x => x.remove())
   const to = activeCover()
-  const red = reduced() || !to
   const finish = () => {
-   // la foto viajera queda un instante sobre la carpeta y se disuelve, así aparecen su franja y su número sin salto
-   const g = ghost
-   ghost = null
-   if (g) {
-    const r = g.getBoundingClientRect()
-    g.getAnimations().forEach(x => x.cancel())
-    Object.assign(g.style, box(r), {zIndex: 9999})
-    document.body.appendChild(g)
-    g.animate([{opacity: 1}, {opacity: 0}], {duration: 220, easing: 'ease-out', fill: 'forwards'}).finished.then(() => g.remove(), () => g.remove())
-   }
    sheet.close()
    sheet.getAnimations({subtree: true}).forEach(x => x.cancel())
-   inkSvg.style.visibility = ''
-   sheet.style.clipPath = ''
    sheet.classList.remove('isClosing', 'isFlying')
    shelf.focus({preventScroll: true})
    kick()
   }
-  if (red) { finish(); return }
-  const list = fotos[obras[active][0]].l
-  const src = './assets/t/' + list[photo] + '.webp'
-  const [iw, ih] = await size(src)
+  if (reduced() || !to) { finish(); return }
   const D = 600
-  const from = photoRect(iw, ih)
-  const g = await makeGhost(src, from)
-  // la foto viajera se pinta primero encima de la del visor (son idénticas) y recién entonces se oculta la de abajo
-  sheet.appendChild(g)
   sheet.classList.add('isFlying')
-  await paint()
-  inkSvg.style.visibility = 'hidden'
-  g.animate([box(from), box(to)], {duration: D, easing: EASE_CLOSE, fill: 'forwards'})
-  sheet.animate([{clipPath: 'inset(0px 0px 0px 0px round 0px)'}, {clipPath: inset(to)}], {duration: D, easing: EASE_CLOSE, fill: 'forwards'}).finished.then(finish, finish)
+  chrome().forEach(el => el.animate([{opacity: 1}, {opacity: 0}], {duration: 200, easing: 'ease-out', fill: 'forwards'}))
+  img.animate([{transform: 'none', opacity: 1}, {opacity: 1, offset: .82}, {transform: toCover(to), opacity: 0}], {duration: D, easing: EASE_CLOSE, fill: 'forwards'})
+  sheet.animate([{clipPath: FULL, backgroundColor: BG}, {backgroundColor: BG, offset: .45}, {clipPath: inset(to), backgroundColor: CLEAR}], {duration: D, easing: EASE_CLOSE, fill: 'forwards'}).finished.then(finish, finish)
  }
  sheet.addEventListener('cancel', e => { e.preventDefault(); closeSheet() })
  sheet.querySelector('.archClose').addEventListener('click', closeSheet)
- sheet.querySelector('.archPPrev').addEventListener('click', () => showPhoto(photo - 1, true))
- sheet.querySelector('.archPNext').addEventListener('click', () => showPhoto(photo + 1, true))
+ sheet.querySelector('.archPPrev').addEventListener('click', () => showPhoto(photo - 1, -1))
+ sheet.querySelector('.archPNext').addEventListener('click', () => showPhoto(photo + 1, 1))
  sheet.addEventListener('keydown', e => {
   if (e.target.closest('.archStrip')) return
-  if (e.key === 'ArrowRight') { e.preventDefault(); showPhoto(photo + 1, true) }
-  if (e.key === 'ArrowLeft') { e.preventDefault(); showPhoto(photo - 1, true) }
+  if (e.key === 'ArrowRight') { e.preventDefault(); showPhoto(photo + 1, 1) }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); showPhoto(photo - 1, -1) }
  })
  let swipe = null
- const frameEl = sheet.querySelector('.archFrame')
  frameEl.addEventListener('pointerdown', e => { swipe = e.isPrimary && !e.target.closest('button') ? e.clientX : null })
  frameEl.addEventListener('pointerup', e => {
   if (swipe === null) return
   const dx = e.clientX - swipe
   swipe = null
-  if (Math.abs(dx) > 50) showPhoto(photo + (dx < 0 ? 1 : -1), true)
+  if (Math.abs(dx) > 50) showPhoto(photo + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1)
  })
 
  function text() {

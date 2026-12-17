@@ -281,7 +281,6 @@ footer img[src$="deporte-5.webp"]{object-position:50% 53%}
  .crossing .machine-art{transform:none!important;opacity:1!important}
  .bay *{transition:none!important;animation:none!important}
 }
-img[src$="carretera.webp"][class*="1.18"]{filter:brightness(2.2);object-position:80% center}
 .showcase{overflow-anchor:none}
 @media(max-aspect-ratio:3/4){
  .yardmid{justify-content:space-evenly;gap:0}
@@ -430,6 +429,8 @@ dialog[open] a{min-height:44px}
 @keyframes truckIn{from{opacity:0;translate:30% 0}70%{opacity:1;translate:-1% 0}to{translate:0 0}}
 @keyframes callOut{from{opacity:0;scale:.96}}
 :where(html[data-motion="full"]){
+ /* mientras corre la intro la portada espera oculta, así el camión y los textos entran una sola vez */
+ .fleet:not(.fleetReady) :is(.machine,.yardcopy,.yardnav,.yardfoot){visibility:hidden}
  .fleetReady .machine{animation:truckIn .92s var(--ease-ui) both}
  .fleetReady .yardnav a,.fleetReady .yardnav img{animation:navIn .44s var(--ease-ui) backwards}
  .fleetReady .yardnav a:nth-child(2){animation-delay:50ms}
