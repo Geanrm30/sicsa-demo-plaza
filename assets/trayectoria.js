@@ -73,8 +73,270 @@ const obras = [
 ]
 
 const years = [...new Set(obras.map(o => o[0]))]
+
+// Obra destacada de cada año para el pie de la esfera, y el material que la esfera muestra ese año
+const destacadas = {
+ 2010: ['tierra', 'Bo. Roberto Calderón', 'Roberto Calderón neighborhood', 'Drenaje', 'Drainage'],
+ 2012: ['asfalto', 'Barrio La Primavera', 'La Primavera neighborhood', 'Calles asfaltadas', 'Paved streets'],
+ 2014: ['adoquin', 'Laboratorio del MAGFOR', 'MAGFOR laboratory', 'Adoquín, concreto y edificación', 'Pavers, concrete and building'],
+ 2015: ['concreto', 'Complejo Judicial de Jinotega', 'Jinotega Judicial Complex', 'Corte Suprema de Justicia, 2014–2015', 'Supreme Court of Justice, 2014–2015'],
+ 2016: ['asfalto', 'Reparto Schick y Veracruz', 'Reparto Schick and Veracruz', '27 680 m² de carpeta asfáltica', '27,680 m² of asphalt surface'],
+ 2017: ['adoquin', 'Barrios de León', 'León neighborhoods', 'Azarías H. Pallais, Rubén Darío y Alfonso Cortez', 'Azarías H. Pallais, Rubén Darío and Alfonso Cortez'],
+ 2018: ['asfalto', 'Oficinas centrales de Puma Energy', 'Puma Energy head office', '21 100 m² de calles de acceso', '21,100 m² of access roads'],
+ 2019: ['asfalto', 'Pantasma–Wiwilí', 'Pantasma–Wiwilí', 'Mezcla asfáltica en Jinotega', 'Asphalt mix in Jinotega'],
+ 2020: ['asfalto', 'Unopetrol Norte', 'Unopetrol Norte', 'Carpeta asfáltica', 'Asphalt surface'],
+ 2021: ['tratamiento', 'El Viejo–El Congo–Cosigüina', 'El Viejo–El Congo–Cosigüina', '54,75 km de mantenimiento vial', '54.75 km of road maintenance'],
+ 2022: ['tierra', 'Red vial nacional, lote 4', 'National road network, lot 4', 'Adaptación al cambio climático en Mateare', 'Climate adaptation in Mateare'],
+ 2023: ['tratamiento', 'NIC-3, Quebrada Honda', 'NIC-3, Quebrada Honda', 'Seguridad vial y acceso a Waswalí', 'Road safety and access to Waswalí'],
+ 2025: ['concreto', 'Campo de béisbol de la UAM', 'UAM baseball field', 'Movimiento de tierra y graderías', 'Earthwork and stands'],
+ 2026: ['asfalto', 'El Tule–San Carlos', 'El Tule–San Carlos', 'Asfalto modificado con polímeros', 'Polymer-modified asphalt']
+}
 const pad = n => String(n).padStart(2, '0')
 const reduced = () => matchMedia(window.sicsaMotion?.reduce || '(prefers-reduced-motion: reduce)').matches
+
+// Esfera de material: cada año se ve como el material de su obra destacada. La esfera nunca cambia de tamaño;
+// al mover la línea de tiempo gira, se estira y aterriza en la superficie del año elegido.
+const materiales = {
+ tierra:      {c0: [.045, .02, .008], c1: [.34, .16, .06], c2: [.95, .55, .26], glow: [1.2, .75, .2], gI: .2, freq: 2.8, warp: 1.9, cells: .1, boil: .55, grid: 0, gx: 20, gy: 14, gw: .06, stag: 0},
+ asfalto:     {c0: [.012, .012, .013], c1: [.045, .044, .042], c2: [.2, .19, .17], glow: [1.3, .9, .15], gI: .26, freq: 30, warp: .25, cells: 0, boil: .25, grid: 0, gx: 20, gy: 14, gw: .06, stag: 0},
+ adoquin:     {c0: [.22, .2, .18], c1: [.33, .3, .26], c2: [.43, .39, .34], glow: [1.2, .85, .18], gI: .22, freq: 9, warp: .3, cells: 0, boil: .15, grid: 1, gx: 22, gy: 15, gw: .07, stag: 1},
+ concreto:    {c0: [.2, .2, .195], c1: [.38, .38, .37], c2: [.5, .5, .48], glow: [1.2, .9, .25], gI: .2, freq: 5, warp: .35, cells: 0, boil: .12, grid: .8, gx: 9, gy: 6, gw: .025, stag: 0},
+ tratamiento: {c0: [.025, .024, .022], c1: [.14, .13, .11], c2: [.5, .44, .34], glow: [1.2, .85, .18], gI: .24, freq: 22, warp: .4, cells: .2, boil: .3, grid: 0, gx: 20, gy: 14, gw: .06, stag: 0}
+}
+const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'
+const FS = `precision highp float;
+uniform vec2 res;
+uniform float sc, rad, cy, fade, evo, rot, blur, freq, warp, cells, gI, flick, grid, gx, gy, gw, stag;
+uniform vec3 c0, c1, c2, glow, bg;
+float h(vec3 p){ p = fract(p*.3183099 + .1); p *= 17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f);
+ return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x), mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x), f.y),
+            mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x), mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x), f.y), f.z); }
+float fbm(vec3 p){ float a=.5, s=0.; for(int i=0;i<5;i++){ s+=a*n3(p); p=p*2.03+vec3(1.7,9.2,3.1); a*=.5; } return s; }
+void main(){
+ vec2 uv = (gl_FragCoord.xy - .5*res)/res.y, p = (uv - vec2(0., cy))/sc;
+ float d = length(p), e = max(d-rad, 0.);
+ vec3 col = vec3(0.);
+ vec2 dir = p/max(d,1e-4);
+ float rays = .72 + .56*fbm(vec3(dir*2.4, evo*.5));
+ float hal = exp(-e/(rad*.11))*smoothstep(rad*.6, rad*.12, e);
+ col += glow*gI*.7*hal*rays*flick;
+ float py = (p.y + rad + .065)/.0135, px = p.x/(rad*1.02);
+ float pool = max(0., 1.-px*px) * exp(-py*py);
+ col += glow*min(gI,1.)*.1*pool*pool;
+ if(d < rad + .02){
+  float k = min(d/rad, 1.);
+  vec3 nrm = vec3(p/rad, sqrt(max(1.-k*k, 0.)));
+  float cr = cos(rot), sr = sin(rot);
+  vec3 n = vec3(nrm.x*cr + nrm.z*sr, nrm.y, -nrm.x*sr + nrm.z*cr);
+  float sq = 1./(1.+blur*3.2);
+  vec3 q = vec3(n.x*sq, n.y, n.z*sq);
+  float w1 = fbm(q*freq + vec3(0.,0.,evo*.28)), w2 = fbm(q*freq*.9 + 7. - vec3(evo*.22,0.,0.));
+  float v = fbm(q*freq*1.7 + warp*2.2*vec3(w1, w2, w1-w2));
+  float vein = 1.-abs(2.*fbm(q*freq*1.5 + warp*1.3*vec3(w2, w1, 0.))-1.);
+  vein = pow(vein, 9.);
+  float s = smoothstep(.24,.76,v);
+  s = mix(s, clamp(vein*1.25 + s*.14,0.,1.), cells);
+  vec3 c = mix(c0, c1, smoothstep(.0,.55,s));
+  c = mix(c, c2, smoothstep(.5,1.,s));
+  if(grid > .001){
+   // juntas: hileras trabadas de adoquín o losas de concreto sobre la esfera
+   float lat = asin(clamp(q.y,-1.,1.))/3.1416*gy, row = floor(lat);
+   float lon = atan(q.x, q.z)/6.2832*gx + stag*.5*mod(row,2.);
+   vec2 g = .5 - abs(fract(vec2(lon, lat)) - .5);
+   float tone = .82 + .36*h(vec3(floor(lon), row, 3.));
+   float joint = 1. - smoothstep(gw*.5, gw, min(g.x*gy/gx*1.4, g.y));
+   c = mix(c, c*mix(1., tone, grid), grid);
+   c = mix(c, c0*.45, joint*grid);
+  }
+  float mu = nrm.z;
+  c *= mix(.34, 1., pow(mu,.5));
+  c += glow*pow(1.-mu,2.6)*.42*min(gI,1.);
+  col = mix(col, c, smoothstep(1., .985, k));
+ }
+ col = 1. - exp(-col*1.15);
+ gl_FragColor = vec4(bg + (1.-bg)*pow(col, vec3(.4545))*fade, 1.);
+}`
+
+function sphere(stage, onYear) {
+ const LAST = years.length - 1, PER = 4, N = LAST * PER + 1
+ const look = years.map(y => materiales[(destacadas[y] || ['concreto'])[0]])
+ const canvas = stage.querySelector('.trayGl')
+ const track = stage.querySelector('.trayTrack')
+ const ticksEl = stage.querySelector('.trayTicks')
+ const lines = stage.querySelector('.trayLines')
+ const ends = stage.querySelectorAll('.trayEnds span')
+ ends[0].textContent = years[0]
+ ends[1].textContent = years[LAST]
+ const ticks = []
+ for (let j = 0; j < N; j++) ticks.push(ticksEl.appendChild(document.createElement('i')))
+ const tickH = new Array(N).fill(.2)
+
+ let x = 1, idx = LAST, omega = 0, rot = 0, evo = 0, hover = -1, dragX = null, cap = false
+ const cur = JSON.parse(JSON.stringify(look[LAST]))
+ const clamp = v => Math.min(1, Math.max(0, v))
+ const moveTo = nx => {
+  nx = clamp(nx)
+  omega += (nx - x) * 150
+  x = nx
+  wake()
+ }
+
+ // Pie de foto: la línea vieja se desenfoca mientras entra la nueva
+ let line = null
+ function caption(i, animate) {
+  const y = years[i], d = destacadas[y], n = obras.filter(o => o[0] === y).length
+  if (Math.round(x * LAST) !== i) { x = i / LAST; wake() }
+  idx = i
+  const el = document.createElement('div')
+  el.className = 'trayLine'
+  el.innerHTML = '<strong></strong><p><b></b><span></span></p>'
+  el.querySelector('strong').textContent = d && /2014–2015/.test(d[3]) ? '2014–2015' : y
+  el.querySelector('b').textContent = d ? t(d[1], d[2]) : ''
+  el.querySelector('span').textContent = (d ? t(d[3], d[4]) + '  ·  ' : '') + (n === 1 ? t('1 obra', '1 project') : t(n + ' obras', n + ' projects'))
+  const old = line
+  line = el
+  if (animate && !reduced()) {
+   el.classList.add('off')
+   lines.appendChild(el)
+   void el.offsetWidth
+   el.classList.remove('off')
+   if (old) { old.classList.add('off'); setTimeout(() => old.remove(), 240) }
+  } else {
+   lines.replaceChildren(el)
+  }
+  ends[0].classList.toggle('on', i === 0)
+  ends[1].classList.toggle('on', i === LAST)
+ }
+
+ // Entrada: arrastrar o tocar la línea, arrastrar sobre la esfera, deslizar horizontal con el trackpad, flechas.
+ // La rueda vertical no se captura, para no secuestrar el scroll de la página.
+ const px = e => { const r = track.getBoundingClientRect(); return (e.clientX - r.left) / r.width }
+ const onTrack = e => track.contains(e.target)
+ stage.addEventListener('wheel', e => {
+  if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
+  e.preventDefault()
+  moveTo(x + e.deltaX * (e.deltaMode === 1 ? .012 : .00075))
+ }, {passive: false})
+ stage.addEventListener('pointerdown', e => {
+  if (!e.isPrimary) return
+  dragX = e.clientX
+  if (onTrack(e)) { moveTo(px(e)); track.setPointerCapture(e.pointerId); cap = true }
+ })
+ stage.addEventListener('pointermove', e => {
+  if (onTrack(e) || cap) hover = clamp(px(e))
+  else if (dragX === null) hover = -1
+  if (dragX === null) { wake(); return }
+  if (cap) moveTo(px(e))
+  else moveTo(x + (e.clientX - dragX) / Math.min(innerWidth, 900))
+  dragX = e.clientX
+ })
+ const up = () => { dragX = null; cap = false }
+ stage.addEventListener('pointerup', up)
+ stage.addEventListener('pointercancel', up)
+ stage.addEventListener('pointerleave', () => { hover = -1; if (!cap) dragX = null; wake() })
+ track.addEventListener('keydown', e => {
+  const k = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, Home: -Infinity, End: Infinity}[e.key]
+  if (k === undefined) return
+  e.preventDefault()
+  const i = Math.round(x * LAST)
+  moveTo(k === -Infinity ? 0 : k === Infinity ? 1 : Math.min(LAST, Math.max(0, i + k)) / LAST)
+ })
+
+ // WebGL. Si no hay, queda el pie de foto y la línea de tiempo, sin esfera.
+ const gl = canvas.getContext('webgl', {antialias: false, alpha: false, preserveDrawingBuffer: false})
+ let U = null
+ if (gl) {
+  const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o }
+  const prog = gl.createProgram()
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS))
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS))
+  gl.linkProgram(prog)
+  if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+   gl.useProgram(prog)
+   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+   const loc = gl.getAttribLocation(prog, 'a')
+   gl.enableVertexAttribArray(loc)
+   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+   U = {}
+   ;['res', 'sc', 'rad', 'cy', 'fade', 'evo', 'rot', 'blur', 'freq', 'warp', 'cells', 'gI', 'flick', 'grid', 'gx', 'gy', 'gw', 'stag', 'c0', 'c1', 'c2', 'glow', 'bg'].forEach(n => U[n] = gl.getUniformLocation(prog, n))
+   gl.uniform3f(U.bg, 22 / 255, 23 / 255, 26 / 255)
+   gl.uniform1f(U.rad, .17)
+   gl.uniform1f(U.cy, .16)
+  }
+ }
+ if (!U) stage.classList.add('sinGl')
+ const size = () => {
+  if (!U) return
+  const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(devicePixelRatio || 1, 1.5)
+  canvas.width = Math.round(w * dpr)
+  canvas.height = Math.round(h * dpr)
+  gl.viewport(0, 0, canvas.width, canvas.height)
+  gl.uniform2f(U.res, canvas.width, canvas.height)
+  gl.uniform1f(U.sc, Math.min(1, w / h * 1.5))
+  wake()
+ }
+ new ResizeObserver(size).observe(canvas)
+
+ // Solo anima mientras la sección está en pantalla
+ let visible = false, raf = 0, last = 0, t0 = 0, first = true
+ new IntersectionObserver(([en]) => {
+  visible = en.isIntersecting
+  if (visible && first && !reduced()) { omega = 14; first = false }
+  if (visible) wake()
+ }).observe(stage)
+ function wake() { if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) } }
+
+ function frame(now) {
+  raf = 0
+  if (!t0) t0 = now
+  const dt = Math.min(.05, (now - last) / 1000)
+  last = now
+  const f = r => 1 - Math.exp(-dt * r)
+  const still = reduced()
+  const i = Math.round(x * LAST)
+  if (i !== idx) {
+   omega += omega >= 0 ? 7 : -7
+   idx = i
+   onYear(i)
+  }
+  const goal = look[idx], k = still ? 1 : f(13)
+  ;['freq', 'warp', 'cells', 'gI', 'boil', 'grid', 'gx', 'gy', 'gw', 'stag'].forEach(n => cur[n] += (goal[n] - cur[n]) * k)
+  ;['c0', 'c1', 'c2', 'glow'].forEach(n => { for (let j = 0; j < 3; j++) cur[n][j] += (goal[n][j] - cur[n][j]) * k })
+  omega *= Math.exp(-dt * 3.6)
+  if (still) omega = 0
+  rot += (still ? 0 : .22 + omega) * dt
+  evo += still ? 0 : dt * cur.boil * (1 + Math.abs(omega) * .1)
+  if (U) {
+   const time = (now - t0) / 1000
+   gl.uniform1f(U.freq, cur.freq); gl.uniform1f(U.warp, cur.warp); gl.uniform1f(U.cells, cur.cells); gl.uniform1f(U.gI, cur.gI)
+   gl.uniform1f(U.grid, cur.grid); gl.uniform1f(U.gx, cur.gx); gl.uniform1f(U.gy, cur.gy); gl.uniform1f(U.gw, cur.gw); gl.uniform1f(U.stag, cur.stag)
+   gl.uniform3fv(U.c0, cur.c0); gl.uniform3fv(U.c1, cur.c1); gl.uniform3fv(U.c2, cur.c2); gl.uniform3fv(U.glow, cur.glow)
+   gl.uniform1f(U.evo, evo); gl.uniform1f(U.rot, rot)
+   gl.uniform1f(U.blur, still ? 0 : Math.min(1.4, Math.abs(omega) * .1))
+   gl.uniform1f(U.flick, still ? 1 : 1 + .1 * Math.sin(time * 2.1) + .06 * Math.sin(time * 5.3))
+   gl.uniform1f(U.fade, still ? 1 : Math.min(1, time / .5))
+   gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }
+  const active = x * (N - 1), bellAt = (hover >= 0 ? hover : x) * (N - 1)
+  let moving = false
+  ticks.forEach((el, j) => {
+   const q = j - bellAt, bell = Math.exp(-q * q / 5.5), on = Math.exp(-((j - active) ** 2) / .22)
+   const g = Math.max((j % PER ? .17 : .28) + bell * .55, on)
+   const nh = still ? g : tickH[j] + (g - tickH[j]) * f(22)
+   if (Math.abs(nh - tickH[j]) > .002) moving = true
+   tickH[j] = nh
+   el.style.transform = 'scaleY(' + nh.toFixed(3) + ')'
+   el.style.opacity = (.3 + bell * .35 + on * .6).toFixed(3)
+   el.classList.toggle('on', on > .5)
+  })
+  // Con movimiento reducido la esfera queda quieta: solo se vuelve a dibujar cuando algo cambia
+  if (visible && (!still || moving)) raf = requestAnimationFrame(frame)
+ }
+
+ return {caption}
+}
 
 function build() {
  const section = document.createElement('section')
@@ -83,8 +345,18 @@ function build() {
  section.setAttribute('aria-labelledby', 'h-tray')
  section.innerHTML = `<div class="trayWrap">
   <header class="trayHead"><p class="trayLabel"></p><h2 id="h-tray"></h2><p class="traySub"></p></header>
-  <div class="trayRail" role="tablist"></div>
-  <div class="trayPanel" role="tabpanel" tabindex="-1">
+  <div class="trayStage">
+   <canvas class="trayGl" aria-hidden="true"></canvas>
+   <div class="trayUi">
+    <div class="trayLines" aria-hidden="true"></div>
+    <div class="trayTrack" role="slider" tabindex="0" aria-valuemin="0">
+     <div class="trayTicks"></div>
+     <div class="trayEnds" aria-hidden="true"><span></span><span></span></div>
+    </div>
+    <p class="trayHint"></p>
+   </div>
+  </div>
+  <div class="trayPanel" role="region" aria-live="polite">
    <div class="trayYear"><strong></strong><span></span></div>
    <ol class="trayList"></ol>
   </div>
@@ -94,33 +366,14 @@ function build() {
   <button type="button" class="trayPrev"></button><button type="button" class="trayNext"></button><button type="button" class="trayClose"></button>
  </dialog>`
 
- const rail = section.querySelector('.trayRail')
+ const stage = section.querySelector('.trayStage')
+ const track = section.querySelector('.trayTrack')
  const panel = section.querySelector('.trayPanel')
  const list = section.querySelector('.trayList')
  const viewer = section.querySelector('.trayViewer')
- const max = Math.max(...years.map(y => obras.filter(o => o[0] === y).length))
  let current = years.length - 1
  let shown = null, shownIndex = 0
-
- years.forEach((y, i) => {
-  const count = obras.filter(o => o[0] === y).length
-  const b = document.createElement('button')
-  b.type = 'button'
-  b.setAttribute('role', 'tab')
-  b.id = 'tray-y' + y
-  b.innerHTML = `<i aria-hidden="true"></i><span>${y}</span>`
-  b.querySelector('i').style.height = Math.round(10 + 46 * count / max) + 'px'
-  b.addEventListener('click', () => select(i, true))
-  rail.appendChild(b)
- })
- rail.addEventListener('keydown', e => {
-  const k = {ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity}[e.key]
-  if (k === undefined) return
-  e.preventDefault()
-  const next = k === -Infinity ? 0 : k === Infinity ? years.length - 1 : (current + k + years.length) % years.length
-  select(next, true)
-  rail.children[next].focus()
- })
+ const esfera = sphere(stage, i => select(i, true))
 
  function text() {
   section.querySelector('.trayLabel').textContent = t('Trayectoria', 'Track record')
@@ -128,7 +381,8 @@ function build() {
   section.querySelector('.traySub').textContent = t(
    'La lista sale de las actas de recepción final del perfil de la empresa y del archivo de fotos de SICSA. Elige un año.',
    'This list comes from the signed final acceptance records in the company profile and from SICSA’s photo archive. Pick a year.')
-  rail.setAttribute('aria-label', t('Años', 'Years'))
+  track.setAttribute('aria-label', t('Año', 'Year'))
+  section.querySelector('.trayHint').textContent = t('Arrastra la línea o usa las flechas', 'Drag the line or use the arrow keys')
   viewer.querySelector('.trayPrev').setAttribute('aria-label', t('Foto anterior', 'Previous photo'))
   viewer.querySelector('.trayNext').setAttribute('aria-label', t('Foto siguiente', 'Next photo'))
   viewer.querySelector('.trayClose').setAttribute('aria-label', t('Cerrar', 'Close'))
@@ -136,6 +390,7 @@ function build() {
   viewer.querySelector('.trayNext').textContent = '→'
   viewer.querySelector('.trayClose').textContent = '×'
   render(false)
+  esfera.caption(current, false)
   if (viewer.open) paint()
  }
 
@@ -143,19 +398,17 @@ function build() {
   if (i === current && list.childElementCount) return
   current = i
   render(animate)
-  const tab = rail.children[i]
-  const left = tab.offsetLeft - rail.clientWidth / 2 + tab.clientWidth / 2
-  rail.scrollTo({left, behavior: reduced() ? 'auto' : 'smooth'})
+  esfera.caption(i, animate)
  }
 
  function render(animate) {
   const year = years[current]
   const items = obras.filter(o => o[0] === year)
-  ;[...rail.children].forEach((b, i) => {
-   b.setAttribute('aria-selected', i === current)
-   b.tabIndex = i === current ? 0 : -1
-  })
-  panel.setAttribute('aria-labelledby', 'tray-y' + year)
+  const d = destacadas[year]
+  track.setAttribute('aria-valuemax', years.length - 1)
+  track.setAttribute('aria-valuenow', current)
+  track.setAttribute('aria-valuetext', year + (d ? ': ' + t(d[1], d[2]) : ''))
+  panel.setAttribute('aria-label', t('Obras de ', 'Projects in ') + year)
   panel.querySelector('.trayYear strong').textContent = year
   panel.querySelector('.trayYear span').textContent = items.length === 1 ? t('1 obra', '1 project') : t(items.length + ' obras', items.length + ' projects')
   list.replaceChildren(...items.map((o, n) => row(o, n)))
