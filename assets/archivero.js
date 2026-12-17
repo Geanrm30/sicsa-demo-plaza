@@ -401,15 +401,19 @@ function build() {
   return {left: f.left + (f.width - w) / 2, top: f.top + (f.height - h) / 2, width: w, height: h}
  }
  const box = r => ({left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'})
- function flight(src, from, to, duration, easing) {
+ // Prepara la foto viajera ya decodificada, para que nunca haya un cuadro vacío
+ async function makeGhost(src, from) {
   ghost?.remove()
-  ghost = document.createElement('img')
-  ghost.className = 'archGhost'
-  ghost.alt = ''
-  ghost.src = src
-  sheet.appendChild(ghost)
-  return ghost.animate([box(from), box(to)], {duration, easing, fill: 'forwards'})
+  const g = document.createElement('img')
+  g.className = 'archGhost'
+  g.alt = ''
+  g.src = src
+  Object.assign(g.style, box(from))
+  try { await g.decode() } catch {}
+  ghost = g
+  return g
  }
+ const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()))
  function size(src) {
   return new Promise(res => {
    const im = new Image()
@@ -429,6 +433,7 @@ function build() {
   const thumb = './assets/t/' + f.l[f.c] + '.webp'
   const from = activeCover()
   const [iw, ih] = red || !from ? [0, 0] : await size(thumb)
+  const g = red || !from ? null : await makeGhost(thumb, from)
   sheet.scrollTop = 0
   sheet.showModal()
   sheetAnim?.cancel()
@@ -439,9 +444,10 @@ function build() {
   sheetAnim = sheet.animate([{clipPath: inset(from)}, {clipPath: 'inset(0px 0px 0px 0px round 0px)'}], {duration: D, easing: EASE_OPEN})
   sheet.querySelectorAll('.archLine > *').forEach((el, i) => el.animate([{transform: 'translateY(110%)'}, {transform: 'translateY(0)'}], {duration: 650, delay: 380 + i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}))
   strip.animate([{transform: 'translateY(16px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 500, delay: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'})
+  sheet.appendChild(g)
   inkSvg.style.visibility = 'hidden'
   sheet.classList.add('isFlying')
-  const fl = flight(thumb, from, photoRect(iw, ih), D, EASE_OPEN)
+  const fl = g.animate([box(from), box(photoRect(iw, ih))], {duration: D, easing: EASE_OPEN, fill: 'forwards'})
   fl.finished.then(() => {
    inkSvg.style.visibility = ''
    sheet.classList.remove('isFlying')
@@ -457,10 +463,18 @@ function build() {
   const to = activeCover()
   const red = reduced() || !to
   const finish = () => {
+   // la foto viajera queda un instante sobre la carpeta y se disuelve, así aparecen su franja y su número sin salto
+   const g = ghost
+   ghost = null
+   if (g) {
+    const r = g.getBoundingClientRect()
+    g.getAnimations().forEach(x => x.cancel())
+    Object.assign(g.style, box(r), {zIndex: 9999})
+    document.body.appendChild(g)
+    g.animate([{opacity: 1}, {opacity: 0}], {duration: 220, easing: 'ease-out', fill: 'forwards'}).finished.then(() => g.remove(), () => g.remove())
+   }
    sheet.close()
    sheet.getAnimations({subtree: true}).forEach(x => x.cancel())
-   ghost?.remove()
-   ghost = null
    inkSvg.style.visibility = ''
    sheet.classList.remove('isClosing', 'isFlying')
    shelf.focus({preventScroll: true})
@@ -472,9 +486,12 @@ function build() {
   const [iw, ih] = await size(src)
   const D = 600
   const from = photoRect(iw, ih)
+  const g = await makeGhost(src, from)
+  await nextFrame()
+  sheet.appendChild(g)
   sheet.classList.add('isFlying')
   inkSvg.style.visibility = 'hidden'
-  flight(src, from, to, D, EASE_CLOSE)
+  g.animate([box(from), box(to)], {duration: D, easing: EASE_CLOSE, fill: 'forwards'})
   sheet.animate([{clipPath: 'inset(0px 0px 0px 0px round 0px)'}, {clipPath: inset(to)}], {duration: D, easing: EASE_CLOSE, fill: 'forwards'}).finished.then(finish, finish)
  }
  sheet.addEventListener('cancel', e => { e.preventDefault(); closeSheet() })
