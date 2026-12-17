@@ -82,3 +82,8 @@
 .archImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transform-origin:0 0;will-change:transform}
 .archImgOld{will-change:auto}
 .archSheet.isFlying .archFrame{overflow:visible;background-color:transparent;border-color:transparent;transition:none}
+.archVid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0e0f11}
+.archVid[hidden]{display:none}
+.archSheet.isFlying .archVid{visibility:hidden}
+.archStrip .isVideo{position:relative}
+.archStrip .isVideo::after{content:"";position:absolute;left:50%;top:50%;width:0;height:0;margin:-8px 0 0 -5px;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff;filter:drop-shadow(0 1px 2px #000a);pointer-events:none}

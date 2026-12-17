@@ -5,6 +5,9 @@ const t = (es, eng) => en() ? eng : es
 const reduced = () => matchMedia(window.sicsaMotion?.reduce || '(prefers-reduced-motion: reduce)').matches
 const pad = n => String(n).padStart(2, '0')
 const seq = (p, a, b) => Array.from({length: b - a + 1}, (_, i) => p + (a + i))
+// Los videos terminan en -v1, -v2…; su portada usa el mismo nombre en .webp, así el visor y las miniaturas los tratan como una foto más
+const isVideo = p => /-v\d+$/.test(p)
+const countLabel = l => { const v = l.filter(isVideo).length, f = l.length - v; return f + t(' fotos', ' photos') + (v ? '  ·  ' + v + t(v > 1 ? ' videos' : ' video', v > 1 ? ' videos' : ' video') : '') }
 
 // Fotos por obra: c = foto de portada, l = lista. Ruta grande ./assets/<x>.webp, miniatura ./assets/t/<x>.webp
 const fotos = {
@@ -12,6 +15,7 @@ const fotos = {
  primavera: {c: 7, l: [18, 17, 16, 14, 19, 20, 13, 15].map(n => 'asfalto-' + n)},
  velasquez: {c: 20, l: seq('obras/velasquez-2012-', 1, 27)},
  magfor: {c: 3, l: seq('obras/magfor-2014-', 1, 6)},
+ puerto: {c: 9, l: [...seq('obras/puerto-2013-', 1, 15), ...seq('obras/puerto-2013-v', 1, 3)]},
  jinotega: {c: 15, l: seq('edificios-', 1, 16)},
  pallais: {c: 2, l: seq('obras/pallais-', 1, 7)},
  puma: {c: 2, l: seq('obras/puma-', 1, 5)},
@@ -50,6 +54,7 @@ const obras = [
  ['drenaje', 2010, '2010', 'Drenaje del Bo. Roberto Calderón', 'Drainage, Roberto Calderón neighborhood', 'Managua', '', '', '', 'drenaje'],
  ['primavera', 2012, '2012', 'Calles asfaltadas del barrio La Primavera', 'Asphalt streets in La Primavera', 'Managua', '', '', '', 'asfalto'],
  ['velasquez', 2012, '2012', 'Parque Luis Alfonso Velásquez, primera etapa', 'Luis Alfonso Velásquez Park, phase one', 'Managua', 'Alcaldía de Managua', 'Managua City Hall', '', 'parque'],
+ ['puerto', 2013, '2013', 'Pavimentación de calles y parqueo del Puerto Salvador Allende, primera etapa', 'Street and parking lot paving at Puerto Salvador Allende, phase one', 'Managua', '', '', '', 'asfalto'],
  ['magfor', 2014, '2014', 'Laboratorio del MAGFOR', 'MAGFOR laboratory', '', 'MAGFOR', 'MAGFOR', '', 'edificacion'],
  ['jinotega', 2015, '2014–2015', 'Complejo Judicial de Jinotega', 'Jinotega Judicial Complex', 'Jinotega', 'Corte Suprema de Justicia', 'Supreme Court of Justice', '', 'edificacion'],
  ['pallais', 2017, '2017', 'Redes sanitarias y colectora principal, barrio Azarías H. Pallais', 'Sewer network and main collector, Azarías H. Pallais neighborhood', 'León', 'Alcaldía de León e INVUR', 'León City Hall and INVUR', '', 'drenaje'],
@@ -112,6 +117,7 @@ function build() {
    <figure class="archPhoto">
     <div class="archFrame">
      <img class="archImg" alt="" decoding="async">
+     <video class="archVid" controls playsinline preload="none" hidden></video>
      <button type="button" class="archArrow archPPrev"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M6 1L1 6l5 5M1 6h23"/></svg></button>
      <button type="button" class="archArrow archPNext"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M18 1l5 5-5 5M23 6H0"/></svg></button>
     </div>
@@ -126,6 +132,7 @@ function build() {
  const ring = section.querySelector('.archRing')
  const sheet = section.querySelector('.archSheet')
  const img = sheet.querySelector('.archImg')
+ const vid = sheet.querySelector('.archVid')
  const frameEl = sheet.querySelector('.archFrame')
  const strip = sheet.querySelector('.archStrip')
 
@@ -176,7 +183,7 @@ function build() {
   const parts = [
    [section.querySelector('.archTitle'), t(o[3], o[4])],
    [section.querySelector('.archMeta'), [yearOf(o), t(tipos[o[9]][0], tipos[o[9]][1]), o[5], t(o[6], o[7]), o[8]].filter(Boolean).join('  ·  ')],
-   [section.querySelector('.archCount'), pad(active + 1) + ' / ' + N + '  ·  ' + fotos[o[0]].l.length + t(' fotos', ' photos')]
+   [section.querySelector('.archCount'), pad(active + 1) + ' / ' + N + '  ·  ' + countLabel(fotos[o[0]].l)]
   ]
   parts.forEach(([mask, text]) => {
    const span = document.createElement('span')
@@ -309,8 +316,15 @@ function build() {
 
  // Hoja de detalle
  // El visor es una <img> normal: nada de máscaras ni filtros SVG, que en el celular tardan en pintarse y dejaban cuadros vacíos
- let photo = 0, sheetAnim = null, wipe = null
+ let photo = 0, sheetAnim = null, wipe = null, wipeId = 0
  const thumbOf = n => './assets/t/' + fotos[obras[active][0]].l[n] + '.webp'
+ function stopVideo() {
+  if (vid.hidden) return
+  vid.pause()
+  vid.removeAttribute('src')
+  vid.load()
+  vid.hidden = true
+ }
  function showPhoto(i, dir) {
   const o = obras[active], list = fotos[o[0]].l
   const prev = photo
@@ -319,14 +333,21 @@ function build() {
   if (dir && prev !== photo && !reduced() && img.complete && img.naturalWidth) {
    // la foto anterior queda debajo y la nueva entra barriendo desde el lado hacia donde avanzas
    wipe?.finish()
+   frameEl.querySelectorAll('.archImgOld').forEach(x => x.remove())
+   const token = ++wipeId
    const old = img.cloneNode()
    old.className = 'archImg archImgOld'
    old.removeAttribute('alt')
    frameEl.insertBefore(old, img)
+   // la nueva queda tapada desde antes de cambiar la imagen, así nunca se ve de golpe antes del barrido
+   const hide = dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)'
+   img.style.clipPath = hide
    img.src = thumbOf(photo)
-   const done = () => old.remove()
+   const done = () => { old.remove(); img.style.clipPath = '' }
    const go = () => {
-    wipe = img.animate([{clipPath: dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)'}, {clipPath: 'inset(0 0 0 0)'}], {duration: 520, easing: 'cubic-bezier(.65,0,.35,1)'})
+    if (token !== wipeId || !old.isConnected) { done(); return }
+    wipe = img.animate([{clipPath: hide}, {clipPath: 'inset(0 0 0 0)'}], {duration: 520, easing: 'cubic-bezier(.65,0,.35,1)'})
+    img.style.clipPath = ''
     old.animate([{transform: 'none'}, {transform: `translateX(${dir > 0 ? -8 : 8}%)`}], {duration: 520, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards'})
     wipe.finished.then(done, done)
    }
@@ -339,7 +360,14 @@ function build() {
   pre.src = big
   pre.decode().then(() => { if (photo === want && sheet.open) img.src = big }, () => {})
   ;[1, -1, 2].forEach(d => { new Image().src = './assets/' + list[(photo + d + list.length) % list.length] + '.webp' })
-  img.alt = t(o[3], o[4]) + ' — ' + t('foto ', 'photo ') + (photo + 1) + t(' de ', ' of ') + list.length
+  const video = isVideo(list[photo])
+  if (video) {
+   vid.poster = big
+   vid.src = './assets/' + list[photo] + '.mp4'
+   vid.hidden = false
+  } else stopVideo()
+  img.alt = video ? '' : t(o[3], o[4]) + ' — ' + t('foto ', 'photo ') + (photo + 1) + t(' de ', ' of ') + list.length
+  vid.setAttribute('aria-label', t(o[3], o[4]) + ' — video')
   sheet.querySelector('.archPCount').textContent = pad(photo + 1) + ' / ' + pad(list.length)
   ;[...strip.children].forEach((b, n) => b.setAttribute('aria-current', n === photo ? 'true' : 'false'))
   const cur = strip.children[photo]
@@ -355,7 +383,8 @@ function build() {
   strip.replaceChildren(...list.map((src, n) => {
    const b = document.createElement('button')
    b.type = 'button'
-   b.setAttribute('aria-label', t('Foto ', 'Photo ') + (n + 1))
+   b.setAttribute('aria-label', isVideo(src) ? 'Video' : t('Foto ', 'Photo ') + (n + 1))
+   if (isVideo(src)) b.className = 'isVideo'
    const img = document.createElement('img')
    img.src = './assets/t/' + src + '.webp'
    img.alt = ''
@@ -413,12 +442,14 @@ function build() {
  function closeSheet() {
   if (!sheet.open || sheet.classList.contains('isClosing')) return
   sheet.classList.add('isClosing')
+  vid.pause()
   sheet.getAnimations({subtree: true}).forEach(x => x.cancel())
   wipe = null
   frameEl.querySelectorAll('.archImgOld').forEach(x => x.remove())
   const to = activeCover()
   const finish = () => {
    sheet.close()
+   stopVideo()
    sheet.getAnimations({subtree: true}).forEach(x => x.cancel())
    sheet.classList.remove('isClosing', 'isFlying')
    shelf.focus({preventScroll: true})
@@ -441,7 +472,7 @@ function build() {
   if (e.key === 'ArrowLeft') { e.preventDefault(); showPhoto(photo - 1, -1) }
  })
  let swipe = null
- frameEl.addEventListener('pointerdown', e => { swipe = e.isPrimary && !e.target.closest('button') ? e.clientX : null })
+ frameEl.addEventListener('pointerdown', e => { swipe = e.isPrimary && !e.target.closest('button, video') ? e.clientX : null })
  frameEl.addEventListener('pointerup', e => {
   if (swipe === null) return
   const dx = e.clientX - swipe
