@@ -1,0 +1,82 @@
+/* Archivo de obras: estante de carpetas */
+.arch{--y:#ffc326;--ink:#f4f3ef;--mute:#a4a6ad;--line:#ffffff24;--h:min(44vh,30vw,380px);background:#111214;color:var(--ink);border-top:1px solid var(--line);padding:clamp(70px,9vw,140px) 0 clamp(56px,7vw,110px);overflow:hidden}
+.archWrap{width:min(100% - 2*clamp(20px,4vw,56px),1280px);margin:0 auto}
+.archHead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:12px clamp(24px,5vw,80px);align-items:end}
+.archLabel{grid-column:1/-1;margin:0;font:500 12px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.archHead h2{margin:0;font:600 clamp(36px,5.2vw,84px)/.95 "Hanken Grotesk Variable","Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em;max-width:12ch}
+.archSub{margin:0;color:var(--mute);font-size:16px;line-height:1.6;max-width:46ch;justify-self:end}
+
+.archShelf{position:relative;height:calc(var(--h) + 120px);margin-top:clamp(36px,5vw,64px);perspective:1400px;perspective-origin:50% 50%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:0}
+.archShelf.isDragging{cursor:grabbing}
+.archShelf:focus-visible{box-shadow:inset 0 0 0 2px var(--y)}
+.archProbe{position:absolute;width:0;height:var(--h);visibility:hidden;pointer-events:none}
+.archStage{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.archFloor{position:absolute;left:50%;top:calc(50% + var(--h) * .47);width:min(96vw,calc(var(--h) * 4));height:calc(var(--h) * .26);transform:translate(-50%,-50%);background:radial-gradient(50% 50% at 50% 40%,#000000a6,#00000040 55%,transparent 72%);pointer-events:none}
+
+.archTape{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.archSp,.archCv{position:absolute;top:calc(var(--h) / -2);height:var(--h);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:2px;cursor:pointer}
+.archSp::after,.archCv::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#000;opacity:var(--shade,0);pointer-events:none}
+.archSp{left:calc(var(--ws) / -2);width:var(--ws);transform:translateZ(calc(var(--d) / 2));display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0 12px;box-sizing:border-box;overflow:hidden;
+ background:linear-gradient(90deg,#ffffff14 0 1px,transparent 1px calc(100% - 3px),#0000004d calc(100% - 3px)),linear-gradient(180deg,#2d3036,#23262b 60%,#1d1f23);box-shadow:inset 0 0 0 1px #ffffff12}
+.archHole{flex:none;width:calc(var(--ws) * .42);aspect-ratio:1;border-radius:50%;background:#0b0c0e;box-shadow:inset 0 2px 3px #000,0 0 0 2px #3a3d44}
+.archYr{flex:none;width:100%;padding:5px 0;background:var(--band);color:#121316;font:600 calc(var(--ws) * .2)/1 "IBM Plex Mono",ui-monospace,monospace;text-align:center;letter-spacing:-.02em}
+.archName{flex:1;min-height:0;writing-mode:vertical-rl;transform:rotate(180deg);font:600 calc(var(--ws) * .25)/1.05 "Hanken Grotesk Variable","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:left;padding:2px 0}
+.archSp em{flex:none;writing-mode:vertical-rl;transform:rotate(180deg);font:500 calc(var(--ws) * .14)/1 "IBM Plex Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.12em;color:var(--mute)}
+.archCv{left:calc(var(--d) / -2);width:var(--d);transform:rotateY(90deg) translateZ(calc(var(--ws) / 2));background:#1b1d21 center/cover no-repeat;box-shadow:0 34px 60px -30px #000000e6,inset 0 0 0 1px #ffffff1f}
+.archCv::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--band);border-radius:2px 0 0 2px}
+.archCvTag{position:absolute;right:10px;top:10px;padding:5px 7px;background:#111214d9;border:1px solid var(--line);font:500 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;color:var(--ink)}
+.archShelf.isOpenable .archTape.isActive .archCv{cursor:zoom-in}
+
+.archRing{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid var(--y);background:#111214cc;pointer-events:none;z-index:9000;transform:translate(-50%,-50%) scale(0)}
+.archRing::before,.archRing::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:1.5px;background:var(--y);transform:translate(-50%,-50%)}
+.archRing::after{transform:translate(-50%,-50%) rotate(90deg)}
+
+.archCap{display:grid;grid-template-columns:44px minmax(0,min(80vw,760px)) 44px;justify-content:center;align-items:center;gap:10px clamp(14px,3vw,40px);margin-top:clamp(6px,1.5vw,18px);padding:0 16px}
+.archMask{position:relative;overflow:hidden;display:grid;text-align:center}
+.archMask>span{grid-area:1/1}
+.archTitle{font:600 clamp(22px,2.7vw,40px)/1.12 "Hanken Grotesk Variable","Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;padding-bottom:.08em}
+.archMeta,.archCount{grid-column:2;font:400 12.5px/1.6 "IBM Plex Mono",ui-monospace,monospace;color:var(--mute);letter-spacing:.04em}
+.archCount{color:var(--y);letter-spacing:.1em}
+.archArrow{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;color:var(--ink);cursor:pointer;transition:border-color .2s,color .2s}
+.archArrow svg{width:22px;height:11px;fill:none;stroke:currentColor;stroke-width:1.3}
+.archArrow:hover{border-color:var(--y);color:var(--y)}
+.archArrow:focus-visible,.archClose:focus-visible,.archStrip button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+
+html.archLock{overflow:hidden}
+.archSheet{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#16171a;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.archSheet::backdrop{background:transparent}
+.archSheetIn{min-height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.5fr);gap:clamp(24px,4vw,64px);align-items:center;padding:96px clamp(20px,5vw,72px) 48px}
+.archClose{position:absolute;left:clamp(20px,5vw,72px);top:28px;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink);font:500 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.archClose:hover{border-color:var(--y);color:var(--y)}
+.archInfo{display:grid;gap:18px;max-width:520px;align-self:center}
+.archLine{overflow:hidden}
+.archTag{margin:0;font:500 12px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--y)}
+.archInfo h3{margin:0;font:600 clamp(30px,3.6vw,58px)/1.02 "Hanken Grotesk Variable","Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em}
+.archFacts{margin:0;font:400 13px/1.7 "IBM Plex Mono",ui-monospace,monospace;color:var(--mute)}
+.archNote{margin:0;font-size:16px;line-height:1.6;color:#d7d6d1;max-width:40ch}
+.archPhoto{margin:0;display:grid;gap:12px;min-width:0}
+.archFrame{position:relative;aspect-ratio:4/3;max-height:72vh;background:#0e0f11;border:1px solid var(--line);border-radius:4px;overflow:hidden;touch-action:pan-y}
+.archInk{display:block;width:100%;height:100%}
+.archFrame .archArrow{position:absolute;top:calc(50% - 22px);background:#111214b3}
+.archPPrev{left:12px}
+.archPNext{right:12px}
+.archPhoto figcaption{font:400 12.5px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--mute);letter-spacing:.08em}
+.archStrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:2px 2px 6px}
+.archStrip button{flex:none;width:96px;aspect-ratio:4/3;padding:0;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:#0e0f11;cursor:pointer;opacity:.55;transition:opacity .2s,border-color .2s}
+.archStrip button:hover,.archStrip button[aria-current="true"]{opacity:1}
+.archStrip button[aria-current="true"]{border-color:var(--y)}
+.archStrip img{display:block;width:100%;height:100%;object-fit:cover}
+
+@media (max-width:767px){
+ .arch{--h:min(56vw,36svh)}
+ .archHead{grid-template-columns:1fr}
+ .archSub{justify-self:start}
+ .archCap{grid-template-columns:40px minmax(0,1fr) 40px;gap:8px 10px}
+ .archArrow{width:40px;height:40px}
+ .archMeta,.archCount{font-size:11.5px}
+ .archSheetIn{grid-template-columns:1fr;align-items:start;padding:80px 16px 32px}
+ .archPhoto{order:-1}
+ .archFrame{max-height:46svh}
+ .archStrip button{width:76px}
+}
+[data-motion="reduced"] .archArrow,[data-motion="reduced"] .archStrip button{transition:none}
