@@ -80,7 +80,7 @@ const obras = [
 ]
 const N = obras.length
 const COPIES = 3
-const START = obras.findIndex(o => o[0] === 'jaguar')
+const START = 0
 const yearOf = o => o[2]
 const smooth = x => x * x * (3 - 2 * x)
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
@@ -461,11 +461,16 @@ function build() {
    kick()
   }
   if (reduced() || !to) { finish(); return }
-  const D = 600
+  const D = 620
   sheet.classList.add('isFlying')
-  chrome().forEach(el => el.animate([{opacity: 1}, {opacity: 0}], {duration: 200, easing: 'ease-out', fill: 'forwards'}))
-  img.animate([{transform: 'none', clipPath: OPEN_CLIP, opacity: 1}, {opacity: 1, offset: .82}, {...toCover(to), opacity: 0}], {duration: D, easing: EASE_CLOSE, fill: 'forwards'})
-  sheet.animate([{clipPath: FULL, backgroundColor: BG}, {backgroundColor: BG, offset: .45}, {clipPath: inset(to), backgroundColor: CLEAR}], {duration: D, easing: EASE_CLOSE, fill: 'forwards'}).finished.then(finish, finish)
+  // Sin recortar la hoja: el fondo se aclara y la foto vuelve entera a su carpeta.
+  chrome().forEach(el => el.animate([{opacity: 1}, {opacity: 0}], {duration: 180, easing: 'ease-out', fill: 'forwards'}))
+  sheet.animate([{backgroundColor: BG}, {backgroundColor: CLEAR, offset: .45}, {backgroundColor: CLEAR}], {duration: D, easing: 'linear', fill: 'forwards'})
+  const same = photo === fotos[obras[active][0]].c
+  img.animate(same
+   ? [{transform: 'none', clipPath: OPEN_CLIP}, toCover(to)]
+   : [{transform: 'none', clipPath: OPEN_CLIP, opacity: 1}, {opacity: 1, offset: .7}, {...toCover(to), opacity: 0}],
+   {duration: D, easing: EASE_CLOSE, fill: 'forwards'}).finished.then(finish, finish)
  }
  sheet.addEventListener('cancel', e => { e.preventDefault(); closeSheet() })
  sheet.querySelector('.archClose').addEventListener('click', closeSheet)
