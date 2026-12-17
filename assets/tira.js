@@ -1,12 +1,15 @@
 /* Tira de obras: se arrastra con inercia. Avance continuo con ratón y pantalla táctil. */
 (function () {
+  // [foto, ancho, alto, obra es, obra en, año]
   var fotos = [
-    ["asfalto-7", "Pavimento asfáltico"],
-    ["concreto-3", "Obra de concreto"],
-    ["tierra-2", "Movimiento de tierra"],
-    ["plazas-3", "Plaza comercial"],
-    ["deporte-2", "Obra deportiva"],
-    ["edificios-16", "Edificación"]
+    ["obras/tule-5", 1100, 825, "Tramo El Tule–San Carlos", "El Tule–San Carlos road", "2026"],
+    ["obras/velasquez-2012-21", 1280, 853, "Parque Luis Alfonso Velásquez", "Luis Alfonso Velásquez Park", "2012"],
+    ["deporte-2", 1440, 960, "Jaguar Stadium, UAM", "Jaguar Stadium, UAM", "2025"],
+    ["obras/puma-3", 811, 470, "Puma Energy, oficinas centrales", "Puma Energy head office", "2018"],
+    ["obras/pueblo-5", 1100, 825, "Calles para el Pueblo, Managua", "Calles para el Pueblo, Managua", ""],
+    ["edificios-16", 1280, 960, "Complejo Judicial de Jinotega", "Jinotega Judicial Complex", "2014–2015"],
+    ["obras/kaitai-3", 1100, 825, "Kaitai Nicaragua", "Kaitai Nicaragua", ""],
+    ["obras/hidrotecnias-8", 783, 591, "Hidrotecnias, Villa Nueva y Somotillo", "Water reservoirs, Villa Nueva and Somotillo", "2018"]
   ];
 
   function crear() {
@@ -33,30 +36,37 @@
       svg.appendChild(path);
       tira.appendChild(svg);
     });
-    fotos.concat(fotos).forEach(function (f,i) {
-
+    fotos.concat(fotos).forEach(function (f, i) {
+      var fig = document.createElement("figure");
       var img = document.createElement("img");
       img.src = "./assets/t/" + f[0] + ".webp";
-      img.alt = f[1];
-      if(i>=fotos.length) img.alt="";
-      img.loading="lazy";
-      img.width=[1500,1696,1600,1600,1440,1280][i%fotos.length]; img.height=[843,956,1200,1200,960,960][i%fotos.length];
+      img.srcset = "./assets/t/" + f[0] + ".webp 640w, ./assets/" + f[0] + ".webp " + f[1] + "w";
+      img.sizes = "(min-width: 640px) 440px, 300px";
+      img.width = f[1];
+      img.height = f[2];
+      img.alt = "";
+      img.loading = "lazy";
       img.decoding = "async";
       img.draggable = false;
-      img.addEventListener("error", () => {
-        img.src = "./assets/" + f[0] + ".webp";
-      }, {once:true});
-      pista.appendChild(img);
+      var cap = document.createElement("figcaption");
+      fig.appendChild(img);
+      fig.appendChild(cap);
+      if (i >= fotos.length) fig.setAttribute("aria-hidden", "true");
+      pista.appendChild(fig);
     });
 
-    const enLabels = {asfalto:'Asphalt paving',concreto:'Concrete work',tierra:'Earthworks',plazas:'Shopping center',deporte:'Sports facility',edificios:'Building'};
-    function translate(){
-      const english=document.documentElement.lang==='en';
-      tira.setAttribute('aria-label',english?'SICSA project photos':'Fotos de obras de SICSA');
-      fotos.forEach(([id,label],i)=>{if(pista.children[i])pista.children[i].alt=english?enLabels[id.split('-')[0]]:label});
+    function translate() {
+      const english = document.documentElement.lang === 'en';
+      tira.setAttribute('aria-label', english ? 'SICSA project photos' : 'Fotos de obras de SICSA');
+      [...pista.children].forEach((fig, i) => {
+        const f = fotos[i % fotos.length];
+        const name = english ? f[4] : f[3];
+        fig.querySelector('figcaption').textContent = f[5] ? f[5] + ' · ' + name : name;
+        if (i < fotos.length) fig.querySelector('img').alt = name;
+      });
     }
     translate();
-    new MutationObserver(translate).observe(document.documentElement,{attributeFilter:['lang']});
+    new MutationObserver(translate).observe(document.documentElement, {attributeFilter: ['lang']});
 
     const reduced = matchMedia(window.sicsaMotion.reduce);
     let offset = 0, velocity = 0, half = 0, frame = 0;
