@@ -767,5 +767,6 @@ div.fixed:has(>a[href="#inicio"])>span:before{display:inline-block;margin-right:
  .yardMenu i{display:block;width:16px;height:1.5px;background:currentColor}
  button.mini.no-print.fixed[aria-label]{top:30px;right:117px;padding:3px}
  button.mini.no-print.fixed[aria-label] span{padding:4px 9px;font-size:10px}
+ .atOpening nav#menu-principal{top:84px;bottom:auto;max-height:calc(100dvh - 100px)}
  button.mini.no-print.fixed[aria-label][class*="-translate-y-[160%]"]{--tw-translate-y:-330%}
 }
