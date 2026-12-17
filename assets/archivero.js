@@ -335,8 +335,8 @@ function build() {
   photo = (i + list.length) % list.length
   const want = photo, big = './assets/' + list[photo] + '.webp'
   if (dir && prev !== photo && !reduced() && img.complete && img.naturalWidth) {
-   // la foto anterior queda debajo y la nueva se extiende encima como una mancha de tinta.
-   // La mancha es una imagen ya dibujada que solo se agranda: el celular no tiene que calcularla.
+   // la foto anterior queda debajo y la nueva entra encima con un fundido corto.
+   // Solo mueve opacidad y posición: el celular no redibuja nada durante el cambio.
    wipe?.finish()
    frameEl.querySelectorAll('.archImgOld').forEach(x => x.remove())
    const token = ++wipeId
@@ -344,17 +344,13 @@ function build() {
    old.className = 'archImg archImgOld'
    old.removeAttribute('alt')
    frameEl.insertBefore(old, img)
-   // la nueva queda oculta (mancha de tamaño cero) desde antes de cambiar la imagen
-   const at = dir > 0 ? '62% 46%' : '38% 54%'
-   img.style.setProperty('--ink-at', at)
-   img.classList.add('isInk')
+   img.style.opacity = '0'
    img.src = thumbOf(photo)
-   const done = () => { old.remove(); img.classList.remove('isInk') }
+   const done = () => { old.remove(); img.style.opacity = '' }
    const go = () => {
     if (token !== wipeId || !old.isConnected) { done(); return }
-    const D = 1000, ease = 'cubic-bezier(.55,.08,.3,1)'
-    wipe = img.animate([{maskSize: '0%', webkitMaskSize: '0%'}, {maskSize: '560%', webkitMaskSize: '560%'}], {duration: D, easing: ease})
-    old.animate([{opacity: 1}, {opacity: 1, offset: .6}, {opacity: 0}], {duration: D, easing: 'linear', fill: 'forwards'})
+    img.style.opacity = ''
+    wipe = img.animate([{opacity: 0, transform: `translateX(${dir * 24}px)`}, {opacity: 1, transform: 'none'}], {duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)'})
     wipe.finished.then(done, done)
    }
    img.decode().then(go, go)

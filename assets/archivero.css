@@ -91,4 +91,3 @@
 .archBg{position:fixed;inset:0;background:#16171a;will-change:opacity;pointer-events:none}
 .archSheetIn{position:relative}
 .archSheet .archImg{backface-visibility:hidden}
-.archImg.isInk{-webkit-mask:url(./tinta.webp) var(--ink-at,50% 50%)/0% no-repeat;mask:url(./tinta.webp) var(--ink-at,50% 50%)/0% no-repeat}
