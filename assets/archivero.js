@@ -404,13 +404,18 @@ function build() {
  }
  const inset = r => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 3px)`
  // Transformación que lleva la foto, tal como se ve dentro del visor, exactamente sobre la portada
+ // Sin deformar: la foto se escala como "cover" sobre la carpeta y se recorta a su rectángulo.
+ const OPEN_CLIP = 'inset(0px 0px 0px 0px round 0px)'
  function toCover(c) {
   const f = img.getBoundingClientRect()
   const iw = img.naturalWidth || 4, ih = img.naturalHeight || 3
   const k = Math.min(f.width / iw, f.height / ih), w = iw * k, h = ih * k
-  const px = f.left + (f.width - w) / 2, py = f.top + (f.height - h) / 2
-  const sx = c.width / w, sy = c.height / h
-  return `translate(${c.left - f.left - (px - f.left) * sx}px, ${c.top - f.top - (py - f.top) * sy}px) scale(${sx}, ${sy})`
+  const k2 = Math.max(c.width / w, c.height / h), cw = c.width / k2, ch = c.height / k2
+  const lx = (f.width - w) / 2 + (w - cw) / 2, ly = (f.height - h) / 2 + (h - ch) / 2
+  return {
+   transform: `translate(${c.left - f.left - lx * k2}px, ${c.top - f.top - ly * k2}px) scale(${k2})`,
+   clipPath: `inset(${ly}px ${f.width - lx - cw}px ${f.height - ly - ch}px ${lx}px round ${2 / k2}px)`
+  }
  }
  const chrome = () => sheet.querySelectorAll('.archClose, .archInfo, .archPhoto figcaption, .archStrip')
  async function openSheet() {
@@ -434,7 +439,7 @@ function build() {
   if (!from) return
   const D = 820
   sheetAnim = sheet.animate([{clipPath: inset(from), backgroundColor: CLEAR}, {backgroundColor: BG, offset: .3}, {clipPath: FULL, backgroundColor: BG}], {duration: D, easing: EASE_OPEN, fill: 'backwards'})
-  img.animate([{transform: toCover(from)}, {transform: 'none'}], {duration: D, easing: EASE_OPEN, fill: 'backwards'})
+  img.animate([toCover(from), {transform: 'none', clipPath: OPEN_CLIP}], {duration: D, easing: EASE_OPEN, fill: 'backwards'})
   sheet.querySelectorAll('.archLine > *').forEach((el, i) => el.animate([{transform: 'translateY(110%)'}, {transform: 'translateY(0)'}], {duration: 650, delay: 380 + i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}))
   strip.animate([{transform: 'translateY(16px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 500, delay: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'})
   sheetAnim.finished.then(() => sheet.classList.remove('isFlying'), () => {})
@@ -459,7 +464,7 @@ function build() {
   const D = 600
   sheet.classList.add('isFlying')
   chrome().forEach(el => el.animate([{opacity: 1}, {opacity: 0}], {duration: 200, easing: 'ease-out', fill: 'forwards'}))
-  img.animate([{transform: 'none', opacity: 1}, {opacity: 1, offset: .82}, {transform: toCover(to), opacity: 0}], {duration: D, easing: EASE_CLOSE, fill: 'forwards'})
+  img.animate([{transform: 'none', clipPath: OPEN_CLIP, opacity: 1}, {opacity: 1, offset: .82}, {...toCover(to), opacity: 0}], {duration: D, easing: EASE_CLOSE, fill: 'forwards'})
   sheet.animate([{clipPath: FULL, backgroundColor: BG}, {backgroundColor: BG, offset: .45}, {clipPath: inset(to), backgroundColor: CLEAR}], {duration: D, easing: EASE_CLOSE, fill: 'forwards'}).finished.then(finish, finish)
  }
  sheet.addEventListener('cancel', e => { e.preventDefault(); closeSheet() })
@@ -505,6 +510,8 @@ function build() {
  io.observe(shelf)
  addEventListener('resize', () => { measure(); kick() })
  measure()
+ active = ((Math.round(s) % N) + N) % N
+ caption(0)
  text()
  new MutationObserver(text).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']})
  section.measure = () => { measure(); kick() }
