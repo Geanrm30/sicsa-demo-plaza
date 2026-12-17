@@ -42,7 +42,6 @@
 .archArrow:hover{border-color:var(--y);color:var(--y)}
 .archArrow:focus-visible,.archClose:focus-visible,.archStrip button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
 
-html.archLock{overflow:hidden}
 .archSheet{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#16171a;color:var(--ink);overflow:auto;overscroll-behavior:contain}
 .archSheet::backdrop{background:transparent}
 .archSheetIn{min-height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.5fr);gap:clamp(24px,4vw,64px);align-items:center;padding:96px clamp(20px,5vw,72px) 48px}
@@ -53,7 +52,6 @@ html.archLock{overflow:hidden}
 .archTag{margin:0;font:500 12px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--y)}
 .archInfo h3{margin:0;font:600 clamp(30px,3.6vw,58px)/1.02 "Hanken Grotesk Variable","Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em}
 .archFacts{margin:0;font:400 13px/1.7 "IBM Plex Mono",ui-monospace,monospace;color:var(--mute)}
-.archNote{margin:0;font-size:16px;line-height:1.6;color:#d7d6d1;max-width:40ch}
 .archPhoto{margin:0;display:grid;gap:12px;min-width:0}
 .archFrame{position:relative;aspect-ratio:4/3;max-height:72vh;background:#0e0f11;border:1px solid var(--line);border-radius:4px;overflow:hidden;touch-action:pan-y}
 .archInk{display:block;width:100%;height:100%}

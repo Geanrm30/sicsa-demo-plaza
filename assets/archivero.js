@@ -110,7 +110,6 @@ function build() {
     <div class="archLine"><p class="archTag"></p></div>
     <div class="archLine"><h3></h3></div>
     <div class="archLine"><p class="archFacts"></p></div>
-    <div class="archLine"><p class="archNote"></p></div>
    </div>
    <figure class="archPhoto">
     <div class="archFrame">
@@ -372,7 +371,6 @@ function build() {
   sheet.querySelector('.archTag').textContent = t('Carpeta ', 'Folder ') + pad(active + 1) + ' / ' + N + '  ·  ' + t(tipos[o[9]][0], tipos[o[9]][1])
   sheet.querySelector('h3').textContent = t(o[3], o[4])
   sheet.querySelector('.archFacts').textContent = [yearOf(o), o[5], t(o[6], o[7]), o[8]].filter(Boolean).join('  ·  ')
-  sheet.querySelector('.archNote').textContent = list.length + t(' fotos del registro de obra de SICSA. Usa las flechas o toca una miniatura.', ' photos from SICSA’s site records. Use the arrows or tap a thumbnail.')
   strip.replaceChildren(...list.map((src, n) => {
    const b = document.createElement('button')
    b.type = 'button'
@@ -380,17 +378,11 @@ function build() {
    const img = document.createElement('img')
    img.src = './assets/t/' + src + '.webp'
    img.alt = ''
-   img.loading = 'lazy'
    img.decoding = 'async'
    b.appendChild(img)
    b.addEventListener('click', () => showPhoto(n, true))
    return b
   }))
- }
- function coverRect() {
-  const tp = tapes.find(x => x.el.classList.contains('isActive'))
-  const r = (tp ? tp.cv : shelf).getBoundingClientRect()
-  return `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 3px)`
  }
  function openSheet() {
   if (sheet.open) return
@@ -398,27 +390,24 @@ function build() {
   s = T
   kick()
   fillSheet()
-  const from = coverRect()
+  sheet.scrollTop = 0
   sheet.showModal()
-  document.documentElement.classList.add('archLock')
   const red = reduced()
   sheetAnim?.cancel()
-  sheetAnim = sheet.animate([{clipPath: from}, {clipPath: 'inset(0px 0px 0px 0px round 0px)'}], {duration: red ? 1 : 1050, easing: 'cubic-bezier(.76,0,.18,1)'})
-  sheet.querySelectorAll('.archLine > *').forEach((el, i) => el.animate([{transform: 'translateY(110%)'}, {transform: 'translateY(0)'}], {duration: red ? 1 : 900, delay: red ? 0 : 620 + i * 75, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}))
-  circles.forEach(({c}) => c.setAttribute('r', 0))
-  setTimeout(() => showPhoto(fotos[obras[active][0]].c, true), red ? 0 : 520)
+  sheetAnim = sheet.animate([{clipPath: 'inset(100% 0px 0px 0px)'}, {clipPath: 'inset(0% 0px 0px 0px)'}], {duration: red ? 1 : 620, easing: 'cubic-bezier(.65,0,.25,1)'})
+  sheet.querySelectorAll('.archLine > *').forEach((el, i) => el.animate([{transform: 'translateY(110%)'}, {transform: 'translateY(0)'}], {duration: red ? 1 : 700, delay: red ? 0 : 320 + i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}))
+  showPhoto(fotos[obras[active][0]].c, true)
   sheet.querySelector('.archClose').focus()
  }
  function closeSheet() {
   if (!sheet.open || sheet.classList.contains('isClosing')) return
   sheet.classList.add('isClosing')
   sheetAnim?.cancel()
-  const a = sheet.animate([{clipPath: 'inset(0px 0px 0px 0px round 0px)'}, {clipPath: coverRect()}], {duration: reduced() ? 1 : 850, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'forwards'})
+  const a = sheet.animate([{clipPath: 'inset(0% 0px 0px 0px)'}, {clipPath: 'inset(100% 0px 0px 0px)'}], {duration: reduced() ? 1 : 420, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards'})
   a.finished.then(() => {
    sheet.close()
    a.cancel()
    sheet.classList.remove('isClosing')
-   document.documentElement.classList.remove('archLock')
    cancelAnimationFrame(inkRaf)
    shelf.focus({preventScroll: true})
    kick()
