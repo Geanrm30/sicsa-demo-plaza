@@ -31,6 +31,7 @@ const fotos = {
  chinandega: {c: 4, l: ['obras/chinandega-1','obras/chinandega-2','obras/chinandega-3','obras/chinandega-4','obras/chinandega-5','obras/chinandega-6','obras/chinandega-7','obras/chinandega-8','obras/chinandega-9','obras/chinandega-10','obras/chinandega-11','obras/chinandega-12','obras/chinandega-13','obras/chinandega-14','obras/chinandega-15','obras/chinandega-16','obras/chinandega-17','obras/chinandega-18','obras/chinandega-19','obras/chinandega-20','obras/chinandega-21','obras/chinandega-22','obras/chinandega-23']},
  kaitai: {c: 2, l: ['asfalto-1','obras/kaitai-1','obras/kaitai-2','obras/kaitai-3','obras/kaitai-4','obras/kaitai-5','obras/kaitai-6','obras/kaitai-7','obras/kaitai-8','obras/kaitai-9','obras/kaitai-10','obras/kaitai-11']},
  esteli: {c: 5, l: ['obras/esteli-1','asfalto-7','obras/esteli-2','obras/esteli-3','obras/esteli-4','obras/esteli-5','obras/esteli-6','obras/esteli-7','obras/esteli-8','obras/esteli-9']},
+ tonalli: {c: 11, l: ['obras/tonalli-1','plazas-3','plazas-7','tierra-4','obras/tonalli-2','plazas-4','tierra-6','obras/tonalli-3','tierra-3','plazas-2','tierra-2','plazas-1','tierra-5','plazas-5','tierra-1','plazas-6','concreto-4','concreto-5','concreto-2','concreto-1','concreto-3']},
  pueblo: {c: 4, l: ['obras/pueblo-1','obras/pueblo-2','obras/pueblo-3','asfalto-4','asfalto-5','obras/pueblo-4','obras/pueblo-5','obras/pueblo-6','obras/pueblo-7','obras/pueblo-8','asfalto-9','obras/pueblo-9','obras/pueblo-10','obras/pueblo-11','obras/pueblo-12','obras/pueblo-13','obras/pueblo-14','obras/pueblo-15','obras/pueblo-16','obras/pueblo-17','obras/pueblo-18','obras/pueblo-19','obras/pueblo-20','obras/pueblo-21']},}
 
 const tipos = {
@@ -44,7 +45,7 @@ const tipos = {
 }
 
 // [fotos, año, año mostrado, nombre es, nombre en, lugar, cliente es, cliente en, medida, tipo]
-// Sin año en el perfil: año 0, se muestran al final como "s/f".
+// Sin año en el perfil: año 0, van al final y no muestran año.
 const obras = [
  ['drenaje', 2010, '2010', 'Drenaje del Bo. Roberto Calderón', 'Drainage, Roberto Calderón neighborhood', 'Managua', '', '', '', 'drenaje'],
  ['primavera', 2012, '2012', 'Calles asfaltadas del barrio La Primavera', 'Asphalt streets in La Primavera', 'Managua', '', '', '', 'asfalto'],
@@ -69,12 +70,13 @@ const obras = [
  ['chinandega', 0, '', 'Mezcla asfáltica en caliente en la ciudad de Chinandega', 'Hot-mix asphalt in the city of Chinandega', 'Chinandega', '', '', '', 'asfalto'],
  ['kaitai', 0, '', 'Mezcla asfáltica en caliente en Kaitai Nicaragua', 'Hot-mix asphalt at Kaitai Nicaragua', '', 'Kaitai Nicaragua S.A.', 'Kaitai Nicaragua S.A.', '', 'asfalto'],
  ['esteli', 0, '', 'Mezcla asfáltica en caliente en la ciudad de Estelí', 'Hot-mix asphalt in the city of Estelí', 'Estelí', '', '', '', 'asfalto'],
+ ['tonalli', 0, '', 'Movimiento de tierra, Plaza Tonalli', 'Earthworks, Plaza Tonalli', 'Km 8 carretera a Masaya', '', '', '', 'tierra'],
  ['pueblo', 0, '', 'Mezcla asfáltica en caliente, Calles para el Pueblo', 'Hot-mix asphalt, Calles para el Pueblo program', 'Managua', '', '', '', 'asfalto']
 ]
 const N = obras.length
 const COPIES = 3
 const START = obras.findIndex(o => o[0] === 'jaguar')
-const yearOf = o => o[2] || t('s/f', 'n.d.')
+const yearOf = o => o[2]
 const smooth = x => x * x * (3 - 2 * x)
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
 const SVGNS = 'http://www.w3.org/2000/svg'
