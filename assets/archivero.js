@@ -349,17 +349,17 @@ function build() {
  function showPhoto(i, animate) {
   const o = obras[active], list = fotos[o[0]].l
   photo = (i + list.length) % list.length
-  const href = './assets/' + list[photo] + '.webp'
+  const want = photo
+  const big = './assets/' + list[photo] + '.webp'
+  // Primero la miniatura, que ya está descargada; la foto grande la reemplaza en cuanto llega
+  inkImage.setAttribute('href', './assets/t/' + list[photo] + '.webp')
+  ink(!animate)
   const pre = new Image()
-  pre.src = href
-  const apply = () => {
-   inkImage.setAttribute('href', href)
-   ink(!animate)
-  }
-  if (pre.complete) apply()
-  else { pre.onload = apply; pre.onerror = apply }
-  new Image().src = './assets/' + list[(photo + 1) % list.length] + '.webp'
-  sheet.querySelector('.archInk').setAttribute('aria-label', t(o[3], o[4]) + ' — ' + t('foto ', 'photo ') + (photo + 1) + t(' de ', ' of ') + list.length)
+  pre.decoding = 'async'
+  pre.onload = () => { if (photo === want && sheet.open) inkImage.setAttribute('href', big) }
+  pre.src = big
+  ;[1, -1, 2].forEach(d => { new Image().src = './assets/' + list[(photo + d + list.length) % list.length] + '.webp' })
+ sheet.querySelector('.archInk').setAttribute('aria-label', t(o[3], o[4]) + ' — ' + t('foto ', 'photo ') + (photo + 1) + t(' de ', ' of ') + list.length)
   sheet.querySelector('.archPCount').textContent = pad(photo + 1) + ' / ' + pad(list.length)
   ;[...strip.children].forEach((b, n) => b.setAttribute('aria-current', n === photo ? 'true' : 'false'))
   const cur = strip.children[photo]
