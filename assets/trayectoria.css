@@ -6,29 +6,17 @@
 .trayHead h2{margin:0;font:600 clamp(36px,5.2vw,84px)/.95 "Hanken Grotesk Variable","Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em;max-width:13ch}
 .traySub{margin:0;color:var(--mute);font-size:16px;line-height:1.6;max-width:44ch;justify-self:end}
 
-/* Esfera de material y línea de tiempo */
-.trayStage{position:relative;height:clamp(500px,74vh,700px);margin:0 calc(-1*clamp(20px,4vw,56px)) 0;border-bottom:1px solid var(--line);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
-.trayStage:active{cursor:grabbing}
-.trayGl{position:absolute;inset:0;width:100%;height:100%;display:block}
-.trayUi{position:absolute;left:0;right:0;top:63.2%;display:grid;justify-items:center;padding:0 20px;pointer-events:none}
-.sinGl{height:auto;padding:40px 0 34px}
-.sinGl .trayGl{display:none}
-.sinGl .trayUi{position:static}
-.trayLines{position:relative;width:100%;height:62px}
-.trayLine{position:absolute;inset:0;text-align:center;transition:opacity .2s linear,filter .2s linear}
-.trayLine.off{opacity:0;filter:blur(5px)}
-.trayLine strong{display:block;font:600 clamp(17px,2.3vh,22px)/1.25 "Hanken Grotesk Variable","Helvetica Neue",Arial,sans-serif;letter-spacing:-.012em;color:var(--y);font-variant-numeric:tabular-nums}
-.trayLine p{margin:6px 0 0;font-size:clamp(12.5px,1.6vh,15px);line-height:1.35;color:#f4f3ef8c;white-space:pre-wrap}
-.trayLine b{font-weight:500;color:var(--ink);margin-right:7px}
-.trayTrack{position:relative;width:min(56vh,86vw);height:64px;margin-top:clamp(14px,3vh,28px);pointer-events:auto;cursor:pointer;outline:none;touch-action:none}
-.trayTrack::before{content:"";position:absolute;inset:-8px -30px}
-.trayTrack:focus-visible{outline:2px solid var(--y);outline-offset:10px;border-radius:2px}
-.trayTicks{position:absolute;left:0;right:0;top:0;height:44px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
-.trayTicks i{display:block;width:1.5px;height:44px;background:var(--ink);transform:scaleY(.2);transform-origin:50% 100%;opacity:.3;will-change:transform}
-.trayTicks i.on{background:var(--y)}
-.trayEnds{position:absolute;left:0;right:0;top:54px;display:flex;justify-content:space-between;font:400 12.5px/1 "IBM Plex Mono",ui-monospace,monospace;color:#f4f3ef6b;pointer-events:none}
-.trayEnds .on{color:var(--ink);font-weight:500}
-.trayHint{margin:14px 0 0;font:400 11.5px/1.4 "IBM Plex Mono",ui-monospace,monospace;color:#8d9098;text-align:center}
+.trayRail{display:flex;gap:0;margin-top:clamp(44px,6vw,80px);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);scroll-padding:0 40px}
+.trayRail::-webkit-scrollbar{display:none}
+.trayRail button{flex:1 0 68px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:10px;height:96px;padding:0 0 14px;background:none;border:0;border-left:1px solid var(--line);color:var(--mute);cursor:pointer;font:400 13px/1 "IBM Plex Mono",ui-monospace,monospace;text-align:left}
+.trayRail button:first-child{border-left:0}
+.trayRail button span{padding-left:10px}
+.trayRail button i{display:block;width:6px;margin-left:10px;background:#ffffff3d;transition:background .2s,width .3s var(--ease-ui,ease)}
+.trayRail button:hover{color:var(--ink)}
+.trayRail button:hover i{background:#ffffff80}
+.trayRail button[aria-selected="true"]{color:var(--y)}
+.trayRail button[aria-selected="true"] i{background:var(--y);width:14px}
+.trayRail button:focus-visible{outline:2px solid var(--y);outline-offset:-2px}
 
 .trayPanel{display:grid;grid-template-columns:minmax(150px,.32fr) 1fr;gap:clamp(24px,5vw,80px);padding-top:clamp(28px,4vw,56px);outline:0}
 .trayYear{position:sticky;top:90px;align-self:start;display:flex;flex-direction:column;gap:10px}
@@ -73,7 +61,7 @@
  .trayYear{position:static;flex-direction:row;align-items:baseline;gap:14px}
  .trayList li{grid-template-columns:32px 1fr;gap:10px}
  .trayThumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
- .trayStage{height:clamp(500px,78vh,640px)}
+ .trayRail button{flex-basis:60px;height:80px}
 }
 [data-motion="reduced"] .trayList.in li{animation:none}
-[data-motion="reduced"] .trayThumbs img,[data-motion="reduced"] .trayLine{transition:none}
+[data-motion="reduced"] .trayThumbs img,[data-motion="reduced"] .trayRail button i{transition:none}
