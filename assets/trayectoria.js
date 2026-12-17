@@ -15,6 +15,7 @@ const fotos = {
  drenaje: range('obras/drenaje-2010-', 1, 11),
  primavera: pick('asfalto-', [18, 17, 16, 14, 19, 20, 13, 15]),
  magfor: range('obras/magfor-2014-', 1, 6),
+ velasquez: range('obras/velasquez-2012-', 1, 27),
  jinotega: range('edificios-', 1, 16)
 }
 
@@ -22,6 +23,7 @@ const fotos = {
 const obras = [
  [2010, 'Drenaje, Bo. Roberto Calderón', 'Drainage, Roberto Calderón neighborhood', 'Managua', '', '', '', 'drenaje'],
  [2012, 'Calles asfaltadas del barrio La Primavera', 'Asphalt streets in La Primavera', 'Managua', '', '', '', 'primavera'],
+ [2012, 'Construcción del parque Luis Alfonso Velásquez, primera etapa', 'Luis Alfonso Velásquez Park, phase one', 'Managua', 'Alcaldía de Managua', 'Managua City Hall', '', 'velasquez'],
  [2014, 'Laboratorio del MAGFOR', 'MAGFOR laboratory', '', 'MAGFOR', 'MAGFOR', '', 'magfor'],
  [2014, 'Calles adoquinadas y cunetas, Bo. Laureano Mairena y Villa San Jacinto', 'Paver streets and gutters, Laureano Mairena and Villa San Jacinto', 'Managua, D-VI', 'Alcaldía de Managua', 'Managua City Hall', '15 610 m²'],
  [2014, 'Adoquinado del Bo. Julio Buitrago', 'Paver streets, Julio Buitrago neighborhood', 'Managua, D-II', 'Alcaldía de Managua', 'Managua City Hall', '4 622 m²'],
