@@ -42,7 +42,7 @@
 .archArrow:hover{border-color:var(--y);color:var(--y)}
 .archArrow:focus-visible,.archClose:focus-visible,.archStrip button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
 
-.archSheet{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#16171a;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.archSheet{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--ink);overflow:auto;overscroll-behavior:contain}
 .archSheet::backdrop{background:transparent}
 .archSheetIn{min-height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.5fr);gap:clamp(24px,4vw,64px);align-items:center;padding:96px clamp(20px,5vw,72px) 48px}
 .archClose{position:absolute;left:clamp(20px,5vw,72px);top:28px;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink);font:500 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
@@ -87,3 +87,7 @@
 .archSheet.isFlying .archVid{visibility:hidden}
 .archStrip .isVideo{position:relative}
 .archStrip .isVideo::after{content:"";position:absolute;left:50%;top:50%;width:0;height:0;margin:-8px 0 0 -5px;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff;filter:drop-shadow(0 1px 2px #000a);pointer-events:none}
+
+.archBg{position:fixed;inset:0;background:#16171a;will-change:opacity;pointer-events:none}
+.archSheetIn{position:relative}
+.archSheet .archImg{backface-visibility:hidden}

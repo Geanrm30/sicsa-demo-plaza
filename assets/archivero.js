@@ -107,6 +107,7 @@ function build() {
   <div class="archMask archCount"></div>
  </div>
  <dialog class="archSheet">
+  <div class="archBg" aria-hidden="true"></div>
   <div class="archSheetIn">
    <button type="button" class="archClose"></button>
    <div class="archInfo">
@@ -339,16 +340,16 @@ function build() {
    old.className = 'archImg archImgOld'
    old.removeAttribute('alt')
    frameEl.insertBefore(old, img)
-   // la nueva queda tapada desde antes de cambiar la imagen, así nunca se ve de golpe antes del barrido
-   const hide = dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)'
-   img.style.clipPath = hide
+   // la nueva queda oculta desde antes de cambiar la imagen, así nunca se ve de golpe antes de entrar
+   img.style.opacity = '0'
    img.src = thumbOf(photo)
-   const done = () => { old.remove(); img.style.clipPath = '' }
+   const done = () => { old.remove(); img.style.opacity = '' }
    const go = () => {
     if (token !== wipeId || !old.isConnected) { done(); return }
-    wipe = img.animate([{clipPath: hide}, {clipPath: 'inset(0 0 0 0)'}], {duration: 520, easing: 'cubic-bezier(.65,0,.35,1)'})
-    img.style.clipPath = ''
-    old.animate([{transform: 'none'}, {transform: `translateX(${dir > 0 ? -8 : 8}%)`}], {duration: 520, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards'})
+    const ease = 'cubic-bezier(.2,.8,.2,1)'
+    wipe = img.animate([{transform: `translateX(${dir * 14}%)`, opacity: 0}, {transform: 'none', opacity: 1}], {duration: 420, easing: ease})
+    img.style.opacity = ''
+    old.animate([{transform: 'none', opacity: 1}, {transform: `translateX(${-dir * 10}%)`, opacity: 0}], {duration: 420, easing: ease, fill: 'forwards'})
     wipe.finished.then(done, done)
    }
    img.decode().then(go, go)
@@ -397,25 +398,19 @@ function build() {
  // La hoja crece desde la portada del estante y la foto misma viaja de la portada al visor (y de vuelta al cerrar).
  // No hay copias ni elementos que se oculten: la hoja empieza transparente, así debajo siempre se ve la portada real.
  const EASE_OPEN = 'cubic-bezier(.22,1,.36,1)', EASE_CLOSE = 'cubic-bezier(.55,0,.25,1)'
- const BG = '#16171a', CLEAR = '#16171a00', FULL = 'inset(0px 0px 0px 0px round 0px)'
  function activeCover() {
   const tp = tapes.find(x => x.el.classList.contains('isActive'))
   return tp ? tp.cv.getBoundingClientRect() : null
  }
- const inset = r => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 3px)`
- // Transformación que lleva la foto, tal como se ve dentro del visor, exactamente sobre la portada
- // Sin deformar: la foto se escala como "cover" sobre la carpeta y se recorta a su rectángulo.
- const OPEN_CLIP = 'inset(0px 0px 0px 0px round 0px)'
- function toCover(c) {
+ // Solo transform y opacity: el celular las anima sin redibujar, así no parpadea.
+ function fitCover(c) {
   const f = img.getBoundingClientRect()
   const iw = img.naturalWidth || 4, ih = img.naturalHeight || 3
   const k = Math.min(f.width / iw, f.height / ih), w = iw * k, h = ih * k
-  const k2 = Math.max(c.width / w, c.height / h), cw = c.width / k2, ch = c.height / k2
-  const lx = (f.width - w) / 2 + (w - cw) / 2, ly = (f.height - h) / 2 + (h - ch) / 2
-  return {
-   transform: `translate(${c.left - f.left - lx * k2}px, ${c.top - f.top - ly * k2}px) scale(${k2})`,
-   clipPath: `inset(${ly}px ${f.width - lx - cw}px ${f.height - ly - ch}px ${lx}px round ${2 / k2}px)`
-  }
+  const k2 = Math.min(c.width / w, c.height / h)
+  const cx = c.left + c.width / 2, cy = c.top + c.height / 2
+  const lx = f.width / 2, ly = f.height / 2
+  return `translate(${cx - f.left - lx * k2}px, ${cy - f.top - ly * k2}px) scale(${k2})`
  }
  const chrome = () => sheet.querySelectorAll('.archClose, .archInfo, .archPhoto figcaption, .archStrip')
  async function openSheet() {
@@ -437,12 +432,14 @@ function build() {
   sheetAnim?.cancel()
   sheet.querySelector('.archClose').focus({preventScroll: true})
   if (!from) return
-  const D = 820
-  sheetAnim = sheet.animate([{clipPath: inset(from), backgroundColor: CLEAR}, {backgroundColor: BG, offset: .3}, {clipPath: FULL, backgroundColor: BG}], {duration: D, easing: EASE_OPEN, fill: 'backwards'})
-  img.animate([toCover(from), {transform: 'none', clipPath: OPEN_CLIP}], {duration: D, easing: EASE_OPEN, fill: 'backwards'})
+  const D = 760
+  const bg = sheet.querySelector('.archBg')
+  sheetAnim = bg.animate([{opacity: 0}, {opacity: 1}], {duration: D * .55, easing: 'linear', fill: 'backwards'})
+  img.animate([{transform: fitCover(from), opacity: 0}, {opacity: 1, offset: .18}, {transform: 'none', opacity: 1}], {duration: D, easing: EASE_OPEN, fill: 'backwards'})
+  chrome().forEach(el => { if (el !== strip) el.animate([{opacity: 0}, {opacity: 1}], {duration: 300, delay: D * .5, easing: 'ease-out', fill: 'backwards'}) })
   sheet.querySelectorAll('.archLine > *').forEach((el, i) => el.animate([{transform: 'translateY(110%)'}, {transform: 'translateY(0)'}], {duration: 650, delay: 380 + i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}))
   strip.animate([{transform: 'translateY(16px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 500, delay: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'})
-  sheetAnim.finished.then(() => sheet.classList.remove('isFlying'), () => {})
+  img.getAnimations()[0].finished.then(() => sheet.classList.remove('isFlying'), () => {})
  }
  function closeSheet() {
   if (!sheet.open || sheet.classList.contains('isClosing')) return
@@ -461,16 +458,11 @@ function build() {
    kick()
   }
   if (reduced() || !to) { finish(); return }
-  const D = 620
+  const D = 560
   sheet.classList.add('isFlying')
-  // Sin recortar la hoja: el fondo se aclara y la foto vuelve entera a su carpeta.
-  chrome().forEach(el => el.animate([{opacity: 1}, {opacity: 0}], {duration: 180, easing: 'ease-out', fill: 'forwards'}))
-  sheet.animate([{backgroundColor: BG}, {backgroundColor: CLEAR, offset: .45}, {backgroundColor: CLEAR}], {duration: D, easing: 'linear', fill: 'forwards'})
-  const same = photo === fotos[obras[active][0]].c
-  img.animate(same
-   ? [{transform: 'none', clipPath: OPEN_CLIP}, toCover(to)]
-   : [{transform: 'none', clipPath: OPEN_CLIP, opacity: 1}, {opacity: 1, offset: .7}, {...toCover(to), opacity: 0}],
-   {duration: D, easing: EASE_CLOSE, fill: 'forwards'}).finished.then(finish, finish)
+  chrome().forEach(el => el.animate([{opacity: 1}, {opacity: 0}], {duration: 160, easing: 'ease-out', fill: 'forwards'}))
+  sheet.querySelector('.archBg').animate([{opacity: 1}, {opacity: 0, offset: .5}, {opacity: 0}], {duration: D, easing: 'linear', fill: 'forwards'})
+  img.animate([{transform: 'none', opacity: 1}, {opacity: 1, offset: .62}, {transform: fitCover(to), opacity: 0}], {duration: D, easing: EASE_CLOSE, fill: 'forwards'}).finished.then(finish, finish)
  }
  sheet.addEventListener('cancel', e => { e.preventDefault(); closeSheet() })
  sheet.querySelector('.archClose').addEventListener('click', closeSheet)
