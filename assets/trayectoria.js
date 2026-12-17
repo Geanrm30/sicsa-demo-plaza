@@ -16,6 +16,7 @@ const fotos = {
  primavera: pick('asfalto-', [18, 17, 16, 14, 19, 20, 13, 15]),
  magfor: range('obras/magfor-2014-', 1, 6),
  puerto: range('obras/puerto-2013-', 1, 15),
+ fomav: range('obras/fomav-2013-', 1, 39),
  velasquez: range('obras/velasquez-2012-', 1, 27),
  jinotega: range('edificios-', 1, 16)
 }
@@ -26,6 +27,7 @@ const obras = [
  [2012, 'Calles asfaltadas del barrio La Primavera', 'Asphalt streets in La Primavera', 'Managua', '', '', '', 'primavera'],
  [2012, 'Construcción del parque Luis Alfonso Velásquez, primera etapa', 'Luis Alfonso Velásquez Park, phase one', 'Managua', 'Alcaldía de Managua', 'Managua City Hall', '', 'velasquez'],
  [2013, 'Pavimentación de calles y parqueo del Puerto Salvador Allende, primera etapa', 'Street and parking lot paving at Puerto Salvador Allende, phase one', 'Managua', '', '', '', 'puerto'],
+ [2013, 'Revestimiento y mantenimiento de carreteras', 'Road gravel surfacing and maintenance', '', 'FOMAV', 'FOMAV', '', 'fomav'],
  [2014, 'Laboratorio del MAGFOR', 'MAGFOR laboratory', '', 'MAGFOR', 'MAGFOR', '', 'magfor'],
  [2014, 'Calles adoquinadas y cunetas, Bo. Laureano Mairena y Villa San Jacinto', 'Paver streets and gutters, Laureano Mairena and Villa San Jacinto', 'Managua, D-VI', 'Alcaldía de Managua', 'Managua City Hall', '15 610 m²'],
  [2014, 'Adoquinado del Bo. Julio Buitrago', 'Paver streets, Julio Buitrago neighborhood', 'Managua, D-II', 'Alcaldía de Managua', 'Managua City Hall', '4 622 m²'],

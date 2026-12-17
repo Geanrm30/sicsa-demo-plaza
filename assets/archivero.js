@@ -15,6 +15,7 @@ const fotos = {
  primavera: {c: 7, l: [18, 17, 16, 14, 19, 20, 13, 15].map(n => 'asfalto-' + n)},
  velasquez: {c: 20, l: seq('obras/velasquez-2012-', 1, 27)},
  magfor: {c: 3, l: seq('obras/magfor-2014-', 1, 6)},
+ fomav: {c: 34, l: seq('obras/fomav-2013-', 1, 39)},
  puerto: {c: 9, l: [...seq('obras/puerto-2013-', 1, 15), ...seq('obras/puerto-2013-v', 1, 3)]},
  jinotega: {c: 15, l: seq('edificios-', 1, 16)},
  pallais: {c: 2, l: seq('obras/pallais-', 1, 7)},
@@ -45,7 +46,8 @@ const tipos = {
  drenaje: ['Drenaje y redes', 'Drainage and sewers', '#6fb3d2'],
  tierra: ['Movimiento de tierra', 'Earthworks', '#d39a5c'],
  deporte: ['Obra deportiva', 'Sports facility', '#7cc47f'],
- parque: ['Parque', 'Park', '#7cc47f']
+ parque: ['Parque', 'Park', '#7cc47f'],
+ mantenimiento: ['Mantenimiento vial', 'Road maintenance', '#ff8a3d']
 }
 
 // [fotos, año, año mostrado, nombre es, nombre en, lugar, cliente es, cliente en, medida, tipo]
@@ -55,6 +57,7 @@ const obras = [
  ['primavera', 2012, '2012', 'Calles asfaltadas del barrio La Primavera', 'Asphalt streets in La Primavera', 'Managua', '', '', '', 'asfalto'],
  ['velasquez', 2012, '2012', 'Parque Luis Alfonso Velásquez, primera etapa', 'Luis Alfonso Velásquez Park, phase one', 'Managua', 'Alcaldía de Managua', 'Managua City Hall', '', 'parque'],
  ['puerto', 2013, '2013', 'Pavimentación de calles y parqueo del Puerto Salvador Allende, primera etapa', 'Street and parking lot paving at Puerto Salvador Allende, phase one', 'Managua', '', '', '', 'asfalto'],
+ ['fomav', 2013, '2013', 'Revestimiento y mantenimiento de carreteras', 'Road gravel surfacing and maintenance', '', 'FOMAV', 'FOMAV', '', 'mantenimiento'],
  ['magfor', 2014, '2014', 'Laboratorio del MAGFOR', 'MAGFOR laboratory', '', 'MAGFOR', 'MAGFOR', '', 'edificacion'],
  ['jinotega', 2015, '2014–2015', 'Complejo Judicial de Jinotega', 'Jinotega Judicial Complex', 'Jinotega', 'Corte Suprema de Justicia', 'Supreme Court of Justice', '', 'edificacion'],
  ['pallais', 2017, '2017', 'Redes sanitarias y colectora principal, barrio Azarías H. Pallais', 'Sewer network and main collector, Azarías H. Pallais neighborhood', 'León', 'Alcaldía de León e INVUR', 'León City Hall and INVUR', '', 'drenaje'],
@@ -332,7 +335,8 @@ function build() {
   photo = (i + list.length) % list.length
   const want = photo, big = './assets/' + list[photo] + '.webp'
   if (dir && prev !== photo && !reduced() && img.complete && img.naturalWidth) {
-   // la foto anterior queda debajo y la nueva entra barriendo desde el lado hacia donde avanzas
+   // la foto anterior queda debajo y la nueva se extiende encima como una mancha de tinta.
+   // La mancha es una imagen ya dibujada que solo se agranda: el celular no tiene que calcularla.
    wipe?.finish()
    frameEl.querySelectorAll('.archImgOld').forEach(x => x.remove())
    const token = ++wipeId
@@ -340,16 +344,17 @@ function build() {
    old.className = 'archImg archImgOld'
    old.removeAttribute('alt')
    frameEl.insertBefore(old, img)
-   // la nueva queda oculta desde antes de cambiar la imagen, así nunca se ve de golpe antes de entrar
-   img.style.opacity = '0'
+   // la nueva queda oculta (mancha de tamaño cero) desde antes de cambiar la imagen
+   const at = dir > 0 ? '62% 46%' : '38% 54%'
+   img.style.setProperty('--ink-at', at)
+   img.classList.add('isInk')
    img.src = thumbOf(photo)
-   const done = () => { old.remove(); img.style.opacity = '' }
+   const done = () => { old.remove(); img.classList.remove('isInk') }
    const go = () => {
     if (token !== wipeId || !old.isConnected) { done(); return }
-    const ease = 'cubic-bezier(.2,.8,.2,1)'
-    wipe = img.animate([{transform: `translateX(${dir * 14}%)`, opacity: 0}, {transform: 'none', opacity: 1}], {duration: 420, easing: ease})
-    img.style.opacity = ''
-    old.animate([{transform: 'none', opacity: 1}, {transform: `translateX(${-dir * 10}%)`, opacity: 0}], {duration: 420, easing: ease, fill: 'forwards'})
+    const D = 1000, ease = 'cubic-bezier(.55,.08,.3,1)'
+    wipe = img.animate([{maskSize: '0%', webkitMaskSize: '0%'}, {maskSize: '560%', webkitMaskSize: '560%'}], {duration: D, easing: ease})
+    old.animate([{opacity: 1}, {opacity: 1, offset: .6}, {opacity: 0}], {duration: D, easing: 'linear', fill: 'forwards'})
     wipe.finished.then(done, done)
    }
    img.decode().then(go, go)
