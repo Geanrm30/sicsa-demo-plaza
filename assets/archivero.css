@@ -52,6 +52,7 @@
 .archTag{margin:0;font:500 12px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--y)}
 .archInfo h3{margin:0;font:600 clamp(30px,3.6vw,58px)/1.02 "Hanken Grotesk Variable","Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em}
 .archFacts{margin:0;font:400 13px/1.7 "IBM Plex Mono",ui-monospace,monospace;color:var(--mute)}
+.archGhost{position:fixed;z-index:5;margin:0;object-fit:cover;border-radius:3px;pointer-events:none;box-shadow:0 30px 60px -30px #000}
 .archPhoto{margin:0;display:grid;gap:12px;min-width:0}
 .archFrame{position:relative;aspect-ratio:4/3;max-height:72vh;background:#0e0f11;border:1px solid var(--line);border-radius:4px;overflow:hidden;touch-action:pan-y}
 .archInk{display:block;width:100%;height:100%}
@@ -78,3 +79,5 @@
  .archStrip button{width:76px}
 }
 [data-motion="reduced"] .archArrow,[data-motion="reduced"] .archStrip button{transition:none}
+.archSheet .archArrow,.archSheet .archPCount{transition:opacity .25s ease}
+.archSheet.isFlying .archArrow,.archSheet.isFlying .archPCount{opacity:0;transition:none}

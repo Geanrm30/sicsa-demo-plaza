@@ -384,34 +384,98 @@ function build() {
    return b
   }))
  }
- function openSheet() {
+ // La hoja crece desde la portada del estante y la foto viaja de la portada al visor (y de vuelta al cerrar)
+ const EASE_OPEN = 'cubic-bezier(.22,1,.36,1)', EASE_CLOSE = 'cubic-bezier(.55,0,.25,1)'
+ const inkSvg = sheet.querySelector('.archInk')
+ let ghost = null
+ function activeCover() {
+  const tp = tapes.find(x => x.el.classList.contains('isActive'))
+  return tp ? tp.cv.getBoundingClientRect() : null
+ }
+ const inset = r => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 3px)`
+ // Rectángulo que ocupa la foto dentro del visor (se muestra entera, sin recortar)
+ function photoRect(iw, ih) {
+  const f = inkSvg.getBoundingClientRect()
+  const k = Math.min(f.width / iw, f.height / ih)
+  const w = iw * k, h = ih * k
+  return {left: f.left + (f.width - w) / 2, top: f.top + (f.height - h) / 2, width: w, height: h}
+ }
+ const box = r => ({left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'})
+ function flight(src, from, to, duration, easing) {
+  ghost?.remove()
+  ghost = document.createElement('img')
+  ghost.className = 'archGhost'
+  ghost.alt = ''
+  ghost.src = src
+  sheet.appendChild(ghost)
+  return ghost.animate([box(from), box(to)], {duration, easing, fill: 'forwards'})
+ }
+ function size(src) {
+  return new Promise(res => {
+   const im = new Image()
+   im.onload = () => res([im.naturalWidth, im.naturalHeight])
+   im.onerror = () => res([4, 3])
+   im.src = src
+  })
+ }
+ async function openSheet() {
   if (sheet.open) return
   T = Math.round(T)
   s = T
   kick()
   fillSheet()
+  const red = reduced()
+  const f = fotos[obras[active][0]]
+  const thumb = './assets/t/' + f.l[f.c] + '.webp'
+  const from = activeCover()
+  const [iw, ih] = red || !from ? [0, 0] : await size(thumb)
   sheet.scrollTop = 0
   sheet.showModal()
-  const red = reduced()
   sheetAnim?.cancel()
-  sheetAnim = sheet.animate([{clipPath: 'inset(100% 0px 0px 0px)'}, {clipPath: 'inset(0% 0px 0px 0px)'}], {duration: red ? 1 : 620, easing: 'cubic-bezier(.65,0,.25,1)'})
-  sheet.querySelectorAll('.archLine > *').forEach((el, i) => el.animate([{transform: 'translateY(110%)'}, {transform: 'translateY(0)'}], {duration: red ? 1 : 700, delay: red ? 0 : 320 + i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}))
-  showPhoto(fotos[obras[active][0]].c, true)
-  sheet.querySelector('.archClose').focus()
+  sheet.querySelector('.archClose').focus({preventScroll: true})
+  showPhoto(f.c, false)
+  if (red || !from) return
+  const D = 820
+  sheetAnim = sheet.animate([{clipPath: inset(from)}, {clipPath: 'inset(0px 0px 0px 0px round 0px)'}], {duration: D, easing: EASE_OPEN})
+  sheet.querySelectorAll('.archLine > *').forEach((el, i) => el.animate([{transform: 'translateY(110%)'}, {transform: 'translateY(0)'}], {duration: 650, delay: 380 + i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}))
+  strip.animate([{transform: 'translateY(16px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 500, delay: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'})
+  inkSvg.style.visibility = 'hidden'
+  sheet.classList.add('isFlying')
+  const fl = flight(thumb, from, photoRect(iw, ih), D, EASE_OPEN)
+  fl.finished.then(() => {
+   inkSvg.style.visibility = ''
+   sheet.classList.remove('isFlying')
+   ghost?.remove()
+   ghost = null
+  }, () => {})
  }
- function closeSheet() {
+ async function closeSheet() {
   if (!sheet.open || sheet.classList.contains('isClosing')) return
   sheet.classList.add('isClosing')
   sheetAnim?.cancel()
-  const a = sheet.animate([{clipPath: 'inset(0% 0px 0px 0px)'}, {clipPath: 'inset(100% 0px 0px 0px)'}], {duration: reduced() ? 1 : 420, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards'})
-  a.finished.then(() => {
+  cancelAnimationFrame(inkRaf)
+  const to = activeCover()
+  const red = reduced() || !to
+  const finish = () => {
    sheet.close()
-   a.cancel()
-   sheet.classList.remove('isClosing')
-   cancelAnimationFrame(inkRaf)
+   sheet.getAnimations({subtree: true}).forEach(x => x.cancel())
+   ghost?.remove()
+   ghost = null
+   inkSvg.style.visibility = ''
+   sheet.classList.remove('isClosing', 'isFlying')
    shelf.focus({preventScroll: true})
    kick()
-  }, () => {})
+  }
+  if (red) { finish(); return }
+  const list = fotos[obras[active][0]].l
+  const src = './assets/t/' + list[photo] + '.webp'
+  const [iw, ih] = await size(src)
+  const D = 600
+  const from = photoRect(iw, ih)
+  sheet.classList.add('isFlying')
+  inkSvg.style.visibility = 'hidden'
+  flight(src, from, to, D, EASE_CLOSE)
+  sheet.animate([{clipPath: 'inset(0px 0px 0px 0px round 0px)'}, {clipPath: inset(to)}], {duration: D, easing: EASE_CLOSE, fill: 'forwards'}).finished.then(finish, finish)
  }
  sheet.addEventListener('cancel', e => { e.preventDefault(); closeSheet() })
  sheet.querySelector('.archClose').addEventListener('click', closeSheet)
