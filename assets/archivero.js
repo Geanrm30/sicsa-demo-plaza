@@ -413,7 +413,7 @@ function build() {
   ghost = g
   return g
  }
- const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()))
+ const paint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r())))
  function size(src) {
   return new Promise(res => {
    const im = new Image()
@@ -435,18 +435,23 @@ function build() {
   const [iw, ih] = red || !from ? [0, 0] : await size(thumb)
   const g = red || !from ? null : await makeGhost(thumb, from)
   sheet.scrollTop = 0
+  // la hoja nace ya recortada a la portada y con la foto viajera encima, así el primer cuadro nunca sale vacío
+  if (g) sheet.style.clipPath = inset(from)
   sheet.showModal()
   sheetAnim?.cancel()
   sheet.querySelector('.archClose').focus({preventScroll: true})
   showPhoto(f.c, false)
   if (red || !from) return
+  sheet.appendChild(g)
+  sheet.classList.add('isFlying')
+  await paint()
+  if (!sheet.open || ghost !== g) return
+  sheet.style.clipPath = ''
   const D = 820
   sheetAnim = sheet.animate([{clipPath: inset(from)}, {clipPath: 'inset(0px 0px 0px 0px round 0px)'}], {duration: D, easing: EASE_OPEN})
   sheet.querySelectorAll('.archLine > *').forEach((el, i) => el.animate([{transform: 'translateY(110%)'}, {transform: 'translateY(0)'}], {duration: 650, delay: 380 + i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}))
   strip.animate([{transform: 'translateY(16px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 500, delay: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'})
-  sheet.appendChild(g)
   inkSvg.style.visibility = 'hidden'
-  sheet.classList.add('isFlying')
   const fl = g.animate([box(from), box(photoRect(iw, ih))], {duration: D, easing: EASE_OPEN, fill: 'forwards'})
   fl.finished.then(() => {
    inkSvg.style.visibility = ''
@@ -476,6 +481,7 @@ function build() {
    sheet.close()
    sheet.getAnimations({subtree: true}).forEach(x => x.cancel())
    inkSvg.style.visibility = ''
+   sheet.style.clipPath = ''
    sheet.classList.remove('isClosing', 'isFlying')
    shelf.focus({preventScroll: true})
    kick()
@@ -487,9 +493,10 @@ function build() {
   const D = 600
   const from = photoRect(iw, ih)
   const g = await makeGhost(src, from)
-  await nextFrame()
+  // la foto viajera se pinta primero encima de la del visor (son idénticas) y recién entonces se oculta la de abajo
   sheet.appendChild(g)
   sheet.classList.add('isFlying')
+  await paint()
   inkSvg.style.visibility = 'hidden'
   g.animate([box(from), box(to)], {duration: D, easing: EASE_CLOSE, fill: 'forwards'})
   sheet.animate([{clipPath: 'inset(0px 0px 0px 0px round 0px)'}, {clipPath: inset(to)}], {duration: D, easing: EASE_CLOSE, fill: 'forwards'}).finished.then(finish, finish)
