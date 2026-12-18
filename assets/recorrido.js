@@ -49,52 +49,6 @@ function addService(index){
  const button=document.querySelectorAll('.picks button')[index]
  if(button?.getAttribute('aria-pressed')==='false')button.click()
 }
-function preview(){
- const parent=$('#obras .wrap')
- const groups=[
-  ['asfalto-2','Asfalto','Asphalt','Obra de pavimentación asfáltica','Asphalt paving project'],
-  ['concreto-4','Concreto','Concrete','Preparación del terreno junto al camión mezclador','Site preparation beside the concrete mixer'],
-  ['tierra-7','Tierra','Earthworks','Tractor de orugas nivelando el terreno','Crawler tractor grading the site'],
-  ['plazas-4','Plazas','Retail','Acceso en construcción frente a locales comerciales','Access road under construction in front of retail units'],
-  ['deporte-4','Deporte','Sports','Campo deportivo con graderías','Sports field with spectator seating'],
-  ['edificios-11','Edificios','Buildings','Complejo judicial con el techo terminado','Judicial complex with its finished roof']
- ]
- const view=document.createElement('div')
- view.className='inlineWorks'
- view.innerHTML='<div class="categories" role="group"></div><div class="viewer"><img loading="lazy" alt=""><div class="workLinks"><a href="#proyectos"></a><a href="#cotizar"></a></div></div>'
- parent.insertBefore(view,parent.lastElementChild)
- const cats=view.firstChild,photo=view.querySelector('img')
- const [projects,quote]=view.querySelectorAll('a')
- let group=0
- function show(k){
-  group=k
-  const [key,es,en,alt,altEn]=groups[k]
-  photo.src='./assets/'+key+'.webp'
-  photo.alt=t(alt,altEn)
-  if(!matchMedia(window.sicsaMotion.reduce).matches)photo.animate([{clipPath:'inset(0 6% 0 0)',opacity:.55},{clipPath:'inset(0)',opacity:1}],{duration:320,easing:'ease-out'})
-  projects.setAttribute('aria-label',t('Ver proyectos de '+es,'View projects in '+en))
-  quote.setAttribute('aria-label',t('Cotizar este servicio de '+es,'Request a quote for '+en))
-  Array.from(cats.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
- }
- projects.onclick=()=>document.querySelectorAll('#proyectos [role="group"] button')[group+1]?.click()
- quote.onclick=()=>addService(group)
- function translate(){
-  cats.setAttribute('aria-label',t('Categorías de obra','Project categories'))
-  projects.innerHTML=t('Ver proyectos','View projects')+arrow(45)
-  quote.innerHTML=t('Cotizar este servicio','Get a quote')+arrow(-45)
-  cats.replaceChildren()
-  groups.forEach(([,es,en],k)=>{
-   const b=document.createElement('button')
-   b.type='button'
-   b.innerHTML='<small aria-hidden="true">0'+(k+1)+'</small>'+t(es,en)+arrow(0)
-   b.onclick=()=>show(k)
-   cats.append(b)
-  })
-  show(group)
- }
- translate()
- new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
-}
 // Reveal equipment in the flow of the page, independently of the selector.
 function crossings(){
  const scenes=[['.method h2','niveladora'],['#empresa figure','volquete'],['#h-cont','finisher']].map(([selector,id])=>{
@@ -583,7 +537,6 @@ function start(){
  cierre()
  unlist()
  new MutationObserver(unlist).observe(document.body,{subtree:true,childList:true,characterData:true})
- preview()
  crossings()
  depth()
  const slot=document.createElement('section')
