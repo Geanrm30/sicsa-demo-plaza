@@ -25,8 +25,9 @@ const fotos = {
  crucero: {c: 3, l: seq('obras/crucero-', 1, 7)},
  pantasma: {c: 9, l: seq('obras/pantasma-', 1, 16)},
  sanandres: {c: 3, l: seq('obras/sanandres-', 1, 6)},
- petronic: {c: 2, l: [1, 2, 3, ...seq('', 5, 16)].map(n => 'obras/petronic-' + n)},
- coyotepe: {c: 4, l: seq('obras/coyotepe-', 1, 20)},
+ petronic: {c: 2, l: [1, 2, 3, ...seq('', 5, 19)].map(n => 'obras/petronic-' + n)},
+ coyotepe: {c: 4, l: [...seq('obras/coyotepe-', 1, 20), ...seq('obras/coyotepe-v', 1, 2)]},
+ matagalpa: {c: 60, l: [...seq('obras/matagalpa-', 1, 67), 'obras/matagalpa-v1']},
  unopetrol: {c: 3, l: seq('obras/unopetrol-', 1, 4)},
  notredame: {c: 1, l: ['obras/notredame-1','obras/notredame-2','asfalto-8','obras/notredame-3','obras/notredame-4','obras/notredame-5','obras/notredame-6','obras/notredame-7']},
  montecielo: {c: 3, l: ['obras/montecielo-1','obras/montecielo-2','asfalto-11','obras/montecielo-3','obras/montecielo-5','obras/montecielo-6','obras/montecielo-7','obras/montecielo-8','obras/montecielo-9','obras/montecielo-10','obras/montecielo-11','obras/montecielo-12']},
@@ -47,7 +48,8 @@ const tipos = {
  tierra: ['Movimiento de tierra', 'Earthworks', '#d39a5c'],
  deporte: ['Obra deportiva', 'Sports facility', '#7cc47f'],
  parque: ['Parque', 'Park', '#7cc47f'],
- mantenimiento: ['Mantenimiento vial', 'Road maintenance', '#ff8a3d']
+ mantenimiento: ['Mantenimiento vial', 'Road maintenance', '#ff8a3d'],
+ seguridad: ['Seguridad vial', 'Road safety', '#f5c400']
 }
 
 // [fotos, año, año mostrado, nombre es, nombre en, lugar, cliente es, cliente en, medida, tipo]
@@ -70,6 +72,7 @@ const obras = [
  ['crucero', 2019, '2019', 'Rehabilitación y recarpeteo de calles de El Crucero', 'Street rehabilitation and resurfacing, El Crucero', 'El Crucero, Managua', 'Alcaldía de El Crucero', 'El Crucero City Hall', '', 'asfalto'],
  ['pantasma', 2019, '2019', 'Mezcla asfáltica, proyecto Pantasma–Wiwilí', 'Asphalt paving, Pantasma–Wiwilí project', 'Jinotega', '', '', '', 'asfalto'],
  ['unopetrol', 2020, '2020', 'Carpeta asfáltica, estación de servicio Unopetrol Norte', 'Asphalt paving, Unopetrol Norte service station', 'Managua', 'Unopetrol', 'Unopetrol', '', 'asfalto'],
+ ['matagalpa', 2023, '2023', 'Seguridad vial en la NIC-3: Quebrada Honda y acceso a la base Waswalí', 'Road safety on NIC-3: Quebrada Honda and Waswalí base access', 'Matagalpa', 'PRODECON', 'PRODECON', '', 'seguridad'],
  ['notredame', 2025, '2025', 'Parqueo del Notre Dame International School', 'Notre Dame International School parking lot', 'Managua', 'Grupo 4 Effe', 'Grupo 4 Effe', '3 183 m²', 'asfalto'],
  ['montecielo', 2025, '2025', 'Tratamiento simple, residencial Monte Cielo', 'Single surface treatment, Monte Cielo', 'Km 14 carretera a Masaya', 'La Gaviota S.A.', 'La Gaviota S.A.', '', 'tratamiento'],
  ['jaguar', 2025, '2025', 'Jaguar Stadium, Universidad UAM', 'Jaguar Stadium, UAM university', 'Managua', 'UAM', 'UAM', '', 'deporte'],
