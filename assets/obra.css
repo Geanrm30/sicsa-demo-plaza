@@ -834,6 +834,13 @@ div.fixed:has(>a[href="#inicio"])>span{display:block;overflow:hidden;text-overfl
 div.fixed:has(>a[href="#inicio"])>span:before{display:inline-block;margin-right:8px;vertical-align:.1em}
 @media(max-width:420px){div.fixed:has(>a[href="#inicio"])>a[target]{padding-inline:12px}}
 
+.menuLang{display:none;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:12px 0 0;border-top:1px solid #ffffff1f}
+.menuLang h2{margin:0}
+.menuLang div{display:flex;border:1px solid #ffffff33;border-radius:7px;overflow:hidden}
+.menuLang button{min-height:40px;padding:0 16px;background:none;border:0;color:#dcdbd6;font:500 12px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.menuLang button+button{border-left:1px solid #ffffff33}
+.menuLang button[aria-pressed="true"]{background:var(--color-accent,#ffc326);color:#14130c}
+
 /* Menú del celular: en la portada, solo logo y un botón que abre el mismo menú de la barra inferior */
 .yardMenu{display:none}
 .atOpening nav#menu-principal{visibility:visible}
@@ -847,6 +854,8 @@ div.fixed:has(>a[href="#inicio"])>span:before{display:inline-block;margin-right:
  button.mini.no-print.fixed[aria-label] span{padding:4px 9px;font-size:10px}
  .atOpening nav#menu-principal{top:84px;bottom:auto;max-height:calc(100dvh - 100px)}
  button.mini.no-print.fixed[aria-label][class*="-translate-y-[160%]"]{--tw-translate-y:-330%}
+ body:not(.atOpening) button.mini.no-print.fixed[aria-label]{display:none}
+ .menuLang{display:flex}
 }
 
 /* ── Trayectoria (antes trayectoria.css) ── */
@@ -873,7 +882,16 @@ div.fixed:has(>a[href="#inicio"])>span:before{display:inline-block;margin-right:
 .trayPanel{display:grid;grid-template-columns:minmax(150px,.32fr) 1fr;gap:clamp(24px,5vw,80px);padding-top:clamp(28px,4vw,56px);outline:0}
 .trayYear{position:sticky;top:90px;align-self:start;display:flex;flex-direction:column;gap:10px}
 .trayYear strong{font:650 clamp(64px,9vw,148px)/.8 "Hanken Grotesk Variable","Helvetica Neue",Arial,sans-serif;letter-spacing:-.05em;color:var(--y);font-variant-numeric:tabular-nums}
-.trayYear span{font:400 13px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.trayYear .traySr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.trayYear .flaps{display:flex;gap:.06em;letter-spacing:0}
+.trayYear .flaps b{position:relative;display:block;width:.68em;height:.98em;perspective:4em;font-weight:inherit;border-radius:.05em;background:linear-gradient(#202125 0 50%,#1b1c20 50%)}
+.trayYear .flaps b::after{content:"";position:absolute;left:0;right:0;top:50%;height:.02em;min-height:1px;margin-top:-.01em;background:#16171a;z-index:3}
+.trayYear .flaps i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;line-height:1;backface-visibility:hidden;border-radius:inherit}
+.trayYear .flaps .fT{clip-path:inset(0 0 50% 0);background:linear-gradient(#202125 0 50%,transparent 50%)}
+.trayYear .flaps .fB{clip-path:inset(50% 0 0 0);background:linear-gradient(transparent 50%,#1b1c20 50%)}
+.trayYear .flaps .fly{z-index:2;will-change:transform}
+.trayYear .flaps .fT.fly{background:linear-gradient(#26272c 0 50%,transparent 50%)}
+.trayYear>span{font:400 13px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
 
 .trayList{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .trayList li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:20px 0 22px;border-bottom:1px solid var(--line)}

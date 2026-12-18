@@ -91,7 +91,7 @@ function build() {
   <header class="trayHead"><p class="trayLabel"></p><h2 id="h-tray"></h2><p class="traySub"></p></header>
   <div class="trayRail" role="tablist"></div>
   <div class="trayPanel" role="tabpanel" tabindex="-1">
-   <div class="trayYear"><strong></strong><span></span></div>
+   <div class="trayYear"><strong><span class="traySr"></span><span class="flaps" aria-hidden="true"></span></strong><span></span></div>
    <ol class="trayList"></ol>
   </div>
  </div>
@@ -154,6 +154,49 @@ function build() {
   rail.scrollTo({left, behavior: reduced() ? 'auto' : 'smooth'})
  }
 
+ // Tablero de paletas: cada cifra del año gira como en un tablero mecánico de estación
+ let flapRun = 0
+ function flapTo(text, animate) {
+  const strong = panel.querySelector('.trayYear strong')
+  strong.querySelector('.traySr').textContent = text
+  const box = strong.querySelector('.flaps')
+  while (box.childElementCount < text.length) {
+   const d = document.createElement('b')
+   d.innerHTML = '<i class="fT"></i><i class="fB"></i>'
+   box.append(d)
+  }
+  while (box.childElementCount > text.length) box.lastElementChild.remove()
+  const run = ++flapRun
+  ;[...box.children].forEach((d, n) => {
+   d.getAnimations({subtree: true}).forEach(a => a.cancel())
+   d.querySelectorAll('.fly').forEach(e => e.remove())
+   const from = d.dataset.v ?? text[n], to = text[n]
+   const set = v => { d.dataset.v = v; d.querySelector('.fT').textContent = v; d.querySelector('.fB').textContent = v }
+   if (!animate || reduced() || from === to || !/\d/.test(from + to)) return set(to)
+   // recorre las cifras intermedias, como las paletas reales, con un máximo de 3 pasos
+   const steps = []
+   for (let v = +from, k = 0; v !== +to && k < 9; k++) { v = (v + 1) % 10; steps.push(String(v)) }
+   const path = steps.length > 3 ? steps.slice(-3) : steps
+   const flip = (a, b) => new Promise(done => {
+    d.querySelector('.fT').textContent = b
+    const top = Object.assign(document.createElement('i'), {className: 'fT fly', textContent: a})
+    const bot = Object.assign(document.createElement('i'), {className: 'fB fly', textContent: b})
+    bot.style.transform = 'rotateX(90deg)'
+    d.append(top, bot)
+    const half = 75
+    top.animate([{transform: 'rotateX(0)'}, {transform: 'rotateX(-90deg)'}], {duration: half, easing: 'cubic-bezier(.5,0,1,1)', fill: 'forwards'}).finished
+     .then(() => bot.animate([{transform: 'rotateX(90deg)'}, {transform: 'rotateX(0)'}], {duration: half, easing: 'cubic-bezier(0,0,.3,1.4)', fill: 'forwards'}).finished)
+     .then(() => { if (run === flapRun) set(b); top.remove(); bot.remove(); done() }, () => done())
+   })
+   let prev = from
+   path.reduce((chain, v, k) => chain.then(() => {
+    if (run !== flapRun) return
+    const a = prev; prev = v
+    return flip(a, v)
+   }), new Promise(r => setTimeout(r, n * 55)))
+  })
+ }
+
  function render(animate) {
   const year = years[current]
   const items = obras.filter(o => o[0] === year)
@@ -162,8 +205,8 @@ function build() {
    b.tabIndex = i === current ? 0 : -1
   })
   panel.setAttribute('aria-labelledby', 'tray-y' + year)
-  panel.querySelector('.trayYear strong').textContent = year
-  panel.querySelector('.trayYear span').textContent = items.length === 1 ? t('1 obra', '1 project') : t(items.length + ' obras', items.length + ' projects')
+  flapTo(String(year), animate)
+  panel.querySelector('.trayYear > span').textContent = items.length === 1 ? t('1 obra', '1 project') : t(items.length + ' obras', items.length + ' projects')
   list.replaceChildren(...items.map((o, n) => row(o, n)))
   if (animate && !reduced()) {
    list.classList.remove('in')

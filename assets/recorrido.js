@@ -855,3 +855,31 @@ function start(){
 const observe=new MutationObserver(start)
 observe.observe(document.documentElement,{subtree:true,childList:true});start()
 })()
+
+/* Idioma dentro del menú del celular: fuera de la portada el botón flotante ES/EN se oculta y el cambio se hace desde aquí */
+;(()=>{
+ const pill=()=>document.querySelector('button.mini.no-print.fixed[aria-label]')
+ const fill=row=>{
+  const en=document.documentElement.lang==='en'
+  row.querySelector('h2').textContent=en?'Language':'Idioma'
+  row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.l==='en')===en)))
+ }
+ const add=()=>{
+  const nav=document.getElementById('menu-principal')
+  if(!nav||nav.querySelector('.menuLang'))return
+  const row=document.createElement('div')
+  row.className='menuLang'
+  row.innerHTML='<h2 class="mini text-mute"></h2><div role="group"><button type="button" data-l="es" lang="es">Español</button><button type="button" data-l="en" lang="en">English</button></div>'
+  row.addEventListener('click',e=>{
+   const b=e.target.closest('button[data-l]')
+   if(!b)return
+   e.stopPropagation()
+   if((b.dataset.l==='en')!==(document.documentElement.lang==='en'))pill()?.click()
+  })
+  nav.querySelector('ul')?.after(row)
+  fill(row)
+ }
+ new MutationObserver(add).observe(document.body,{childList:true,subtree:true})
+ new MutationObserver(()=>{const r=document.querySelector('.menuLang');r&&fill(r)}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ add()
+})()
