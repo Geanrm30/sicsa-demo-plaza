@@ -1,0 +1,12 @@
+/* EQUIPO */
+Diseño y desarrollo: Geanfranco Rodriguez
+GitHub: https://github.com/geanRO03
+Desde: Nicaragua
+
+/* CLIENTE */
+Servicios de Ingeniería y Construcciones S.A. (SICSA)
+
+/* SITIO */
+Última actualización: 2026/12
+Estándares: HTML5, CSS3, JavaScript sin dependencias
+Fuentes e imágenes servidas localmente, sin rastreadores
