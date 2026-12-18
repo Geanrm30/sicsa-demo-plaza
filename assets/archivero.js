@@ -18,11 +18,11 @@ const fotos = {
  fomav: {c: 34, l: seq('obras/fomav-2013-', 1, 39)},
  puerto: {c: 9, l: [...seq('obras/puerto-2013-', 1, 15), ...seq('obras/puerto-2013-v', 1, 3)]},
  jinotega: {c: 15, l: seq('edificios-', 1, 16)},
- pallais: {c: 2, l: seq('obras/pallais-', 1, 7)},
+ pallais: {c: 6, l: seq('obras/pallais-', 1, 7)},
  puma: {c: 2, l: seq('obras/puma-', 1, 5)},
  velero: {c: 3, l: seq('obras/velero-', 1, 4)},
  hidrotecnias: {c: 7, l: seq('obras/hidrotecnias-', 1, 9)},
- crucero: {c: 1, l: seq('obras/crucero-', 1, 4)},
+ crucero: {c: 2, l: seq('obras/crucero-', 1, 4)},
  pantasma: {c: 7, l: seq('obras/pantasma-', 1, 16)},
  sanandres: {c: 3, l: seq('obras/sanandres-', 1, 6)},
  petronic: {c: 1, l: seq('obras/petronic-', 1, 6)},
@@ -33,7 +33,7 @@ const fotos = {
  jaguar: {c: 25, l: ['obras/jaguar-1','obras/jaguar-2','obras/jaguar-3','tierra-8','obras/jaguar-4','obras/jaguar-5','tierra-7','obras/jaguar-6','obras/jaguar-7','concreto-6','obras/jaguar-8','concreto-7','obras/jaguar-9','obras/jaguar-10','tierra-9','deporte-9','obras/jaguar-11','deporte-6','deporte-4','deporte-8','obras/jaguar-12','deporte-1','deporte-3','deporte-7','deporte-5','deporte-2']},
  uamcalle: {c: 5, l: ['obras/uamcalle-1','obras/uamcalle-2','obras/uamcalle-3','obras/uamcalle-4','asfalto-12','obras/uamcalle-5','obras/uamcalle-6','obras/uamcalle-7']},
  tule: {c: 4, l: ['obras/tule-1','obras/tule-2','obras/tule-3','obras/tule-4','obras/tule-5','obras/tule-6','asfalto-2','asfalto-3','obras/tule-7','asfalto-6','obras/tule-8','obras/tule-9','obras/tule-10','obras/tule-11','obras/tule-12','obras/tule-13','obras/tule-14','obras/tule-15','obras/tule-16','obras/tule-17','obras/tule-18','asfalto-10']},
- chinandega: {c: 4, l: ['obras/chinandega-1','obras/chinandega-2','obras/chinandega-3','obras/chinandega-4','obras/chinandega-5','obras/chinandega-6','obras/chinandega-7','obras/chinandega-8','obras/chinandega-9','obras/chinandega-10','obras/chinandega-11','obras/chinandega-12','obras/chinandega-13','obras/chinandega-14','obras/chinandega-15','obras/chinandega-16','obras/chinandega-17','obras/chinandega-18','obras/chinandega-19','obras/chinandega-20','obras/chinandega-21','obras/chinandega-22','obras/chinandega-23']},
+ chinandega: {c: 8, l: ['obras/chinandega-1','obras/chinandega-2','obras/chinandega-3','obras/chinandega-4','obras/chinandega-5','obras/chinandega-6','obras/chinandega-7','obras/chinandega-8','obras/chinandega-9','obras/chinandega-10','obras/chinandega-11','obras/chinandega-12','obras/chinandega-13','obras/chinandega-14','obras/chinandega-15','obras/chinandega-16','obras/chinandega-17','obras/chinandega-18','obras/chinandega-19','obras/chinandega-20','obras/chinandega-21','obras/chinandega-22','obras/chinandega-23']},
  kaitai: {c: 2, l: ['asfalto-1','obras/kaitai-1','obras/kaitai-2','obras/kaitai-3','obras/kaitai-4','obras/kaitai-5','obras/kaitai-6','obras/kaitai-7','obras/kaitai-8','obras/kaitai-9','obras/kaitai-10','obras/kaitai-11']},
  esteli: {c: 5, l: ['obras/esteli-1','asfalto-7','obras/esteli-2','obras/esteli-3','obras/esteli-4','obras/esteli-5','obras/esteli-6','obras/esteli-7','obras/esteli-8','obras/esteli-9']},
  tonalli: {c: 11, l: ['obras/tonalli-1','plazas-3','plazas-7','tierra-4','obras/tonalli-2','plazas-4','tierra-6','obras/tonalli-3','tierra-3','plazas-2','tierra-2','plazas-1','tierra-5','plazas-5','tierra-1','plazas-6','concreto-4','concreto-5','concreto-2','concreto-1','concreto-3']},
@@ -206,11 +206,15 @@ function build() {
   shelf.setAttribute('aria-label', t('Estante de obras. Carpeta abierta: ', 'Project shelf. Open folder: ') + t(o[3], o[4]))
  }
 
- function loadCover(tp) {
-  if (tp.loaded) return
-  tp.loaded = true
-  const f = fotos[obras[tp.i][0]]
-  tp.cv.style.backgroundImage = `url("./assets/t/${f.l[f.c]}.webp")`
+ // Portada: primero la miniatura (rápida); la carpeta del frente y sus vecinas pasan a la foto grande, que se ve nítida en pantallas de alta densidad
+ function loadCover(tp, hd) {
+  const f = fotos[obras[tp.i][0]], src = f.l[f.c]
+  if (!tp.loaded) { tp.loaded = true; tp.cv.style.backgroundImage = `url("./assets/t/${src}.webp")` }
+  if (!hd || tp.hd) return
+  tp.hd = true
+  const big = new Image()
+  big.onload = () => { tp.cv.style.backgroundImage = `url("./assets/${src}.webp")` }
+  big.src = `./assets/${src}.webp`
  }
 
  function frame(now) {
@@ -240,7 +244,7 @@ function build() {
    const u = F(r)
    if (Math.abs(u) > U * 1.95) { if (!tp.hidden) { tp.el.style.visibility = 'hidden'; tp.hidden = true } continue }
    if (tp.hidden) { tp.el.style.visibility = ''; tp.hidden = false }
-   if (Math.abs(r) < 4) loadCover(tp)
+   if (Math.abs(r) < 4) loadCover(tp, Math.abs(r) < 1.5)
    const want = hover === tp && Math.abs(r) > 0.5 ? 1 : 0
    tp.lift += (want - tp.lift) * (red ? 1 : 1 - Math.exp(-12 * dt))
    const sc = scl(u), kk = 1 / sc
