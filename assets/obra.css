@@ -884,13 +884,15 @@ div.fixed:has(>a[href="#inicio"])>span:before{display:inline-block;margin-right:
 .trayYear strong{font:650 clamp(64px,9vw,148px)/.8 "Hanken Grotesk Variable","Helvetica Neue",Arial,sans-serif;letter-spacing:-.05em;color:var(--y);font-variant-numeric:tabular-nums}
 .trayYear .traySr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .trayYear .flaps{display:flex;gap:.06em;letter-spacing:0}
-.trayYear .flaps b{position:relative;display:block;width:.68em;height:.98em;perspective:4em;font-weight:inherit;border-radius:.05em;background:linear-gradient(#202125 0 50%,#1b1c20 50%)}
+.trayYear .flaps b{position:relative;display:block;flex-shrink:0;width:.68em;height:.98em;perspective:4em;font-weight:inherit;border-radius:.05em;background:linear-gradient(#202125 0 50%,#1b1c20 50%)}
 .trayYear .flaps b::after{content:"";position:absolute;left:0;right:0;top:50%;height:.02em;min-height:1px;margin-top:-.01em;background:#16171a;z-index:3}
 .trayYear .flaps i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;line-height:1;backface-visibility:hidden;border-radius:inherit}
 .trayYear .flaps .fT{clip-path:inset(0 0 50% 0);background:linear-gradient(#202125 0 50%,transparent 50%)}
 .trayYear .flaps .fB{clip-path:inset(50% 0 0 0);background:linear-gradient(transparent 50%,#1b1c20 50%)}
 .trayYear .flaps .fly{z-index:2;will-change:transform}
 .trayYear .flaps .fT.fly{background:linear-gradient(#26272c 0 50%,transparent 50%)}
+/* En escritorio el año se mide con su columna: 4 paletas de .68em + 3 huecos de .06em = 2.9em, así nunca se comprimen ni se sale la cifra */
+@media (min-width:761px){.trayYear{container-type:inline-size}.trayYear strong{font-size:min(148px,34cqi)}}
 .trayYear>span{font:400 13px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
 
 .trayList{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
