@@ -20,12 +20,12 @@ const fotos = {
  jinotega: {c: 15, l: seq('edificios-', 1, 16)},
  pallais: {c: 6, l: seq('obras/pallais-', 1, 7)},
  puma: {c: 2, l: seq('obras/puma-', 1, 5)},
- velero: {c: 3, l: seq('obras/velero-', 1, 4)},
+ velero: {c: 13, l: seq('obras/velero-', 1, 23)},
  hidrotecnias: {c: 7, l: seq('obras/hidrotecnias-', 1, 9)},
- crucero: {c: 2, l: seq('obras/crucero-', 1, 4)},
+ crucero: {c: 3, l: seq('obras/crucero-', 1, 7)},
  pantasma: {c: 7, l: seq('obras/pantasma-', 1, 16)},
  sanandres: {c: 3, l: seq('obras/sanandres-', 1, 6)},
- petronic: {c: 1, l: seq('obras/petronic-', 1, 6)},
+ petronic: {c: 2, l: seq('obras/petronic-', 1, 16)},
  coyotepe: {c: 3, l: seq('obras/coyotepe-', 1, 4)},
  unopetrol: {c: 3, l: seq('obras/unopetrol-', 1, 4)},
  notredame: {c: 1, l: ['obras/notredame-1','obras/notredame-2','asfalto-8','obras/notredame-3','obras/notredame-4','obras/notredame-5','obras/notredame-6','obras/notredame-7']},
@@ -526,7 +526,8 @@ function build() {
 
 let section = null
 function mount() {
- const anchor = document.getElementById('proyectos')
+ // Va después de «Empresa» y justo antes de la línea de tiempo: el archivo y la trayectoria se leen juntos
+ const anchor = document.getElementById('empresa')
  if (!anchor) return
  if (!section) section = build()
  if (anchor.nextElementSibling !== section) { anchor.after(section); section.measure() }

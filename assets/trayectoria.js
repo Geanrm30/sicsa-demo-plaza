@@ -296,7 +296,8 @@ function build() {
 
 let section = null
 function mount() {
- const anchor = document.getElementById('empresa')
+ // Detrás del archivo de obras cuando ya está montado; si no, detrás de «Empresa»
+ const anchor = document.getElementById('archivo') || document.getElementById('empresa')
  if (!anchor) return
  if (!section) section = build()
  if (anchor.nextElementSibling !== section) anchor.after(section)
