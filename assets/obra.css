@@ -76,9 +76,7 @@
 }
 
 :root{--y:#f5c400;--slide:cubic-bezier(.18,.78,.18,1);--space:clamp(34px,4vw,68px)}
-body{background:#16171a url(ladrillo.webp) 0 0/480px 300px}
-/* Fondo de ladrillo negro (textura propia): se ve en las secciones del tono base; las de panel más claro u oscuro siguen lisas para alternar */
-body #servicios,body #tira,body #trayectoria,body section.ourWork{background:transparent}
+body{background:#16171a}
 #inicio img,#proyectos img,.methodGrid img,.tira img{filter:contrast(1.045) saturate(1.035)}
 .dir{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid #fff7;transition:.25s;color:#fff}
 .dir:hover{background:var(--y);color:#111;border-color:var(--y)}
