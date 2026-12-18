@@ -117,6 +117,7 @@ function build() {
     <div class="archLine"><p class="archTag"></p></div>
     <div class="archLine"><h3></h3></div>
     <div class="archLine"><p class="archFacts"></p></div>
+    <p class="archStamp" aria-hidden="true"></p>
    </div>
    <figure class="archPhoto">
     <div class="archFrame">
@@ -382,6 +383,7 @@ function build() {
   sheet.querySelector('.archTag').textContent = t('Carpeta ', 'Folder ') + pad(active + 1) + ' / ' + N + '  ·  ' + t(tipos[o[9]][0], tipos[o[9]][1])
   sheet.querySelector('h3').textContent = t(o[3], o[4])
   sheet.querySelector('.archFacts').textContent = [yearOf(o), o[5], t(o[6], o[7]), o[8]].filter(Boolean).join('  ·  ')
+  sheet.querySelector('.archStamp').textContent = [t('Entregada', 'Delivered'), yearOf(o)].filter(Boolean).join('  ·  ')
   strip.replaceChildren(...list.map((src, n) => {
    const b = document.createElement('button')
    b.type = 'button'
@@ -439,6 +441,8 @@ function build() {
   img.animate([{transform: fitCover(from), opacity: 0}, {opacity: 1, offset: .18}, {transform: 'none', opacity: 1}], {duration: D, easing: EASE_OPEN, fill: 'backwards'})
   chrome().forEach(el => { if (el !== strip) el.animate([{opacity: 0}, {opacity: 1}], {duration: 300, delay: D * .5, easing: 'ease-out', fill: 'backwards'}) })
   sheet.querySelectorAll('.archLine > *').forEach((el, i) => el.animate([{transform: 'translateY(110%)'}, {transform: 'translateY(0)'}], {duration: 650, delay: 380 + i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}))
+  // el sello cae sobre la ficha cuando ya están los datos, como un timbre de papel
+  sheet.querySelector('.archStamp').animate([{transform: 'rotate(-14deg) scale(1.9)', opacity: 0}, {transform: 'rotate(-5deg) scale(.94)', opacity: 1, offset: .72}, {transform: 'rotate(-6deg) scale(1)', opacity: 1}], {duration: 340, delay: 820, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'backwards'})
   strip.animate([{transform: 'translateY(16px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 500, delay: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'})
   img.getAnimations()[0].finished.then(() => sheet.classList.remove('isFlying'), () => {})
  }

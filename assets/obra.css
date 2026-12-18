@@ -969,6 +969,7 @@ div.fixed:has(>a[href="#inicio"])>span:before{display:inline-block;margin-right:
 .archClose{position:absolute;left:clamp(20px,5vw,72px);top:28px;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink);font:500 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
 .archClose:hover{border-color:var(--y);color:var(--y)}
 .archInfo{display:grid;gap:18px;max-width:520px;align-self:center}
+.archStamp{justify-self:start;margin:6px 0 0;padding:7px 12px 6px;border:1px solid #ffc326;outline:1px solid #ffc32666;outline-offset:3px;border-radius:3px;color:#ffc326;font:500 12px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;transform:rotate(-6deg);transform-origin:20% 60%}
 .archLine{overflow:hidden}
 .archTag{margin:0;font:500 12px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--y)}
 .archInfo h3{margin:0;font:600 clamp(30px,3.6vw,58px)/1.02 "Hanken Grotesk Variable","Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em}

@@ -297,25 +297,50 @@ function cotizador(){
  #cotizar .dims{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
  #cotizar .dims>*{min-width:0}
  #cotizar .dims output{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#ffc326;font-size:15px;padding:13px;background:#ffc3260c;border-radius:8px}
- #cotizar .dims strong{font-size:20px;overflow-wrap:anywhere}
+ #cotizar .dims output{flex-wrap:wrap}
+ #cotizar .isWrong :is(input,textarea,select),#cotizar :is(input,textarea,select).isWrong{outline:1px solid #ff6b5a;outline-offset:2px}
+ #cotizar label.isWrong>span{color:#ff8a7a}
+ #cotizar .dims strong{font-size:20px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+ #cotizar .dims small{flex-basis:100%;text-align:right;color:#ffc326b3;font:13px/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.02em}
+ #cotizar .dims small:empty{display:none}
+ #cotizar .dims .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  #cotizar .dims input{min-width:0}
  @media(max-width:620px){#cotizar .picks button{padding:9px;min-height:108px}#cotizar .picks button span{overflow-wrap:anywhere}}
  @media(prefers-reduced-motion:reduce){#cotizar .picks img{transition:none}}`)
  document.adoptedStyleSheets=[...document.adoptedStyleSheets,style]
  const panel=document.createElement('div')
  panel.className='dims'
- panel.innerHTML='<label><span></span><input type="number" step="any" min="0.001" max="1000000" inputmode="decimal" placeholder="100"></label><label><span></span><input type="number" step="any" min="0.001" max="1000000" inputmode="decimal" placeholder="6"></label><output aria-live="polite"><span></span><strong></strong></output>'
+ panel.innerHTML='<label><span></span><input type="number" step="any" min="0.001" max="1000000" inputmode="decimal" placeholder="100"></label><label><span></span><input type="number" step="any" min="0.001" max="1000000" inputmode="decimal" placeholder="6"></label><output aria-live="polite"><span></span><strong aria-hidden="true"></strong><small aria-hidden="true"></small><i class="srOnly"></i></output>'
  msg.closest('label').before(panel)
  const [a,b]=panel.querySelectorAll('input')
- let line=''
+ let line='',shown=0,count=0
+ // varas cuadradas y manzanas: 1 vara = 0,8359 m; 1 manzana = 10 000 varas²
+ const V2=.8359*.8359,MZ=V2*10000
+ const strong=panel.querySelector('strong'),small=panel.querySelector('small'),said=panel.querySelector('.srOnly')
+ const num=(v,d)=>v.toLocaleString(t('es-NI','en-US'),{maximumFractionDigits:d})
+ function countTo(v,final){
+  cancelAnimationFrame(count)
+  if(!v||matchMedia(window.sicsaMotion.reduce).matches){shown=v||0;strong.textContent=final;return}
+  const from=shown,t0=performance.now()
+  const step=now=>{
+   const k=Math.min(1,(now-t0)/420),e=1-Math.pow(1-k,3)
+   shown=from+(v-from)*e
+   strong.textContent=k<1?num(shown,shown<100?2:0)+' m²':final
+   if(k<1)count=requestAnimationFrame(step)
+  }
+  count=requestAnimationFrame(step)
+ }
  function update(){
   const labels=[t('Largo (m)','Length (m)'),t('Ancho (m)','Width (m)'),t('Área aproximada','Approximate area')]
   panel.querySelectorAll('span').forEach((s,i)=>s.textContent=labels[i])
   const valid=a.validity.valid&&b.validity.valid
   const area=valid&&a.valueAsNumber*b.valueAsNumber
   const result=area?area.toLocaleString(t('es-NI','en-US'),{maximumFractionDigits:6})+' m²':'—'
-  panel.querySelector('strong').textContent=result
-  const detail=area?a.value+' m × '+b.value+' m ≈ '+result:valid&&a.value?labels[0]+' · '+a.value:valid&&b.value?labels[1]+' · '+b.value:''
+  const extra=area?'≈ '+num(area/V2,1)+' v²  ·  '+num(area/MZ,area/MZ<1?3:2)+' mz':''
+  if(strong.textContent!==result)countTo(area,result)
+  small.textContent=extra
+  said.textContent=area?result+(extra?' '+extra.replace('v²',t('varas cuadradas','square varas')).replace('mz',t('manzanas','manzanas')):''):''
+  const detail=area?a.value+' m × '+b.value+' m ≈ '+result+' ('+extra+')':valid&&a.value?labels[0]+' · '+a.value:valid&&b.value?labels[1]+' · '+b.value:''
   const next=detail?t('Medidas','Dimensions')+' · '+detail:''
   const rest=line&&msg.value.startsWith(line)?msg.value.slice(line.length).replace(/^\n/,''):msg.value
   const value=[next,rest].filter(Boolean).join('\n')
@@ -328,6 +353,12 @@ function cotizador(){
   }
  }
  panel.oninput=()=>{a.setCustomValidity('');update()}
+ form.addEventListener('invalid',e=>{
+  const field=e.target.closest('label')||e.target
+  field.classList.remove('isWrong');void field.offsetWidth;field.classList.add('isWrong')
+  if(!matchMedia(window.sicsaMotion.reduce).matches)field.animate([{translate:'0 0'},{translate:'-7px 0'},{translate:'6px 0'},{translate:'-4px 0'},{translate:'2px 0'},{translate:'0 0'}],{duration:380,easing:'ease-out'})
+  e.target.addEventListener('input',()=>field.classList.remove('isWrong'),{once:true})
+ },true)
  msg.addEventListener('input',()=>{if(a.validity.customError){a.setCustomValidity('');update()}})
  new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  update()
