@@ -23,7 +23,7 @@ const fotos = {
  velero: {c: 8, l: [1, 2, 4, 6, 7, 11, 12, 13, 14, 15, 17, 19, 20, 21, 22, 23].map(n => 'obras/velero-' + n)},
  hidrotecnias: {c: 7, l: seq('obras/hidrotecnias-', 1, 9)},
  crucero: {c: 3, l: seq('obras/crucero-', 1, 7)},
- pantasma: {c: 7, l: seq('obras/pantasma-', 1, 16)},
+ pantasma: {c: 9, l: seq('obras/pantasma-', 1, 16)},
  sanandres: {c: 3, l: seq('obras/sanandres-', 1, 6)},
  petronic: {c: 2, l: [1, 2, 3, ...seq('', 5, 16)].map(n => 'obras/petronic-' + n)},
  coyotepe: {c: 3, l: seq('obras/coyotepe-', 1, 4)},
@@ -334,11 +334,12 @@ function build() {
   vid.load()
   vid.hidden = true
  }
+ let photoRequest = 0
  function showPhoto(i, dir) {
   const o = obras[active], list = fotos[o[0]].l
   const prev = photo
   photo = (i + list.length) % list.length
-  const want = photo, big = './assets/' + list[photo] + '.webp'
+  const request = ++photoRequest, big = './assets/' + list[photo] + '.webp'
   if (dir && prev !== photo && !reduced() && img.complete && img.naturalWidth) {
    // la foto anterior queda debajo y la nueva entra encima con un fundido corto.
    // Solo mueve opacidad y posición: el celular no redibuja nada durante el cambio.
@@ -362,10 +363,17 @@ function build() {
   } else {
    img.src = thumbOf(photo)
   }
-  // la miniatura ya está descargada; la foto grande la reemplaza en cuanto termina de decodificarse
+  // La portada puede estar en caché antes de showModal(). Solo importa
+  // que siga siendo la última solicitud, incluso al cambiar de obra.
+  img.style.objectFit = 'contain'
   const pre = new Image()
   pre.src = big
-  pre.decode().then(() => { if (photo === want && sheet.open) img.src = big }, () => {})
+  pre.decode().then(() => {
+   if (request !== photoRequest) return
+   // Evitar estirar las fotos pequeñas extraídas del perfil en escritorio.
+   if (Math.max(pre.naturalWidth, pre.naturalHeight) < 800) img.style.objectFit = 'scale-down'
+   img.src = big
+  }, () => {})
   ;[1, -1, 2].forEach(d => { new Image().src = './assets/' + list[(photo + d + list.length) % list.length] + '.webp' })
   const video = isVideo(list[photo])
   if (video) {
@@ -413,7 +421,7 @@ function build() {
  function fitCover(c) {
   const f = img.getBoundingClientRect()
   const iw = img.naturalWidth || 4, ih = img.naturalHeight || 3
-  const k = Math.min(f.width / iw, f.height / ih), w = iw * k, h = ih * k
+  const k = Math.min(f.width / iw, f.height / ih, img.style.objectFit === 'scale-down' ? 1 : Infinity), w = iw * k, h = ih * k
   const k2 = Math.min(c.width / w, c.height / h)
   const cx = c.left + c.width / 2, cy = c.top + c.height / 2
   const lx = f.width / 2, ly = f.height / 2
