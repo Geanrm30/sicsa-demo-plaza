@@ -19,7 +19,7 @@ function Fleet({ready}){
  const {t,c}=useCopy(),{selected}=U.useContext(Scope)
  return <section id="inicio" data-label={c.nav.items[0][1]} className={'fleet '+(ready?'fleetReady':'')}>
  <div className="yard opening">
- <div className="slant"/><header className="yardnav wrap"><img src="./assets/logo-claro.webp" alt="SICSA Ingenieros Constructores"/><nav aria-label={c.nav.main}>{[c.nav.items[1],['#maquinaria',t('Maquinaria','Equipment')],...c.nav.items.slice(2,4),['#contacto',c.nav.contact]].map(([link,title])=><a key={link} href={link}>{title}</a>)}</nav><button type="button" className="yardMenu" aria-controls="menu-principal" onClick={e=>{e.stopPropagation();const b=document.querySelector('.no-print button[aria-controls="menu-principal"]');if(b)b.click()}}>{t('Menú','Menu')}<span aria-hidden="true"><i/><i/></span></button></header>
+ <div className="slant"/><header className="yardnav wrap"><img src="./assets/logo-claro.webp" alt="SICSA Ingenieros Constructores" width="400" height="268"/><nav aria-label={c.nav.main}>{[c.nav.items[1],['#maquinaria',t('Maquinaria','Equipment')],...c.nav.items.slice(2,4),['#contacto',c.nav.contact]].map(([link,title])=><a key={link} href={link}>{title}</a>)}</nav><button type="button" className="yardMenu" aria-haspopup="true" onClick={e=>{e.stopPropagation();const b=document.querySelector('.no-print button[aria-controls="menu-principal"]');if(b)b.click()}}>{t('Menú','Menu')}<span aria-hidden="true"><i/><i/></span></button></header>
  <div className="wrap yardmid">
  <div className="yardcopy"><div className="mini"><em/> {t('Ingenieros constructores','Engineers & builders')} &nbsp; / &nbsp; Nicaragua</div>
  <h1>{t('Ingeniería','Engineering')}<br/>{t('que construye','that builds')}<span>.</span></h1>
@@ -27,7 +27,7 @@ function Fleet({ready}){
  <div className="yardlinks"><a className="ybtn" href="#cotizar">{c.hero.cta1}{selected.length?' ('+selected.length+')':''}<Arrow rot={-45}/></a><a href="#servicios">{c.hero.cta2}<Arrow rot={90}/></a></div></div>
  <div className="machine">
   <div className="baseShadow"/>
-  <img src="./assets/volquete.webp" alt={t('Camión volquete','Dump truck')} fetchPriority="high"/>
+  <img src="./assets/volquete.webp" alt={t('Camión volquete','Dump truck')} width="1280" height="853" fetchPriority="high"/>
  </div>
  </div>
  <div className="yardfoot wrap">
