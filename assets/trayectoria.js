@@ -3,25 +3,7 @@
 const en = () => document.documentElement.lang === 'en'
 const t = (es, eng) => en() ? eng : es
 
-const range = (prefix, from, to, thumbs) => {
- const list = []
- for (let i = from; i <= to; i++) list.push(prefix + i)
- return {list, thumbs}
-}
-const pick = (prefix, order, thumbs) => ({list: order.map(n => prefix + n), thumbs})
-
-// Fotos: ruta grande ./assets/<x>.webp y miniatura ./assets/t/<x>.webp
-const fotos = {
- drenaje: range('obras/drenaje-2010-', 1, 11),
- primavera: pick('asfalto-', [18, 17, 16, 14, 19, 20, 13, 15]),
- magfor: range('obras/magfor-2014-', 1, 6),
- puerto: range('obras/puerto-2013-', 1, 15),
- fomav: range('obras/fomav-2013-', 1, 39),
- velasquez: range('obras/velasquez-2012-', 1, 27),
- jinotega: range('edificios-', 1, 16)
-}
-
-// [año, nombre es, nombre en, lugar, cliente es, cliente en, medida, fotos, año mostrado]
+// [año, nombre es, nombre en, lugar, cliente es, cliente en, medida, clave de fotos (sin uso: las fotos viven en el archivo), año mostrado]
 const obras = [
  [2010, 'Drenaje, Bo. Roberto Calderón', 'Drainage, Roberto Calderón neighborhood', 'Managua', '', '', '', 'drenaje'],
  [2012, 'Calles asfaltadas del barrio La Primavera', 'Asphalt streets in La Primavera', 'Managua', '', '', '', 'primavera'],
@@ -95,18 +77,13 @@ function build() {
    <ol class="trayList"></ol>
   </div>
  </div>
- <dialog class="trayViewer">
-  <figure><img alt=""><figcaption><span class="trayCap"></span><span class="trayCount"></span></figcaption></figure>
-  <button type="button" class="trayPrev"></button><button type="button" class="trayNext"></button><button type="button" class="trayClose"></button>
- </dialog>`
+`
 
  const rail = section.querySelector('.trayRail')
  const panel = section.querySelector('.trayPanel')
  const list = section.querySelector('.trayList')
- const viewer = section.querySelector('.trayViewer')
  const max = Math.max(...years.map(y => obras.filter(o => o[0] === y).length))
  let current = years.length - 1
- let shown = null, shownIndex = 0
 
  years.forEach((y, i) => {
   const count = obras.filter(o => o[0] === y).length
@@ -132,17 +109,10 @@ function build() {
   section.querySelector('.trayLabel').textContent = t('Trayectoria', 'Track record')
   section.querySelector('h2').textContent = t('Obras entregadas, año por año.', 'Projects delivered, year by year.')
   section.querySelector('.traySub').textContent = t(
-   'La lista sale de las actas de recepción final del perfil de la empresa y del archivo de fotos de SICSA. Elige un año.',
-   'This list comes from the signed final acceptance records in the company profile and from SICSA’s photo archive. Pick a year.')
+   'La lista sale de las actas de recepción final del perfil de la empresa. Elige un año.',
+   'This list comes from the signed final acceptance records in the company profile Pick a year.')
   rail.setAttribute('aria-label', t('Años', 'Years'))
-  viewer.querySelector('.trayPrev').setAttribute('aria-label', t('Foto anterior', 'Previous photo'))
-  viewer.querySelector('.trayNext').setAttribute('aria-label', t('Foto siguiente', 'Next photo'))
-  viewer.querySelector('.trayClose').setAttribute('aria-label', t('Cerrar', 'Close'))
-  viewer.querySelector('.trayPrev').textContent = '←'
-  viewer.querySelector('.trayNext').textContent = '→'
-  viewer.querySelector('.trayClose').textContent = '×'
   render(false)
-  if (viewer.open) paint()
  }
 
  function select(i, animate) {
@@ -216,78 +186,15 @@ function build() {
  }
 
  function row(o, n) {
-  const [, es, eng, place, clientEs, clientEn, size, key, label] = o
+  const [, es, eng, place, clientEs, clientEn, size, , label] = o
   const li = document.createElement('li')
   li.style.setProperty('--i', n)
   const meta = [label, place, t(clientEs, clientEn), size].filter(Boolean)
   li.innerHTML = `<span class="trayN">${pad(n + 1)}</span><div><h3></h3><p class="trayMeta"></p></div>`
   li.querySelector('h3').textContent = t(es, eng)
   li.querySelector('.trayMeta').textContent = meta.join('  ·  ')
-  if (key) {
-   const set = fotos[key].list
-   const strip = document.createElement('div')
-   strip.className = 'trayThumbs'
-   const visible = Math.min(set.length, 4)
-   for (let i = 0; i < visible; i++) {
-    const b = document.createElement('button')
-    b.type = 'button'
-    b.setAttribute('aria-label', t('Ver foto ', 'View photo ') + (i + 1) + t(' de ', ' of ') + set.length + ': ' + t(es, eng))
-    const img = document.createElement('img')
-    img.src = './assets/t/' + set[i] + '.webp'
-    img.alt = ''
-    img.loading = 'lazy'
-    img.decoding = 'async'
-    b.appendChild(img)
-    if (i === visible - 1 && set.length > visible) {
-     const more = document.createElement('span')
-     more.textContent = '+' + (set.length - visible)
-     b.appendChild(more)
-    }
-    b.addEventListener('click', () => open(o, i))
-    strip.appendChild(b)
-   }
-   li.querySelector('div').appendChild(strip)
-  }
   return li
  }
-
- function open(o, i) {
-  shown = o
-  shownIndex = i
-  paint()
-  if (!viewer.open) viewer.showModal()
- }
- function paint() {
-  const set = fotos[shown[7]].list
-  const img = viewer.querySelector('img')
-  img.src = './assets/' + set[shownIndex] + '.webp'
-  img.alt = t(shown[1], shown[2]) + ' — ' + t('foto ', 'photo ') + (shownIndex + 1)
-  viewer.querySelector('.trayCap').textContent = t(shown[1], shown[2]) + (shown[8] || shown[0] ? '  ·  ' + (shown[8] || shown[0]) : '')
-  viewer.querySelector('.trayCount').textContent = (shownIndex + 1) + ' / ' + set.length
-  const nextSrc = './assets/' + set[(shownIndex + 1) % set.length] + '.webp'
-  new Image().src = nextSrc
- }
- function step(d) {
-  const n = fotos[shown[7]].list.length
-  shownIndex = (shownIndex + d + n) % n
-  paint()
- }
- viewer.querySelector('.trayPrev').addEventListener('click', () => step(-1))
- viewer.querySelector('.trayNext').addEventListener('click', () => step(1))
- viewer.querySelector('.trayClose').addEventListener('click', () => viewer.close())
- viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close() })
- viewer.addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight') step(1)
-  if (e.key === 'ArrowLeft') step(-1)
- })
- let touch = null
- viewer.addEventListener('pointerdown', e => { touch = e.isPrimary ? e.clientX : null })
- viewer.addEventListener('pointerup', e => {
-  if (touch === null) return
-  const dx = e.clientX - touch
-  touch = null
-  if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1)
- })
 
  text()
  new MutationObserver(text).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']})

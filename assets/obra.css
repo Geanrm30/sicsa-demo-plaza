@@ -201,7 +201,7 @@ footer img[src$="deporte-5.webp"]{object-position:50% 53%}
 #perfil,a[href="#perfil"],li:has(>a[href="#perfil"]),li[hidden],a[hidden]{display:none!important}
 .opening .yardnav img{background:transparent;border-radius:0;object-fit:contain}
 .methodGrid figure{aspect-ratio:auto}
-.methodGrid img,#proyectos li img{object-fit:contain;transform:none!important;scale:1!important}
+.methodGrid img{object-fit:contain;transform:none!important;scale:1!important}
 .methodGrid img{height:auto;animation:rise .5s var(--slide)}
 .chooser{width:min(95%,1450px);justify-content:center}
 .thumbs{display:flex;position:relative;gap:1vw;overflow:auto;scrollbar-width:none;padding-top:5px}
@@ -386,7 +386,7 @@ footer img[src$="deporte-5.webp"]{object-position:50% 53%}
 .workLinks a:last-child{color:#14151a;background:var(--y)}
 .workLinks svg{width:18px;flex:none}
 .workLinks a:active{transform:scale(.98)}
-#proyectos [role=group] button,.scope button,.inspect{min-height:44px}
+.scope button,.inspect{min-height:44px}
 #cotizar :is(input,textarea){font-size:16px;scroll-margin-block:100px}
 #cotizar form button[type=submit]{min-height:48px}
 :is(.inlineWorks,.showcase,#cotizar,#proyectos) :is(button,a):focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -468,8 +468,6 @@ footer img[src$="deporte-5.webp"]{object-position:50% 53%}
 #contacto .wrap>div.grid{border-top:3px solid var(--y);background:#1e2024}
 #contacto a[href^="tel:"],#contacto a[href^="mailto:"]{overflow-wrap:anywhere}
 #contacto .wrap a{min-height:36px}
-#proyectos li img{object-fit:cover}
-#proyectos li button{background:#202328}
 dialog[open] img.object-contain{touch-action:pan-y pinch-zoom}
 dialog[open] a{min-height:44px}
 :focus-visible{outline:3px solid #f8bc27;outline-offset:4px}
@@ -520,7 +518,7 @@ dialog[open] a{min-height:44px}
  .fleetReady .yardfoot{animation:panelIn .4s .35s var(--ease-ui) backwards}
  .serviceDeck figure img,dialog[open] img.object-contain{animation:photoIn .45s var(--ease-ui)}
  .expanded>div,.specialties details[open] p,.draft[open] p,.detail .moreinfo,.methodGrid figcaption{animation:panelIn .3s var(--ease-ui)}
- .machineTag,.picks button[aria-pressed=true] b,#proyectos [aria-pressed=true],.quoteGrid fieldset label:has(:checked){animation:callOut .22s var(--ease-ui)}
+ .machineTag,.picks button[aria-pressed=true] b,.quoteGrid fieldset label:has(:checked){animation:callOut .22s var(--ease-ui)}
  :is(.yardlinks,.workLinks,.serviceActions,.quoteGrid,.showcase,.people) :is(a,button) svg{transition:translate .2s var(--ease-ui)}
  :is(.serviceActions,.workLinks,.quoteGrid,.showcase,.specialties) :is(a,button,summary){transition:background-color .2s,color .2s,scale .16s,border-color .2s}
  :is(.serviceActions,.workLinks,.quoteGrid,.showcase,.specialties) :is(a,button,summary):active{scale:.975}
@@ -618,10 +616,6 @@ dialog[open] a{min-height:44px}
  .projectStrip button{transition:opacity .2s,border-color .2s,transform .2s var(--ease-ui)}
  .projectStrip button[aria-current]{transform:translateY(-3px)}
  .draft[open] .copyDraft,.draft small:not(:empty){animation:projectEnter .28s var(--ease-ui)}
- #proyectos li{animation:projectEnter .32s var(--ease-ui) backwards}
- #proyectos li:nth-child(2){animation-delay:45ms}
- #proyectos li:nth-child(3){animation-delay:90ms}
- #proyectos li:nth-child(n+4){animation-delay:135ms}
 
 }
 
@@ -646,9 +640,6 @@ div.fixed:has(>a[href="#inicio"])>span:before{content:"";flex:none;width:6px;hei
  .yard .machine{right:1%;bottom:6%;width:min(48%,81svh)}
  .yardcopy p{max-width:31ch}
 }
-#proyectos [role=group] button{min-height:44px}
-#proyectos [role=group] button[aria-pressed=true]{background:var(--y);border-color:var(--y)}
-#proyectos [role=group]{gap:6px}
 .contactLinks{display:flex;gap:10px 24px;flex-wrap:wrap;margin-top:12px}
 .contactLinks a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:600;text-decoration:none}
 .contactLinks a:first-child,.contactPanel h3{color:var(--y)}
@@ -902,29 +893,11 @@ div.fixed:has(>a[href="#inicio"])>span:before{display:inline-block;margin-right:
 .trayMeta{margin:8px 0 0;font:400 12.5px/1.6 "IBM Plex Mono",ui-monospace,monospace;color:var(--mute);white-space:pre-wrap}
 .trayMeta:empty{display:none}
 
-.trayThumbs{display:grid;grid-template-columns:repeat(4,minmax(0,132px));gap:8px;margin-top:16px}
-.trayThumbs button{position:relative;padding:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#0e0f11;cursor:zoom-in;aspect-ratio:4/3}
-.trayThumbs img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.85);transition:transform .45s var(--ease-ui,ease),filter .3s}
-.trayThumbs button:hover img{transform:scale(1.05);filter:none}
-.trayThumbs button span{position:absolute;inset:0;display:grid;place-items:center;background:#0d0e10b8;font:500 15px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--ink)}
-.trayThumbs button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
 
 /* La lista entra fila por fila al cambiar de año */
 .trayList.in li{animation:trayIn .5s var(--ease-ui,cubic-bezier(.2,.78,.22,1)) both;animation-delay:calc(var(--i) * 45ms)}
 @keyframes trayIn{from{opacity:0;transform:translateY(10px)}}
 
-.trayViewer{margin:auto;width:min(100vw - 24px,1100px);max-height:calc(100vh - 24px);padding:0;border:1px solid var(--line);border-radius:6px;background:#0e0f11;color:var(--ink);overflow:hidden}
-.trayViewer::backdrop{background:#000000d9}
-.trayViewer figure{margin:0}
-.trayViewer img{display:block;width:100%;max-height:calc(100vh - 110px);object-fit:contain;background:#000;user-select:none;-webkit-user-drag:none}
-.trayViewer figcaption{display:flex;justify-content:space-between;gap:16px;padding:14px 16px;font:400 12.5px/1.5 "IBM Plex Mono",ui-monospace,monospace;color:var(--mute);border-top:1px solid var(--line)}
-.trayCount{flex:none;color:var(--ink)}
-.trayViewer button{position:absolute;width:44px;height:44px;border:1px solid var(--line);border-radius:4px;background:#16171acc;color:var(--ink);font:400 20px/1 "IBM Plex Mono",ui-monospace,monospace;cursor:pointer}
-.trayViewer button:hover{border-color:var(--y);color:var(--y)}
-.trayViewer button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
-.trayPrev{left:12px;top:calc(50% - 40px)}
-.trayNext{right:12px;top:calc(50% - 40px)}
-.trayClose{right:12px;top:12px}
 
 @media (max-width:760px){
  .trayHead{grid-template-columns:1fr}
@@ -932,11 +905,9 @@ div.fixed:has(>a[href="#inicio"])>span:before{display:inline-block;margin-right:
  .trayPanel{grid-template-columns:1fr}
  .trayYear{position:static;flex-direction:row;align-items:baseline;gap:14px}
  .trayList li{grid-template-columns:32px 1fr;gap:10px}
- .trayThumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
  .trayRail button{flex-basis:60px;height:80px}
 }
 [data-motion="reduced"] .trayList.in li{animation:none}
-[data-motion="reduced"] .trayThumbs img,[data-motion="reduced"] .trayRail button i{transition:none}
 
 /* ── Archivo de obras (antes archivero.css) ── */
 /* Archivo de obras: estante de carpetas */
@@ -1034,20 +1005,42 @@ div.fixed:has(>a[href="#inicio"])>span:before{display:inline-block;margin-right:
 .archSheetIn{position:relative}
 .archSheet .archImg{backface-visibility:hidden}
 
-/* Proyectos realizados: muestra de un tipo de obra por foto; todas las fotos viven en el archivo */
-.showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 22px;margin:0;padding:0;list-style:none}
-.showcase li{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 70ms)}
-.showcase.isIn li{opacity:1;transform:none}
-.showcase img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--color-line);background:var(--color-panel)}
-.showcase h3{display:flex;align-items:baseline;gap:12px;margin:16px 0 6px;font-size:19px;font-weight:600;line-height:1.25;color:var(--color-ink,#f3f1ea)}
-.showcase h3 span{font:500 12px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--y);letter-spacing:.06em}
-.showcase p{margin:0;max-width:40ch;font-size:14.5px;line-height:1.6;color:var(--color-mute)}
-.showcaseFoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:48px;padding-top:24px;border-top:1px solid var(--color-line)}
-.showcaseFoot p{margin:0;max-width:48ch;color:var(--color-mute)}
-.showcaseFoot a{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border:1px solid #ffffff8c;border-radius:7px;font-size:15px;font-weight:600;line-height:1;color:#fff;text-decoration:none;transition:background-color .2s,color .2s}
-.showcaseFoot a span{color:var(--y);transition:transform .2s}
-.showcaseFoot a:hover{background:#fff;color:#111}
-.showcaseFoot a:hover span{transform:translateX(4px)}
-@media (max-width:1023px){.showcase{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.showcase{grid-template-columns:1fr;gap:32px}}
-@media (prefers-reduced-motion:reduce){.showcase li{opacity:1;transform:none;transition:none}}
+/* Proyectos realizados: índice de tipos de obra. La foto entra de abajo hacia arriba, como una capa que se tiende; todas las fotos viven en el archivo */
+.scGrid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(28px,5vw,80px);align-items:start}
+.scIndex{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-line)}
+.scIndex li{border-bottom:1px solid var(--color-line);opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 60ms)}
+.scGrid.isIn .scIndex li{opacity:1;transform:none}
+.scIndex button{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 16px;width:100%;padding:22px 0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.scIndex button::before{content:"";position:absolute;left:0;top:-1px;width:0;height:2px;background:var(--y);transition:width .55s cubic-bezier(.2,.8,.2,1)}
+.scIndex li.on button::before{width:100%}
+.scIndex button:focus-visible{outline:2px solid var(--y);outline-offset:4px}
+.scN{padding-top:.7em;font:500 12px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--color-mute);transition:color .3s}
+.scIndex li.on .scN{color:var(--y)}
+.scT b{display:block;font-size:clamp(22px,2.3vw,34px);font-weight:600;line-height:1.12;color:var(--color-mute);transition:color .3s}
+.scIndex li.on .scT b,.scIndex button:hover .scT b{color:var(--color-ink)}
+.scT em{display:block;max-width:44ch;margin-top:8px;opacity:.38;font-style:normal;font-size:15px;line-height:1.6;color:var(--color-mute);transition:opacity .4s}
+.scIndex li.on .scT em{opacity:1}
+.scMob{display:none}
+.scStage{position:sticky;top:110px;margin:0;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--color-line);border-radius:10px;background:var(--color-panel)}
+.scStage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.scStage img.was{opacity:1;z-index:1}
+.scStage img.on{opacity:1;z-index:2;animation:scLay .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes scLay{from{clip-path:inset(100% 0 0 0);transform:scale(1.05)}to{clip-path:inset(0);transform:none}}
+.scStage figcaption{position:absolute;left:12px;bottom:12px;z-index:3;padding:7px 10px;border-radius:5px;background:#16171ad9;font:500 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--color-ink)}
+.scFoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:48px;padding-top:24px;border-top:1px solid var(--color-line)}
+.scFoot p{margin:0;max-width:48ch;color:var(--color-mute)}
+.scFoot a{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border:1px solid #ffffff8c;border-radius:7px;font-size:15px;font-weight:600;line-height:1;color:#fff;text-decoration:none;transition:background-color .2s,color .2s}
+.scFoot a span{color:var(--y);transition:transform .2s}
+.scFoot a:hover{background:#fff;color:#111}
+.scFoot a:hover span{transform:translateX(4px)}
+@media (max-width:860px){
+ .scGrid{grid-template-columns:1fr}
+ .scStage{display:none}
+ .scIndex button{cursor:default}
+ .scIndex button::before{display:none}
+ .scN{color:var(--y)}
+ .scT b{color:var(--color-ink)}
+ .scT em{opacity:1}
+ .scMob{display:block;grid-column:1 / -1;width:100%;aspect-ratio:4/3;margin-top:16px;object-fit:cover;border:1px solid var(--color-line);border-radius:10px;background:var(--color-panel)}
+}
+@media (prefers-reduced-motion:reduce){.scIndex li{opacity:1;transform:none;transition:none}.scStage img.on{animation:none}.scT em,.scIndex button::before{transition:none}}
