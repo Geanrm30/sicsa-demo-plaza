@@ -11,7 +11,7 @@ const countLabel = l => { const v = l.filter(isVideo).length, f = l.length - v; 
 
 // Fotos por obra: c = foto de portada, l = lista. Ruta grande ./assets/<x>.webp, miniatura ./assets/t/<x>.webp
 const fotos = {
- drenaje: {c: 4, l: seq('obras/drenaje-2010-', 1, 11)},
+ drenaje: {c: 1, l: seq('obras/drenaje-2010-', 1, 11)},
  primavera: {c: 7, l: [18, 17, 16, 14, 19, 20, 13, 15].map(n => 'asfalto-' + n)},
  velasquez: {c: 20, l: seq('obras/velasquez-2012-', 1, 27)},
  magfor: {c: 3, l: seq('obras/magfor-2014-', 1, 6)},
