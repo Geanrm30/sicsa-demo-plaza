@@ -115,6 +115,7 @@ function quotePreview(getSelection){
 function depth(){
  if(matchMedia(window.sicsaMotion.reduce).matches)return
  const services=$('#servicios')
+ if(!services)return
  let frame=0
  function draw(){
   frame=0

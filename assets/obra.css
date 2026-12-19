@@ -1099,3 +1099,57 @@ div.fixed:has(>a[href="#inicio"])>span:before{display:inline-block;margin-right:
 .frStatic .frCards li{width:min(100%,270px)}
 .frStatic .frCards li{--s:160%!important;padding-left:0;padding-right:24px;border-left:0}
 .frStatic .frPill{position:relative;left:auto;bottom:auto;display:inline-block;margin:0 clamp(20px,3vw,40px) 32px;opacity:1;transform:none}
+/* Lo que construimos: un frente a la vez (reemplaza Servicios y Proyectos) */
+.fx{max-width:1280px;margin:0 auto;padding:clamp(56px,8vw,112px) 5vw clamp(64px,8vw,112px);color:#f4f3ef;scroll-margin-top:24px}
+.fxCols{display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start}
+.fxNav{flex:1 1 300px;max-width:380px;display:flex;flex-direction:column;scrollbar-width:none}
+.fxNav::-webkit-scrollbar{display:none}
+.fxGroup,.fxEyebrow,.fxCount,.fxTab b{font-family:'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.14em}
+.fxGroup{font-size:12px;color:#a4a6ad;padding:22px 0 10px}
+.fxGroup:first-child{padding-top:0}
+.fxTab{display:flex;align-items:center;gap:18px;width:100%;min-height:56px;padding:0 16px;border:0;border-top:1px solid #ffffff24;background:none;color:#c9c8c3;font:inherit;font-size:20px;font-weight:500;text-align:left;cursor:pointer;transition:background-color .2s,color .2s}
+.fxTab b{font-size:13px;font-weight:500;letter-spacing:0;color:#a4a6ad}
+.fxTab span{flex:1}
+.fxTab i{font-style:normal;color:#ffc326;opacity:0}
+.fxTab:hover{background:#1d1e22;color:#f4f3ef}
+.fxTab[aria-selected=true]{background:#1d1e22;color:#f4f3ef;font-weight:700;box-shadow:inset 3px 0 0 #ffc326}
+.fxTab[aria-selected=true] b,.fxTab[aria-selected=true] i{color:#ffc326;opacity:1}
+.fxPanel{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.fxPhoto{position:relative;margin:0;border-radius:6px;overflow:hidden;aspect-ratio:16/9;background:#1d1e22}
+.fxPhoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fxCount{position:absolute;left:16px;bottom:14px;font-size:12px;color:#f4f3ef;background:#16171acc;padding:7px 11px;border-radius:4px;white-space:pre}
+.fxThumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fxThumbs button{padding:0;aspect-ratio:4/3;border-radius:4px;overflow:hidden;border:2px solid #ffffff24;background:#1d1e22;opacity:.72;cursor:pointer;transition:opacity .2s,border-color .2s}
+.fxThumbs button:hover,.fxThumbs button[aria-pressed=true]{opacity:1;border-color:#ffc326}
+.fxThumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.fxBody{display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:flex-end;border-top:1px solid #ffffff24;padding-top:24px;margin-top:8px}
+.fxBody>div:first-child{flex:1 1 360px}
+.fxEyebrow{display:block;font-size:12px;color:#a4a6ad;margin-bottom:10px}
+.fxName{margin:0 0 10px;font-size:clamp(28px,2.6vw,36px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
+.fxText{margin:0;max-width:560px;font-size:18px;line-height:1.55;color:#d6d5d0}
+.fxActs{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.fxQuote{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:999px;background:#ffc326;color:#16171a;font-weight:700;text-decoration:none;transition:background-color .2s}
+.fxQuote:hover{background:#ffda74}
+.fxMore{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#ffc326;font-weight:600;text-decoration:none}
+.fxMore:hover{color:#ffda74}
+.fxTab:focus-visible,.fxThumbs button:focus-visible,.fxQuote:focus-visible,.fxMore:focus-visible{outline:2px solid #ffc326;outline-offset:3px}
+.fxOthers{margin-top:64px;border-top:1px solid #ffffff24;padding-top:28px}
+.fxOthers ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin:0;padding:0;list-style:none}
+.fxOthers h4{margin:0 0 8px;font-size:18px;font-weight:700}
+.fxOthers p{margin:0;color:#a4a6ad;line-height:1.5}
+@media(max-width:760px){
+.fx{padding:48px 20px 112px}
+.fxCols{gap:20px}
+.fxNav{flex:1 1 100%;max-width:none;flex-direction:row;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px}
+.fxGroup,.fxTab i{display:none}
+.fxTab{width:auto;flex:none;white-space:nowrap;min-height:44px;padding:0 16px;gap:8px;border:1px solid #ffffff3d;border-radius:999px;font-size:15px}
+.fxTab[aria-selected=true]{background:#ffc326;border-color:#ffc326;color:#16171a;box-shadow:none}
+.fxTab[aria-selected=true] b{color:#16171a}
+.fxPhoto{aspect-ratio:4/3}
+.fxThumbs{gap:8px}
+.fxActs{width:100%;flex-direction:column;align-items:stretch}
+.fxMore{justify-content:center}
+.fxOthers{margin-top:40px}
+.fxOthers ul{grid-template-columns:1fr;gap:20px}
+}
+@media(prefers-reduced-motion:reduce){.fxTab,.fxThumbs button,.fxQuote{transition:none}}

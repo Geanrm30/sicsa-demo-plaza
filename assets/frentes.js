@@ -29,16 +29,14 @@ function build() {
    <i class="frFresh" aria-hidden="true"></i>
    <div class="frStrip">
     <div class="frLead"><h3 class="frHead"></h3><div class="frCopy"><p></p><p></p></div></div>
-    <ul class="frCards">${frentes.map(f => `<li><span class="frIcon">${svg(f[5])}</span><h4 class="frT"></h4><p class="frB"></p><a class="frQuote" href="#cotizar"></a></li>`).join('')}</ul>
    </div>
-   <a class="frPill" href="#archivo"></a>
+   <a class="frPill" href="#proyectos"></a>
   </div>
  </div></div>`
 
  const $ = s => root.querySelector(s)
  const track = $('.frTrack'), scene = $('.frScene'), word = $('.frWord'), rig = $('.frRig')
  const strip = $('.frStrip'), fresh = $('.frFresh'), speedEl = $('.frSpeed b')
- const cards = [...root.querySelectorAll('.frCards li')]
 
  function text() {
   word.textContent = t('Lo que construimos', 'What we build')
@@ -46,23 +44,10 @@ function build() {
   const [p1, p2] = root.querySelectorAll('.frCopy p')
   p1.textContent = t('Desde 1990 SICSA construye carreteras, calles, plazas, campos deportivos y edificios en Nicaragua.', 'Since 1990 SICSA has built roads, streets, plazas, sports fields and buildings in Nicaragua.')
   p2.textContent = t('Un solo contacto desde la cotización hasta la entrega de la obra.', 'One point of contact from the quote to the handover.')
-  cards.forEach((li, i) => {
-   const f = frentes[i]
-   li.querySelector('.frT').textContent = t(f[1], f[2])
-   li.querySelector('.frB').textContent = t(f[3], f[4])
-   const a = li.querySelector('.frQuote')
-   a.textContent = t('Cotizar →', 'Get a quote →')
-   a.setAttribute('aria-label', t('Cotizar: ', 'Get a quote: ') + t(f[1], f[2]))
-  })
-  $('.frPill').textContent = t('Ver todas las obras', 'See every project')
+  $('.frPill').textContent = t('Ver los seis frentes ↓', 'See all six ↓')
   measure()
  }
 
- // El botón «Cotizar» marca el mismo servicio en el formulario antes de bajar hasta él
- cards.forEach((li, i) => li.querySelector('.frQuote').addEventListener('click', () => {
-  const b = document.querySelectorAll('.picks button')[i]
-  if (b?.getAttribute('aria-pressed') === 'false') b.click()
- }))
 
  let vw = 0, vh = 0, A = 0.9, B = 1, stripW = 0, wordW = 0, rigW = 0, rigRest = 0, edge = 0, still = false
  function measure() {
@@ -109,10 +94,6 @@ function build() {
   const r = clamp((p - A * vh) / (B * vh))
   strip.style.transform = `translate3d(${(vw - r * (stripW + 0.45 * vw)).toFixed(1)}px,0,0)`
   word.style.transform = `translate3d(${(vw - r * (wordW + vw)).toFixed(1)}px,-100%,0)`
-  for (const li of cards) {
-   const left = li.getBoundingClientRect().left
-   li.style.setProperty('--s', (clamp((0.98 - left / vw) / 0.3, -0.4, 1.6) * 100).toFixed(1) + '%')
-  }
 
   const now = performance.now(), dt = Math.max(1, now - lastT)
   const raw = Math.abs(scrollY - lastY) / dt * 1000 / 32
@@ -131,7 +112,7 @@ function build() {
  // Con teclado, la tarjeta enfocada se trae a la vista moviendo el scroll, no la tira
  strip.addEventListener('focusin', e => {
   if (still) return
-  const li = e.target.closest('li') || strip.querySelector('.frLead')
+  const li = strip.querySelector('.frLead')
   const tx = vw * 0.3 - li.offsetLeft
   const r = clamp((vw - tx) / (stripW + 0.45 * vw))
   const docTop = track.getBoundingClientRect().top + scrollY
@@ -147,12 +128,100 @@ function build() {
  return root
 }
 
-let root = null
+// Fotos de cada frente (las mismas de la carpeta de proyectos). El índice coincide con frentes.
+const fotos = [[9, 3, 7, 12], [1, 3, 5, 7], [1, 3, 5, 6], [1, 3, 5, 7], [1, 4, 6, 9], [16, 7, 15, 3]]
+const otros = [
+ ['Diseño y presupuestos', 'Design and budgets', 'Planos arquitectónicos y constructivos. Costos y presupuestos con evaluación técnica y económica de la obra.', 'Architectural and construction drawings. Costs and budgets with a technical and economic evaluation of the work.'],
+ ['Supervisión de obras', 'Site supervision', 'Acompañamiento técnico durante toda la ejecución.', 'Technical support throughout the whole execution.'],
+ ['Estructuras e instalaciones', 'Structures and installations', 'Estructuras metálicas, instalaciones eléctricas, fontanería, redes de voz y datos e impermeabilización.', 'Steel structures, electrical installations, plumbing, voice and data networks and waterproofing.']
+]
+const corto = [['carretera', 'a road'], ['obra de concreto', 'concrete work'], ['movimiento de tierra', 'earthmoving'], ['plaza comercial', 'a shopping plaza'], ['obra deportiva', 'a sports facility'], ['edificación', 'a building']]
+
+function explorer() {
+ const box = document.createElement('div')
+ box.id = 'proyectos'
+ box.className = 'fx'
+ box.innerHTML = `<div class="fxCols">
+  <div class="fxNav" role="tablist"><span class="fxGroup"></span>${frentes.map((f, i) => (i === 3 ? '<span class="fxGroup"></span>' : '') + `<button type="button" role="tab" class="fxTab" id="fx-tab-${i}" aria-controls="fx-panel"><b>0${i + 1}</b><span></span><i aria-hidden="true">→</i></button>`).join('')}</div>
+  <div class="fxPanel" id="fx-panel" role="tabpanel">
+   <figure class="fxPhoto"><img alt="" decoding="async" width="1280" height="853"><figcaption class="fxCount"></figcaption></figure>
+   <div class="fxThumbs">${[0, 1, 2, 3].map(() => '<button type="button"><img alt="" loading="lazy" decoding="async" width="320" height="240"></button>').join('')}</div>
+   <div class="fxBody"><div><small class="fxEyebrow"></small><h3 class="fxName"></h3><p class="fxText"></p></div>
+    <div class="fxActs"><a class="fxQuote" href="#cotizar"></a><a class="fxMore" href="#archivo"></a></div></div>
+  </div>
+ </div>
+ <div class="fxOthers"><small class="fxEyebrow"></small><ul>${otros.map(() => '<li><h4></h4><p></p></li>').join('')}</ul></div>`
+ const $ = s => box.querySelector(s), tabs = [...box.querySelectorAll('.fxTab')], thumbs = [...box.querySelectorAll('.fxThumbs button')]
+ let f = 0, p = 0
+ const src = (i, n, dir) => './assets/' + dir + frentes[i][0] + '-' + fotos[i][n] + '.webp'
+ function show() {
+  const name = t(frentes[f][1], frentes[f][2])
+  tabs.forEach((b, i) => {
+   b.setAttribute('aria-selected', i === f)
+   b.tabIndex = i === f ? 0 : -1
+   b.querySelector('span').textContent = t(frentes[i][1], frentes[i][2])
+  })
+  $('.fxPanel').setAttribute('aria-labelledby', 'fx-tab-' + f)
+  const big = $('.fxPhoto img')
+  big.src = src(f, p, '')
+  big.alt = name + t(', obra de SICSA, foto ', ', SICSA project, photo ') + (p + 1)
+  $('.fxCount').textContent = '0' + (f + 1) + ' / 06  ·  ' + t('FOTO ', 'PHOTO ') + (p + 1) + t(' DE 4', ' OF 4')
+  thumbs.forEach((b, i) => {
+   b.querySelector('img').src = src(f, i, 't/')
+   b.setAttribute('aria-pressed', i === p)
+   b.setAttribute('aria-label', t('Ver foto ', 'Show photo ') + (i + 1) + t(' de ', ' of ') + name)
+  })
+  $('.fxName').textContent = name
+  $('.fxText').textContent = t(frentes[f][3], frentes[f][4])
+  $('.fxQuote').textContent = t('Cotizar ', 'Quote ') + t(...corto[f]) + ' →'
+ }
+ function text() {
+  const groups = box.querySelectorAll('.fxGroup')
+  groups[0].textContent = t('OBRAS HORIZONTALES', 'HORIZONTAL WORKS')
+  groups[1].textContent = t('OBRAS VERTICALES', 'VERTICAL WORKS')
+  $('.fxNav').setAttribute('aria-label', t('Frentes de obra', 'Types of work'))
+  box.querySelectorAll('.fxEyebrow')[0].textContent = t('QUÉ HACEMOS', 'WHAT WE DO')
+  box.querySelectorAll('.fxEyebrow')[1].textContent = t('OTROS SERVICIOS', 'MORE SERVICES')
+  $('.fxMore').textContent = t('Ver en el archivo de obras', 'See it in the project archive')
+  box.querySelectorAll('.fxOthers li').forEach((li, i) => {
+   li.querySelector('h4').textContent = t(otros[i][0], otros[i][1])
+   li.querySelector('p').textContent = t(otros[i][2], otros[i][3])
+  })
+  show()
+ }
+ function pick(i, focus) {
+  f = (i + 6) % 6; p = 0; show()
+  if (focus) tabs[f].focus()
+  // en el celular la pestaña elegida se desplaza a la vista sin mover la página
+  const nav = $('.fxNav'), b = tabs[f]
+  if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({left: b.offsetLeft - 20, behavior: reduced() ? 'auto' : 'smooth'})
+ }
+ tabs.forEach((b, i) => {
+  b.addEventListener('click', () => pick(i))
+  b.addEventListener('keydown', e => {
+   const d = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]
+   if (d) { e.preventDefault(); pick(f + d, true) }
+  })
+ })
+ thumbs.forEach((b, i) => b.addEventListener('click', () => { p = i; show() }))
+ // «Cotizar» marca el mismo servicio en el formulario antes de bajar hasta él
+ $('.fxQuote').addEventListener('click', () => {
+  const b = document.querySelectorAll('.picks button')[f]
+  if (b?.getAttribute('aria-pressed') === 'false') b.click()
+ })
+ new MutationObserver(text).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']})
+ box.text = text
+ return box
+}
+
+let root = null, box = null
 function mount() {
  const wrap = document.querySelector('#obras > .wrap')
  if (!wrap) return
  if (!root) root = build()
+ if (!box) box = explorer()
  if (wrap.nextElementSibling !== root) { wrap.after(root); root.text() }
+ if (root.nextElementSibling !== box) { root.after(box); box.text() }
 }
 new MutationObserver(mount).observe(document.documentElement, {childList: true, subtree: true})
 mount()

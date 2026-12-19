@@ -24,7 +24,7 @@ function Fleet({ready}){
  <div className="yardcopy"><div className="mini"><em/> {t('Ingenieros constructores','Engineers & builders')} &nbsp; / &nbsp; Nicaragua</div>
  <h1>{t('Ingeniería','Engineering')}<br/>{t('que construye','that builds')}<span>.</span></h1>
  <p>{c.hero.sub}</p>
- <div className="yardlinks"><a className="ybtn" href="#cotizar">{c.hero.cta1}{selected.length?' ('+selected.length+')':''}<Arrow rot={-45}/></a><a href="#servicios">{c.hero.cta2}<Arrow rot={90}/></a></div></div>
+ <div className="yardlinks"><a className="ybtn" href="#cotizar">{c.hero.cta1}{selected.length?' ('+selected.length+')':''}<Arrow rot={-45}/></a><a href="#obras">{c.hero.cta2}<Arrow rot={90}/></a></div></div>
  <div className="machine">
   <div className="baseShadow"/>
   <img src="./assets/volquete.webp" alt={t('Camión volquete','Dump truck')} width="1280" height="853" fetchPriority="high"/>
