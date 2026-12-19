@@ -17,6 +17,7 @@ const fotos = {
  magfor: {c: 3, l: seq('obras/magfor-2014-', 1, 6)},
  caminos: {c: 18, l: seq('obras/jinotega-2009-', 1, 22)},
  conchita: {c: 5, l: seq('obras/conchita-', 1, 13)},
+ miraflores: {c: 3, l: seq('obras/miraflores-', 1, 7)},
  fomav: {c: 12, l: seq('obras/fomav-2013-', 1, 17)},
  puerto: {c: 9, l: [...seq('obras/puerto-2013-', 1, 15), ...seq('obras/puerto-2013-v', 1, 3)]},
  jinotega: {c: 15, l: seq('edificios-', 1, 16)},
@@ -51,7 +52,8 @@ const tipos = {
  deporte: ['Obra deportiva', 'Sports facility', '#7cc47f'],
  parque: ['Parque', 'Park', '#7cc47f'],
  mantenimiento: ['Mantenimiento vial', 'Road maintenance', '#ff8a3d'],
- seguridad: ['Seguridad vial', 'Road safety', '#f5c400']
+ seguridad: ['Seguridad vial', 'Road safety', '#f5c400'],
+ puente: ['Puente y drenaje mayor', 'Bridge and major drainage', '#6fb3d2']
 }
 
 // [fotos, año, año mostrado, nombre es, nombre en, lugar, cliente es, cliente en, medida, tipo]
@@ -76,6 +78,7 @@ const obras = [
  ['crucero', 2019, '2019', 'Rehabilitación y recarpeteo de calles de El Crucero', 'Street rehabilitation and resurfacing, El Crucero', 'El Crucero, Managua', 'Alcaldía de El Crucero', 'El Crucero City Hall', '', 'asfalto'],
  ['pantasma', 2019, '2019', 'Mezcla asfáltica, proyecto Pantasma–Wiwilí', 'Asphalt paving, Pantasma–Wiwilí project', 'Jinotega', '', '', '', 'asfalto'],
  ['unopetrol', 2020, '2020', 'Carpeta asfáltica, estación de servicio Unopetrol Norte', 'Asphalt paving, Unopetrol Norte service station', 'Managua', 'Unopetrol', 'Unopetrol', '', 'asfalto'],
+ ['miraflores', 2022, '2022', 'Obras de adaptación al cambio climático en la red vial nacional, lote 4', 'Climate adaptation works on the national road network, lot 4', 'Puente Miraflores, Mateare', 'PRODECON', 'PRODECON', '', 'puente'],
  ['matagalpa', 2023, '2023', 'Seguridad vial en la NIC-3: Quebrada Honda y acceso a la base Waswalí', 'Road safety on NIC-3: Quebrada Honda and Waswalí base access', 'Matagalpa', 'PRODECON', 'PRODECON', '', 'seguridad'],
  ['notredame', 2025, '2025', 'Parqueo del Notre Dame International School', 'Notre Dame International School parking lot', 'Managua', 'Grupo 4 Effe', 'Grupo 4 Effe', '3 183 m²', 'asfalto'],
  ['montecielo', 2025, '2025', 'Tratamiento simple, residencial Monte Cielo', 'Single surface treatment, Monte Cielo', 'Km 14 carretera a Masaya', 'La Gaviota S.A.', 'La Gaviota S.A.', '', 'tratamiento'],

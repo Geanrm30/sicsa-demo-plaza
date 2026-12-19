@@ -50,7 +50,7 @@ const obras = [
  [2020, 'Carpeta asfáltica, estación de servicio Unopetrol Norte', 'Asphalt paving, Unopetrol Norte station', 'Managua', 'Unopetrol', 'Unopetrol', ''],
  [2021, 'Mantenimiento de los tramos El Viejo–El Congo y El Congo–Cosigüina', 'Maintenance of El Viejo–El Congo and El Congo–Cosigüina roads', 'Chinandega', 'FOMAV', 'FOMAV', '54,75 km'],
  [2021, 'Asfalto en calles, parqueos y báscula del edificio administrativo de EPN', 'Asphalt for streets, parking and weighbridge at the EPN office', 'Puerto Sandino', 'INNICSA', 'INNICSA', '', '', '2020–2021'],
- [2022, 'Obras de adaptación al cambio climático en la red vial nacional, lote 4', 'Climate adaptation works on the national road network, lot 4', 'Mateare', 'PRODECON', 'PRODECON', ''],
+ [2022, 'Obras de adaptación al cambio climático en la red vial nacional, lote 4', 'Climate adaptation works on the national road network, lot 4', 'Puente Miraflores, Mateare', 'PRODECON', 'PRODECON', '', 'miraflores'],
  [2023, 'Seguridad vial en la NIC-3: Quebrada Honda y acceso a la base Waswalí', 'Road safety on NIC-3: Quebrada Honda and Waswalí base access', 'Matagalpa', 'PRODECON', 'PRODECON', ''],
  [2023, 'Bacheo de calles de la urbanización San Miguel', 'Street patching, San Miguel development', 'Ciudad Sandino', 'Desarrollo Urbanístico San Miguel', 'Desarrollo Urbanístico San Miguel', ''],
  [2025, 'Recarpeteo y señalización del Notre Dame International School', 'Resurfacing and signage, Notre Dame International School', 'Managua', 'Grupo 4 Effe', 'Grupo 4 Effe', '3 183 m²'],
