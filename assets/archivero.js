@@ -15,7 +15,8 @@ const fotos = {
  primavera: {c: 7, l: [18, 17, 16, 14, 19, 20, 13, 15].map(n => 'asfalto-' + n)},
  velasquez: {c: 20, l: seq('obras/velasquez-2012-', 1, 27)},
  magfor: {c: 3, l: seq('obras/magfor-2014-', 1, 6)},
- fomav: {c: 34, l: seq('obras/fomav-2013-', 1, 39)},
+ caminos: {c: 18, l: seq('obras/jinotega-2009-', 1, 22)},
+ fomav: {c: 12, l: seq('obras/fomav-2013-', 1, 17)},
  puerto: {c: 9, l: [...seq('obras/puerto-2013-', 1, 15), ...seq('obras/puerto-2013-v', 1, 3)]},
  jinotega: {c: 15, l: seq('edificios-', 1, 16)},
  pallais: {c: 26, l: seq('obras/pallais-', 1, 35)},
@@ -55,6 +56,7 @@ const tipos = {
 // [fotos, año, año mostrado, nombre es, nombre en, lugar, cliente es, cliente en, medida, tipo]
 // Sin año en el perfil: año 0, van al final y no muestran año.
 const obras = [
+ ['caminos', 2009, '2009', 'Reparación de caminos rurales terciarios', 'Repair of rural tertiary roads', 'Jinotega', '', '', '', 'mantenimiento'],
  ['drenaje', 2010, '2010', 'Drenaje del Bo. Roberto Calderón', 'Drainage, Roberto Calderón neighborhood', 'Managua', '', '', '', 'drenaje'],
  ['primavera', 2012, '2012', 'Calles asfaltadas del barrio La Primavera', 'Asphalt streets in La Primavera', 'Managua', '', '', '', 'asfalto'],
  ['velasquez', 2012, '2012', 'Parque Luis Alfonso Velásquez, primera etapa', 'Luis Alfonso Velásquez Park, phase one', 'Managua', 'Alcaldía de Managua', 'Managua City Hall', '', 'parque'],

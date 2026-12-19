@@ -5,6 +5,7 @@ const t = (es, eng) => en() ? eng : es
 
 // [año, nombre es, nombre en, lugar, cliente es, cliente en, medida, clave de fotos (sin uso: las fotos viven en el archivo), año mostrado]
 const obras = [
+ [2009, 'Reparación de caminos rurales terciarios', 'Repair of rural tertiary roads', 'Jinotega', '', '', '', 'caminos'],
  [2010, 'Drenaje, Bo. Roberto Calderón', 'Drainage, Roberto Calderón neighborhood', 'Managua', '', '', '', 'drenaje'],
  [2012, 'Calles asfaltadas del barrio La Primavera', 'Asphalt streets in La Primavera', 'Managua', '', '', '', 'primavera'],
  [2012, 'Construcción del parque Luis Alfonso Velásquez, primera etapa', 'Luis Alfonso Velásquez Park, phase one', 'Managua', 'Alcaldía de Managua', 'Managua City Hall', '', 'velasquez'],
