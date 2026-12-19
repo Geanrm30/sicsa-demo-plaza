@@ -81,7 +81,7 @@ Noche de obra. Fondo casi negro, el amarillo de la maquinaria como único color,
 
 - Curvas del sitio: `--ease-out-soft: cubic-bezier(.2,.7,.1,1)` para entradas; `--ease-in-out: cubic-bezier(.4,0,.2,1)` para cambios de estado.
 - Entradas: opacidad 0→1 y 20px hacia arriba, una vez, al entrar en pantalla.
-- La intro de portada dura ~1.8s y se salta durante 24h después de verla (`localStorage` `sicsa-intro`).
+- La intro de portada dura ~1.8s y sale en cada visita; un toque, clic o tecla la salta.
 - `prefers-reduced-motion` se ignora en Windows a propósito (`assets/preferencias.js`, decisión del dueño del sitio); en los demás sistemas, el modo reducido deja cada escena en su estado final.
 
 ## 7. Sí y no

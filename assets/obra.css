@@ -1164,3 +1164,6 @@ div.fixed:has(>a[href="#inicio"])>span:before{display:inline-block;margin-right:
 /* Celular: la escena cabe en lo visible y nada queda debajo de la barra flotante */
 .frPhone .frScene{height:100svh}
 .frPhone .frPill{display:none}
+/* Maquinaria: contorno de plano que se transforma de una máquina a la siguiente */
+.fleetGhost{position:absolute;left:50%;top:39%;width:40vw;height:auto;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
+.fleetGhost path{fill:color-mix(in srgb,var(--gold,#ffc326) 5%,transparent);stroke:var(--gold,#ffc326);stroke-opacity:.42;stroke-width:1.4;stroke-dasharray:7 6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
