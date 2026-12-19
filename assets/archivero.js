@@ -52,7 +52,7 @@ const tipos = {
  deporte: ['Obra deportiva', 'Sports facility', '#7cc47f'],
  parque: ['Parque', 'Park', '#7cc47f'],
  mantenimiento: ['Mantenimiento vial', 'Road maintenance', '#ff8a3d'],
- seguridad: ['Seguridad vial', 'Road safety', '#f5c400'],
+ seguridad: ['Seguridad vial', 'Road safety', '#ffc326'],
  puente: ['Puente y drenaje mayor', 'Bridge and major drainage', '#6fb3d2']
 }
 

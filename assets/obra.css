@@ -75,7 +75,7 @@
   .tira figcaption { left: 14px; bottom: calc(var(--curva) / 2 + 12px); font-size: 12px }
 }
 
-:root{--y:#f5c400;--slide:cubic-bezier(.18,.78,.18,1);--space:clamp(34px,4vw,68px)}
+:root{--y:#ffc326;--slide:cubic-bezier(.18,.78,.18,1);--space:clamp(34px,4vw,68px)}
 body{background:#16171a}
 #inicio img,#proyectos img,.methodGrid img,.tira img{filter:contrast(1.045) saturate(1.035)}
 .dir{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid #fff7;transition:.25s;color:#fff}
@@ -124,7 +124,7 @@ body{background:#16171a}
 .methodGrid figure,.people figure{position:relative;overflow:hidden;border-radius:12px;aspect-ratio:1.5;margin:0}.methodGrid img,.people img{width:100%;height:100%;object-fit:cover;animation:unveil .65s var(--slide);transition:transform .65s var(--slide)}
 .methodGrid figcaption{position:absolute;bottom:14px;left:14px;background:#171819;color:#fff;padding:9px;border-radius:5px}
 .people>div{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.people a:hover img{transform:scale(1.07)}.people strong{margin:20px 0 8px}.people p,.picks p,.scope p{color:#bdbebf;margin-bottom:12px}.people span,.people svg,.people a:hover strong,.scope span{color:var(--y)}.people a:hover svg{translate:4px -4px}
-.picks{margin-top:35px}.picks h3{font-size:26px}.picks>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.picks button{display:flex;align-items:center;border:1px solid #ffffff2f;text-align:left;border-radius:8px;gap:10px;padding:6px;font-size:15px;line-height:1.15;transition:.3s}.picks img{width:24%;aspect-ratio:1;object-fit:cover;border-radius:4px}.picks b{margin-left:auto;margin-right:4px;font-size:20px;font-weight:500}.picks button:hover,.picks button[aria-pressed=true]{border-color:var(--y);color:var(--y);background:#f5c4000d}.picks button:hover{translate:0 -3px}.scope button{padding:7px 12px;margin:8px 6px 0 0;background:#151618;border-radius:8px;font-size:14px;animation:rise .35s}.scope span{margin-left:7px}.scope p{margin:8px 0 0}#cotizar form{align-self:start}
+.picks{margin-top:35px}.picks h3{font-size:26px}.picks>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.picks button{display:flex;align-items:center;border:1px solid #ffffff2f;text-align:left;border-radius:8px;gap:10px;padding:6px;font-size:15px;line-height:1.15;transition:.3s}.picks img{width:24%;aspect-ratio:1;object-fit:cover;border-radius:4px}.picks b{margin-left:auto;margin-right:4px;font-size:20px;font-weight:500}.picks button:hover,.picks button[aria-pressed=true]{border-color:var(--y);color:var(--y);background:#ffc3260d}.picks button:hover{translate:0 -3px}.scope button{padding:7px 12px;margin:8px 6px 0 0;background:#151618;border-radius:8px;font-size:14px;animation:rise .35s}.scope span{margin-left:7px}.scope p{margin:8px 0 0}#cotizar form{align-self:start}
 @keyframes rise{from{opacity:0;translate:0 14px}}@keyframes unveil{from{opacity:.5;clip-path:inset(0 0 0 75%);scale:1.06}to{clip-path:inset(0)}}
 .method{background:#212326;color:#f4f3ee}.methodGrid button{border-color:#ffffff30}.methodGrid small,.methodGrid button[aria-expanded=true] svg{color:var(--y)}.methodGrid p{color:#d0d0ce}
 .method,.people,#obras,#proyectos,#empresa,#empresa-intro,#perfil,#preguntas,#cotizar{padding-block:var(--space)}

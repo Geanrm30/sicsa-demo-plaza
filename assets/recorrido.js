@@ -10,6 +10,15 @@ const equipment=[
  ['liso','Rodillo tándem 02','Tandem roller 02','Compactación inicial','Initial rolling','La vibración de los tambores de acero ayuda a compactar la mezcla recién colocada.','Vibrating steel drums compact the freshly placed mix.','asfalto-3',0,'#ff8464'],
  ['neumatico','Compactador neumático','Pneumatic roller','Compactación intermedia','Intermediate rolling','Los neumáticos distribuyen la presión sobre el asfalto y ayudan a cerrar los vacíos de la mezcla.','Rubber tires distribute pressure across the asphalt and help reduce air voids in the mix.','asfalto-10',0,'#ffc534']
 ]
+// Unidades de la flota según las facturas del perfil (sección 05). Solo marca, modelo y año.
+const specs={
+ volquete:['Mack y White, volquetes de 12 m³ (2000 a 2003)','Mack and White 12 m³ dump trucks (2000 to 2003)'],
+ tractor:['Caterpillar D6R (2006) y Case 750L (2005)','Caterpillar D6R (2006) and Case 750L (2005)'],
+ niveladora:['Champion 720-A (1996) y Galion T500C (1988)','Champion 720-A (1996) and Galion T500C (1988)'],
+ retro:['John Deere 310G (2010), Case 580N (2013) y Case 580 Super M (2007)','John Deere 310G (2010), Case 580N (2013) and Case 580 Super M (2007)'],
+ pavimentadora:['Blaw-Knox PF-180H (2000), motor John Deere','Blaw-Knox PF-180H (2000), John Deere engine'],
+ rodillo:['Ingersoll-Rand DD-32 (2004), doble tambor','Ingersoll-Rand DD-32 (2004), double drum']
+}
 const uses={
  volquete:['Acarreo de grava, arena y material de excavación','Hauling gravel, sand and excavated soil'],
  tractor:['Desmonte y conformación de terraplenes','Site clearing and embankment grading'],
@@ -610,7 +619,7 @@ function start(){
   find('.fleetTitle h2').textContent=name(d)
   find('.fleetNumber').textContent=String(idx+1).padStart(2,'0')
   find('.fleetNotes h3').textContent=step===1?t(d[3],d[4]):titles[step]
-  find('.fleetNotes p').textContent=step===1?t(d[5],d[6]):step===2?name(d):t(...uses[d[0]])
+  find('.fleetNotes p').textContent=step===1?t(d[5],d[6]):step===2?(specs[d[0]]?t(...specs[d[0]]):name(d)):t(...uses[d[0]])
   find('.fleetPrev').setAttribute('aria-label',t('Máquina anterior','Previous machine'))
   find('.fleetNext').setAttribute('aria-label',t('Siguiente máquina','Next machine'))
   find('.fleetExplore').textContent=step?t('Volver a la flota ↑','Back to fleet ↑'):t('Explorar equipo ↓','Explore equipment ↓')
