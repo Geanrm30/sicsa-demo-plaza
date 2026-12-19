@@ -88,7 +88,7 @@ const obras = [
  ['chinandega', 0, '', 'Mezcla asfáltica en caliente en la ciudad de Chinandega', 'Hot-mix asphalt in the city of Chinandega', 'Chinandega', '', '', '', 'asfalto'],
  ['kaitai', 0, '', 'Mezcla asfáltica en caliente en Kaitai Nicaragua', 'Hot-mix asphalt at Kaitai Nicaragua', '', 'Kaitai Nicaragua S.A.', 'Kaitai Nicaragua S.A.', '', 'asfalto'],
  ['esteli', 0, '', 'Mezcla asfáltica en caliente en la ciudad de Estelí', 'Hot-mix asphalt in the city of Estelí', 'Estelí', '', '', '', 'asfalto'],
- ['tonalli', 0, '', 'Movimiento de tierra, Plaza Tonalli', 'Earthworks, Plaza Tonalli', 'Km 8 carretera a Masaya', '', '', '', 'tierra'],
+ ['tonalli', 0, '', 'Movimiento de tierra, Plaza Tonalli', 'Earthmoving, Plaza Tonalli', 'Km 8 carretera a Masaya', '', '', '', 'tierra'],
  ['pueblo', 0, '', 'Mezcla asfáltica en caliente, Calles para el Pueblo', 'Hot-mix asphalt, Calles para el Pueblo program', 'Managua', '', '', '', 'asfalto']
 ]
 const N = obras.length

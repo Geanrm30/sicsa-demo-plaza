@@ -550,7 +550,7 @@ function start(){
   <div class="fleetTop"><div class="mini"><em></em><span></span></div></div>
   <div class="fleetArc">${equipment.map(d=>'<button type="button" class="fleetRig">'+art(d,true)+'<span class="fleetBack" aria-hidden="true"></span></button>').join('')}</div>
   <span class="fleetNumber" aria-hidden="true"></span>
-  <div class="fleetTitle" aria-live="polite"><small></small><h2></h2></div>
+  <div class="fleetTitle" aria-live="polite"><small></small><h2>${equipment[0][1]}</h2></div>
   <div class="fleetNotes"><h3></h3><p></p></div>
   <div class="fleetActions"><button type="button" class="fleetPrev">${arrow(180)}</button>
    <button type="button" class="fleetExplore"></button>

@@ -7,10 +7,9 @@
     root.hidden = false
     root.inert = false
   }
-  const platform = navigator.userAgentData?.platform || navigator.platform || ''
-  const windows = /^(Windows|Win32|Win64)$/i.test(platform) || /Windows NT/i.test(navigator.userAgent)
-  const reduce = windows ? 'not all' : '(prefers-reduced-motion: reduce)'
-  const animate = windows ? 'all' : '(prefers-reduced-motion: no-preference)'
+  // Se respeta la preferencia de reducir movimiento en todos los sistemas, Windows incluido.
+  const reduce = '(prefers-reduced-motion: reduce)'
+  const animate = '(prefers-reduced-motion: no-preference)'
   window.sicsaMotion = Object.freeze({reduce, animate})
   const preference = matchMedia(reduce)
   const sync = () => {

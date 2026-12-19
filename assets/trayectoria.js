@@ -112,7 +112,7 @@ function build() {
   section.querySelector('h2').textContent = t('Obras entregadas, año por año.', 'Projects delivered, year by year.')
   section.querySelector('.traySub').textContent = t(
    'La lista sale de las actas de recepción final del perfil de la empresa. Elige un año.',
-   'This list comes from the signed final acceptance records in the company profile Pick a year.')
+   'This list comes from the signed final acceptance records in the company profile. Pick a year.')
   rail.setAttribute('aria-label', t('Años', 'Years'))
   render(false)
  }
