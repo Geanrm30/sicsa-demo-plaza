@@ -1153,3 +1153,14 @@ div.fixed:has(>a[href="#inicio"])>span:before{display:inline-block;margin-right:
 .fxOthers ul{grid-template-columns:1fr;gap:20px}
 }
 @media(prefers-reduced-motion:reduce){.fxTab,.fxThumbs button,.fxQuote{transition:none}}
+.fxPhoto .fxBack{z-index:0}.fxPhoto .fxFront{z-index:1}.fxCount{z-index:2}
+/* Títulos letra por letra */
+.ltrW{display:inline-block;white-space:nowrap}
+.ltr{display:inline-block}
+.ltrWait .ltr{opacity:0;transform:translateY(.45em)}
+.ltrGo .ltr{animation:ltrIn .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 24ms)}
+@keyframes ltrIn{from{opacity:0;transform:translateY(.45em)}to{opacity:1;transform:none}}
+[data-motion=reduced] .ltrWait .ltr{opacity:1;transform:none;animation:none}
+/* Celular: la escena cabe en lo visible y nada queda debajo de la barra flotante */
+.frPhone .frScene{height:100svh}
+.frPhone .frPill{display:none}

@@ -59,8 +59,11 @@ function build() {
   const phone = vw < 768 || vw <= vh
   root.classList.toggle('frPhone', phone)
   const u = phone ? Math.min(vw / 430, 1.4) : Math.min(vw / 1440, vh / 960)
-  edge = Math.round(vh * (phone ? 0.5 : 0.6))
-  rigW = phone ? vw * 0.86 : Math.min(vw * 0.4, 600 * u)
+  // en el celular la escena mide lo visible con las barras del navegador (svh) y deja libre
+  // la franja de abajo para la barra flotante del sitio
+  const sh = scene.clientHeight || vh
+  edge = Math.round(sh * (phone ? 0.38 : 0.6))
+  rigW = phone ? vw * 0.78 : Math.min(vw * 0.4, 600 * u)
   rigRest = phone ? vw * 0.07 : vw * 0.08
   root.style.setProperty('--u', u + 'px')
   root.style.setProperty('--edge', edge + 'px')
@@ -69,7 +72,8 @@ function build() {
   rig.style.top = (edge - rigW * 853 / 1280 * 0.985) + 'px'
   stripW = strip.scrollWidth
   wordW = word.scrollWidth
-  B = (stripW + 0.45 * vw) / vw * 1.1
+  // la tira solo lleva el título: entra desde la derecha y se queda quieta antes de soltar la escena
+  B = 1.15
   track.style.height = (1 + A + B) * vh + 'px'
   frame(true)
  }
@@ -92,7 +96,8 @@ function build() {
   root.classList.toggle('isSet', q >= 0.94)
 
   const r = clamp((p - A * vh) / (B * vh))
-  strip.style.transform = `translate3d(${(vw - r * (stripW + 0.45 * vw)).toFixed(1)}px,0,0)`
+  const k = 1 - (1 - clamp(r / 0.65)) ** 3
+  strip.style.transform = `translate3d(${(vw * (1 - k)).toFixed(1)}px,0,0)`
   word.style.transform = `translate3d(${(vw - r * (wordW + vw)).toFixed(1)}px,-100%,0)`
 
   const now = performance.now(), dt = Math.max(1, now - lastT)
@@ -112,9 +117,7 @@ function build() {
  // Con teclado, la tarjeta enfocada se trae a la vista moviendo el scroll, no la tira
  strip.addEventListener('focusin', e => {
   if (still) return
-  const li = strip.querySelector('.frLead')
-  const tx = vw * 0.3 - li.offsetLeft
-  const r = clamp((vw - tx) / (stripW + 0.45 * vw))
+  const r = 0.7
   const docTop = track.getBoundingClientRect().top + scrollY
   scrollTo({top: docTop + A * vh + r * B * vh, behavior: 'auto'})
  })
@@ -144,7 +147,7 @@ function explorer() {
  box.innerHTML = `<div class="fxCols">
   <div class="fxNav" role="tablist"><span class="fxGroup"></span>${frentes.map((f, i) => (i === 3 ? '<span class="fxGroup"></span>' : '') + `<button type="button" role="tab" class="fxTab" id="fx-tab-${i}" aria-controls="fx-panel"><b>0${i + 1}</b><span></span><i aria-hidden="true">→</i></button>`).join('')}</div>
   <div class="fxPanel" id="fx-panel" role="tabpanel">
-   <figure class="fxPhoto"><img alt="" decoding="async" width="1280" height="853"><figcaption class="fxCount"></figcaption></figure>
+   <figure class="fxPhoto"><img class="fxBack" alt="" aria-hidden="true" decoding="async" width="1280" height="853"><img class="fxFront" alt="" decoding="async" width="1280" height="853"><figcaption class="fxCount"></figcaption></figure>
    <div class="fxThumbs">${[0, 1, 2, 3].map(() => '<button type="button"><img alt="" loading="lazy" decoding="async" width="320" height="240"></button>').join('')}</div>
    <div class="fxBody"><div><small class="fxEyebrow"></small><h3 class="fxName"></h3><p class="fxText"></p></div>
     <div class="fxActs"><a class="fxQuote" href="#cotizar"></a><a class="fxMore" href="#archivo"></a></div></div>
@@ -162,9 +165,9 @@ function explorer() {
    b.querySelector('span').textContent = t(frentes[i][1], frentes[i][2])
   })
   $('.fxPanel').setAttribute('aria-labelledby', 'fx-tab-' + f)
-  const big = $('.fxPhoto img')
-  big.src = src(f, p, '')
+  const big = $('.fxFront'), next = src(f, p, '')
   big.alt = name + t(', obra de SICSA, foto ', ', SICSA project, photo ') + (p + 1)
+  if (big.getAttribute('src') !== next) sweep(big, next)
   $('.fxCount').textContent = '0' + (f + 1) + ' / 06  ·  ' + t('FOTO ', 'PHOTO ') + (p + 1) + t(' DE 4', ' OF 4')
   thumbs.forEach((b, i) => {
    b.querySelector('img').src = src(f, i, 't/')
@@ -174,6 +177,20 @@ function explorer() {
   $('.fxName').textContent = name
   $('.fxText').textContent = t(frentes[f][3], frentes[f][4])
   $('.fxQuote').textContent = t('Cotizar ', 'Quote ') + t(...corto[f]) + ' →'
+ }
+ let wipe = null, turn = 0
+ function sweep(front, next) {
+  const back = $('.fxBack'), mine = ++turn
+  wipe?.cancel()
+  const old = front.getAttribute('src')
+  if (!old || reduced()) { front.src = next; return }
+  back.src = old
+  front.src = next
+  // se espera a que la foto esté lista para que el barrido no descubra un hueco
+  front.decode().catch(() => {}).then(() => {
+   if (mine !== turn) return
+   wipe = front.animate([{clipPath: 'inset(0 100% 0 0)'}, {clipPath: 'inset(0 0 0 0)'}], {duration: 650, easing: 'cubic-bezier(.65,0,.25,1)'})
+  })
  }
  function text() {
   const groups = box.querySelectorAll('.fxGroup')
@@ -214,8 +231,77 @@ function explorer() {
  return box
 }
 
+// Los títulos de sección entran letra por letra la primera vez que aparecen. Solo se envuelven los textos
+// mientras dura la animación; al terminar se devuelven los nodos originales, que son los que React actualiza.
+const seen = new WeakSet()
+function letters(h) {
+ if (reduced() || h.closest('#maquinaria,dialog')) return
+ const label = h.textContent.replace(/\s+/g, ' ').trim()
+ if (!label) return
+ const swaps = [], walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT)
+ let n = 0
+ for (let node; (node = walker.nextNode());) if (node.data.trim()) swaps.push(node)
+ const made = swaps.map(node => {
+  const frag = document.createElement('span')
+  frag.className = 'ltrs'
+  frag.setAttribute('aria-hidden', 'true')
+  node.data.split(/(\s+)/).forEach(part => {
+   if (!part) return
+   if (/^\s+$/.test(part)) { frag.append(part); return }
+   const word = document.createElement('span')
+   word.className = 'ltrW'
+   for (const ch of part) {
+    const c = document.createElement('span')
+    c.className = 'ltr'
+    c.textContent = ch
+    c.style.setProperty('--i', n++)
+    word.append(c)
+   }
+   frag.append(word)
+  })
+  node.replaceWith(frag)
+  return [frag, node]
+ })
+ h.setAttribute('aria-label', label)
+ h.classList.add('ltrWait')
+ let done = false
+ const restore = () => {
+  if (done) return
+  done = true
+  made.forEach(([frag, node]) => frag.isConnected && frag.replaceWith(node))
+  h.classList.remove('ltrWait', 'ltrGo')
+  h.removeAttribute('aria-label')
+ }
+ h.ltrPlay = () => {
+  h.classList.add('ltrGo')
+  setTimeout(restore, 700 + n * 24)
+ }
+ h.ltrRestore = restore
+}
+const far = new IntersectionObserver(es => es.forEach(e => {
+ if (!e.isIntersecting) return
+ far.unobserve(e.target)
+ letters(e.target)
+ near.observe(e.target)
+}), {rootMargin: '0px 0px 60% 0px'})
+const near = new IntersectionObserver(es => es.forEach(e => {
+ if (!e.isIntersecting) return
+ near.unobserve(e.target)
+ e.target.ltrPlay?.()
+}), {rootMargin: '0px 0px -12% 0px'})
+// si cambia el idioma a media animación, se devuelve el texto antes de que React lo actualice
+new MutationObserver(() => document.querySelectorAll('.ltrWait').forEach(h => h.ltrRestore?.())).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']})
+function titles() {
+ document.querySelectorAll('main h2').forEach(h => {
+  if (seen.has(h)) return
+  seen.add(h)
+  far.observe(h)
+ })
+}
+
 let root = null, box = null
 function mount() {
+ titles()
  const wrap = document.querySelector('#obras > .wrap')
  if (!wrap) return
  if (!root) root = build()
