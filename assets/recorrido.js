@@ -179,7 +179,7 @@ function mapaCobertura(){
  }
  function language(){
   el('small').textContent=t('SICSA   /   COBERTURA','SICSA   /   COVERAGE')
-  el('h2').innerHTML=t('Construimos<br>en Nicaragua.','Building in<br>Nicaragua.')
+  el('h2').innerHTML=t('Dónde<br>trabajamos.','Where<br>we work.')
   el('p').textContent=t('Selecciona el departamento o la región donde quieres realizar tu obra.','Select the department or region for your project.')
   sel.setAttribute('aria-label',t('Ubicación de la obra','Project location'))
   el('a').innerHTML=t('Cotizar en esta zona','Request a quote')+'<span>→</span>'
@@ -319,41 +319,56 @@ function cotizador(){
 }
 
 function cierre(){
+ // Última escena antes del pie: la misma carretera de la portada cierra el recorrido.
  const footer=$('#contacto')
  if(!footer)return
  const host=document.createElement('div')
- footer.after(host)
- footer.style.paddingBottom='48px'
+ host.id='cierre'
+ footer.before(host)
  const wordmark=footer.querySelector(':scope > div[aria-hidden="true"].absolute')
  if(wordmark)wordmark.style.display='none'
  const root=host.attachShadow({mode:'open'})
  const style=new CSSStyleSheet()
  style.replaceSync(`
- :host{display:block;height:205svh;background:#101115}
+ :host{display:block;height:190svh;background:#101115}
  section{position:sticky;top:0;height:100svh;overflow:hidden;color:white;background:#151619}
  img,.shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%;transform-origin:72% 48%}
- .shade{background:linear-gradient(90deg,#070b13aa,transparent 83%),linear-gradient(0deg,#090a0ed9,transparent 53%,#090a0e66)}
- article{position:absolute;left:7%;top:47%;transform:translateY(-50%);width:86%}
- small,aside{font-size:clamp(11px,1vw,17px);letter-spacing:.19em;font-weight:700}
- small{display:flex;align-items:center;gap:16px;color:#ffc326}
+ .shade{background:linear-gradient(90deg,#070b13cc,#070b1355 55%,transparent 83%),linear-gradient(0deg,#090a0ef0,transparent 55%,#090a0e66)}
+ article{position:absolute;left:7%;top:44%;transform:translateY(-50%);width:86%;max-width:1100px}
+ small,dl{font-family:"IBM Plex Mono",ui-monospace,monospace}
+ small{display:flex;align-items:center;gap:16px;color:#ffc326;font-size:clamp(11px,.95vw,15px);letter-spacing:.19em;font-weight:500}
  small:before{content:'';background:currentColor;width:48px;height:2px}
- h2{font-size:min(10vw,17vh);line-height:.91;letter-spacing:-.065em;margin:4vh 0;font-weight:700}
+ h2{font-size:min(10vw,17vh);line-height:.91;letter-spacing:-.065em;margin:4vh 0 3vh;font-weight:700}
  b{display:block;color:#ffc326}
- a{display:inline-flex;align-items:center;gap:32px;border-radius:9px;background:#ffc326;color:#151619;text-decoration:none;font-size:clamp(15px,1.25vw,22px);font-weight:650;padding:16px 24px}
- a:hover{background:#ffda74}
- aside{position:absolute;bottom:max(100px,7%);left:7%;width:86%;border-bottom:1px solid #ffffff55;padding-bottom:16px}
+ p{margin:0 0 4vh;max-width:34ch;font-size:clamp(16px,1.3vw,21px);line-height:1.45;color:#ffffffc4}
+ .acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
+ a{color:inherit;text-decoration:none;font-weight:650;font-size:clamp(15px,1.2vw,20px)}
+ .main{display:inline-flex;align-items:center;gap:32px;border-radius:9px;background:#ffc326;color:#151619;padding:16px 24px;transition:background .2s}
+ .main:hover{background:#ffda74}
+ .wa{display:inline-flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff55;transition:border-color .2s,color .2s}
+ .wa:hover{color:#ffc326;border-color:#ffc326}
+ a:focus-visible{outline:2px solid #ffc326;outline-offset:4px}
+ aside{position:absolute;bottom:max(96px,7%);left:7%;width:86%;border-bottom:1px solid #ffffff40;padding-bottom:16px}
+ dl{display:flex;flex-wrap:wrap;gap:8px 48px;margin:0;font-size:clamp(11px,.9vw,14px);letter-spacing:.16em;text-transform:uppercase}
+ dl div{display:flex;gap:12px;align-items:baseline}
+ dt{color:#ffc326;font-weight:500}
+ dd{margin:0;color:#ffffffb3}
  i{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:#ffc326;transform-origin:left}
- @media(max-width:700px){article{top:41%}h2{font-size:11.6vw}small,aside{letter-spacing:.1em}}
- @media(max-height:540px){aside{display:none}article{top:38%}h2{font-size:13vh;margin:2vh 0}}
+ @media(max-width:700px){article{top:40%}h2{font-size:12.5vw}p{font-size:16px}dl{gap:6px 24px}dl div:nth-child(3){display:none}}
+ @media(max-height:600px){aside{display:none}article{top:42%}h2{font-size:13vh;margin:2vh 0}p{display:none}}
  @media(prefers-reduced-motion:reduce){:host{height:100svh}}
  `)
  root.adoptedStyleSheets=[style]
- root.innerHTML='<section><img alt="" loading="lazy" src="./assets/carretera.webp"><div class="shade"></div><article><small>SICSA &nbsp; / &nbsp; NICARAGUA</small><h2></h2><a href="#cotizar"></a></article><aside><span></span><i></i></aside></section>'
+ root.innerHTML='<section aria-labelledby="cierre-h"><img alt="" loading="lazy" src="./assets/carretera.webp"><div class="shade"></div><article><small>SICSA &nbsp; / &nbsp; NICARAGUA</small><h2 id="cierre-h"></h2><p class="lede"></p><div class="acts"><a class="main" href="#cotizar"></a><a class="wa" target="_blank" rel="noopener noreferrer"></a></div></article><aside><dl></dl><i></i></aside></section>'
  const q=s=>root.querySelector(s)
  function language(){
   q('h2').innerHTML=t('Construyamos<b>juntos.</b>',"Let’s build<b>together.</b>")
-  q('a').innerHTML=t('Cotiza tu proyecto','Request a quote')+' <span>→</span>'
-  q('aside span').textContent=t('INGENIEROS CONSTRUCTORES DESDE 1990','ENGINEERS AND BUILDERS SINCE 1990')
+  q('.lede').textContent=t('Cuéntanos qué quieres construir y dónde. Desde Managua atendemos obras en todo el país.','Tell us what you want to build and where. From Managua we take on projects across the country.')
+  q('.main').innerHTML=t('Cotiza tu proyecto','Request a quote')+' <span aria-hidden="true">→</span>'
+  q('.wa').href='https://wa.me/50587912024?text='+encodeURIComponent(t('Hola, me gustaría recibir información sobre un proyecto con SICSA.','Hello, I would like information about a project with SICSA.'))
+  q('.wa').innerHTML='WhatsApp +505 8791 2024 <span aria-hidden="true">↗</span>'
+  const facts=[[t('+50 obras','50+ projects'),t('entregadas','delivered')],[t('Desde 1990','Since 1990'),t('ingenieros constructores','engineers and builders')],['Managua',t('obras en todo el país','projects nationwide')]]
+  q('dl').innerHTML=facts.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')
  }
  language()
  new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
@@ -365,10 +380,10 @@ function cierre(){
   if(box.bottom<0||box.top>innerHeight)return
   const p=calm.matches?1:clamp(-box.top/Math.max(1,box.height-q('section').offsetHeight))
   const k=p*p*(3-2*p)
-  q('img').style.transform='scale('+(calm.matches?1:1+.56*k)+')'
-  q('article').style.transform='translateY('+(-35-k*15)+'%)'
+  q('img').style.transform='scale('+(calm.matches?1:1+.4*k)+')'
+  q('article').style.transform='translateY('+(-42-k*8)+'%)'
   q('b').style.opacity=.3+k*.7
-  q('a').style.transform='translateY('+(1-k)*18+'px)'
+  q('.acts').style.transform='translateY('+(1-k)*18+'px)'
   q('i').style.transform='scaleX('+p+')'
  }
  function request(){if(!raf)raf=requestAnimationFrame(draw)}

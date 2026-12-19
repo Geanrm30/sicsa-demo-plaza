@@ -55,7 +55,7 @@ const obras = [
  [2023, 'Bacheo de calles de la urbanización San Miguel', 'Street patching, San Miguel development', 'Ciudad Sandino', 'Desarrollo Urbanístico San Miguel', 'Desarrollo Urbanístico San Miguel', ''],
  [2025, 'Recarpeteo y señalización del Notre Dame International School', 'Resurfacing and signage, Notre Dame International School', 'Managua', 'Grupo 4 Effe', 'Grupo 4 Effe', '3 183 m²'],
  [2025, 'Restauración de la carpeta asfáltica, residencial Monte Cielo', 'Asphalt restoration, Monte Cielo', 'Nindirí, Masaya', 'La Gaviota S.A.', 'La Gaviota S.A.', ''],
- [2025, 'Movimiento de tierra y ampliación de graderías del campo de béisbol', 'Earthworks and grandstand expansion at the baseball field', 'Managua', 'UAM', 'UAM', ''],
+ [2025, 'Movimiento de tierra y ampliación de graderías del campo de béisbol', 'Earthmoving and grandstand expansion at the baseball field', 'Managua', 'UAM', 'UAM', ''],
  [2025, 'Tercera entrada con carpeta asfáltica', 'Third entrance with asphalt paving', 'Managua', 'UAM', 'UAM', ''],
  [2026, 'Calle de acceso al Jaguar Park', 'Jaguar Park access road', 'Managua', 'UAM', 'UAM', ''],
  [2026, 'Drenaje pluvial del campus, I etapa, y costado norte del Jaguar Central', 'Campus storm drainage, phase I, and north side of Jaguar Central', 'Managua', 'UAM', 'UAM', ''],
